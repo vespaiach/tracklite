@@ -1,9 +1,9 @@
 ---
 product: "Tracklite"
-version: "0.40"
+version: "0.41"
 release: "R1"
 status: Ready to build
-updated: "2026-11-05"
+updated: "2026-11-30"
 ---
 
 # Tracklite: Spec
@@ -162,10 +162,11 @@ No question is open. DEC-002 (API endpoints), DEC-003 (email provider) and DEC-0
 - **REQ-008** When an admin reactivates a deactivated member, the system shall let them sign in again with their existing profile. They can be assigned and mentioned again.
   - REQ-008.1: Admin reactivates Sam, then Sam signs in with their existing password → signed in with the same username and profile.
   - REQ-008.2: `WEB-42` is still assigned to Sam → "(deactivated)" disappears from Sam's name in its assignees, and the assignee picker offers Sam again.
-- **REQ-051** The system shall give admins a members page, `/settings/members`, which other members can't open (STD-2). Each member row shows full name, username, email, role and whether deactivated, with deactivate or reactivate (REQ-007, REQ-008) and make or remove admin (REQ-052); a deactivated member's only action is reactivate. Each Pending, Bounced or Expired invitation shows the email, who sent it and when it expires or expired, with Resend and Revoke (REQ-001); accepted and revoked ones aren't listed.
+- **REQ-051** The system shall give admins a members page, `/settings/members`, which other members can't open (STD-2). Each member row shows full name, username, email, role, the date they joined and whether deactivated, with deactivate or reactivate (REQ-007, REQ-008) and make or remove admin (REQ-052); a deactivated member's only action is reactivate. Each Pending, Bounced or Expired invitation shows the email, who sent it and when it expires or expired, with Resend and Revoke (REQ-001); accepted and revoked ones aren't listed.
   - REQ-051.1: An admin opens `/settings/members` → every member with their role, and Sam's pending invitation with Resend and Revoke.
   - REQ-051.2: Alex, a member, opens `/settings/members` → "You don't have permission to do that."
   - REQ-051.3: An admin resends Sam's expired invitation → a new link valid for 7 days is sent, and the row shows Pending.
+  - REQ-051.4: Nina accepted her invitation on Jan 12, 2026 → her row on `/settings/members` shows Joined Jan 12, 2026.
 - **REQ-052** When an admin grants or removes a member's admin role, the system shall apply it from that member's next request, without signing them out. The last admin keeps the role (REQ-007), even when two admins act at once.
   - REQ-052.1: An admin makes Sam an admin → on Sam's next page load, admin controls such as **New project** appear.
   - REQ-052.2: An admin removes Jo's admin role while Jo has project settings open → Jo's next save is refused with "You don't have permission to do that." (STD-2).
@@ -810,6 +811,7 @@ Deploys, rollbacks, backups, log retention and uptime monitoring are part of the
 
 **Changelog**
 
+- **0.41 (2026-11-30):** From the Notion-Linear redesign (owner decisions C22–C44, 2026-11-30; T01). REQ-051's member rows show the date each member joined (new REQ-051.4). Every other conflict between the redesign and this spec was decided in the spec's favour, so no other rule changes; the redesign's layout changes are in tech design §6.
 - **0.40 (2026-11-05):** Server-rendered pages and an outbox (owner decision, 2026-11-05; H01). Section 12's stack line drops the client-side router and data store for the App Router with server actions and layered server code; its boundaries send emails from the outbox run. API-001 is the app's own server actions and route handlers; STD-1 to STD-4 say what a page, an action and a route do; DEC-002 lists actions and routes instead of endpoints. DEC-004: no worker process; a route the deployment calls every minute does the background work. REQ-045 sends 2 to 3 minutes after a notification is created (REQ-045.8's times widened). REQ-053 and OPS-005 name the outbox run instead of the worker, with new copy ("No outbox run for {N} min…", "The outbox has never run…"); OPS-005 also fails on an event stuck for 10 minutes (new OPS-005.6). STD-11 drops "keeps showing data if a later refresh fails" (STD-11.4 rewritten), since a server-rendered region has no old copy. REQ-035: Back and Forward don't ask. SEC-004.1 and SEC-006.1 no longer name a status code; OPS-007 names pages, actions and the outbox run (OPS-007.4, OPS-007.6, OPS-007.9); STD-10.5 says a page instead of the page shell.
 - **0.39 (2026-10-30):** OPS-001 names the welcome screen's copy for a mismatched second password: the field error "Passwords don’t match", checked in the browser before anything is sent (W02).
 - **0.38 (2026-10-30):** First-admin setup moves from a command to a welcome screen (owner decision, 2026-10-30). OPS-001 is rewritten: while no members exist, signed-out visitors see a welcome screen that asks for the `SETUP_SECRET` from server config, then the profile and password, and signs the new admin in (new OPS-001.1 to OPS-001.7, now automated instead of `(Verify: ops)`). The setup command is removed. DEC-002 lists the setup endpoints as needing no session; API-004 adds `/welcome`; section 7 and the Member entity now name the welcome screen.

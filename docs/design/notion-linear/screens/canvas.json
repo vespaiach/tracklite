@@ -1,0 +1,589 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-30T16:50:00Z"
+ },
+ "title": "Tracklite R1 screens",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1900,
+   "title": "UI pieces — Foundations, buttons & fields",
+   "expand": "fill"
+  },
+  "UI-pieces-2.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2300,
+   "title": "UI pieces — Tags, overlays, feedback & Markdown",
+   "expand": "fill"
+  },
+  "Widgets-shell.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 2300,
+   "title": "Widgets — Shell, board & list",
+   "expand": "fill"
+  },
+  "Widgets-issue.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 2300,
+   "title": "Widgets — Issue, comments & pickers",
+   "expand": "fill"
+  },
+  "Welcome--Default.dc.html": {
+   "x": 0,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Welcome — Default",
+   "expand": "fill"
+  },
+  "Sign-in--Default.dc.html": {
+   "x": 1520,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Sign in — Default",
+   "expand": "fill"
+  },
+  "Sign-in--Wrong-password.dc.html": {
+   "x": 3040,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Sign in — Wrong password",
+   "expand": "fill"
+  },
+  "Forgot-password--Default.dc.html": {
+   "x": 4560,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Forgot password — Default",
+   "expand": "fill"
+  },
+  "Forgot-password--Sent.dc.html": {
+   "x": 6080,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Forgot password — Link sent",
+   "expand": "fill"
+  },
+  "Reset-password--Default.dc.html": {
+   "x": 7600,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Reset password — Default",
+   "expand": "fill"
+  },
+  "Reset-password--Link-expired.dc.html": {
+   "x": 9120,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Reset password — Link expired",
+   "expand": "fill"
+  },
+  "Accept-invitation--Default.dc.html": {
+   "x": 10640,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Accept invitation — Default",
+   "expand": "fill"
+  },
+  "Accept-invitation--Expired.dc.html": {
+   "x": 12160,
+   "y": 2900,
+   "w": 1440,
+   "h": 900,
+   "title": "Accept invitation — Expired",
+   "expand": "fill"
+  },
+  "Project-board--Default.dc.html": {
+   "x": 0,
+   "y": 4400,
+   "w": 1440,
+   "h": 900,
+   "title": "Project board — Default",
+   "expand": "fill"
+  },
+  "Issue-page--Default.dc.html": {
+   "x": 1520,
+   "y": 4400,
+   "w": 1440,
+   "h": 1100,
+   "title": "Issue page — Default",
+   "expand": "fill"
+  },
+  "Project-list--Default.dc.html": {
+   "x": 3040,
+   "y": 4400,
+   "w": 1440,
+   "h": 900,
+   "title": "Project list — Default",
+   "expand": "fill"
+  },
+  "Project-list--Filtered.dc.html": {
+   "x": 4560,
+   "y": 4400,
+   "w": 1440,
+   "h": 900,
+   "title": "Project list — Filtered",
+   "expand": "fill"
+  },
+  "My-issues--Default.dc.html": {
+   "x": 6080,
+   "y": 4400,
+   "w": 1440,
+   "h": 900,
+   "title": "My issues — Default",
+   "expand": "fill"
+  },
+  "Project-details--Default.dc.html": {
+   "x": 7600,
+   "y": 4400,
+   "w": 1440,
+   "h": 1000,
+   "title": "Project details — Default",
+   "expand": "fill"
+  },
+  "Project-labels--Default.dc.html": {
+   "x": 9120,
+   "y": 4400,
+   "w": 1440,
+   "h": 900,
+   "title": "Project labels — Default",
+   "expand": "fill"
+  },
+  "Project-settings--Default.dc.html": {
+   "x": 0,
+   "y": 5800,
+   "w": 1440,
+   "h": 1000,
+   "title": "Project settings — Default",
+   "expand": "fill"
+  },
+  "Project-settings--Archived.dc.html": {
+   "x": 1520,
+   "y": 5800,
+   "w": 1440,
+   "h": 1000,
+   "title": "Project settings — Archived project",
+   "expand": "fill"
+  },
+  "Archived-projects--Default.dc.html": {
+   "x": 3040,
+   "y": 5800,
+   "w": 1440,
+   "h": 900,
+   "title": "Archived projects — Default",
+   "expand": "fill"
+  },
+  "Profile--Default.dc.html": {
+   "x": 4560,
+   "y": 5800,
+   "w": 1440,
+   "h": 900,
+   "title": "Profile — Default",
+   "expand": "fill"
+  },
+  "Members--Default.dc.html": {
+   "x": 6080,
+   "y": 5800,
+   "w": 1440,
+   "h": 900,
+   "title": "Members — Default",
+   "expand": "fill"
+  },
+  "Members--Invitations.dc.html": {
+   "x": 7600,
+   "y": 5800,
+   "w": 1440,
+   "h": 900,
+   "title": "Members — Invitations tab",
+   "expand": "fill"
+  },
+  "Notification-status--Default.dc.html": {
+   "x": 9120,
+   "y": 5800,
+   "w": 1440,
+   "h": 900,
+   "title": "Notification status — Default",
+   "expand": "fill"
+  },
+  "Project-board--New-issue.dc.html": {
+   "x": 0,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "Project board — New issue dialog",
+   "expand": "fill"
+  },
+  "My-issues--New-project.dc.html": {
+   "x": 1520,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "My issues — New project dialog",
+   "expand": "fill"
+  },
+  "Members--Invite-member.dc.html": {
+   "x": 3040,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "Members — Invite member dialog",
+   "expand": "fill"
+  },
+  "Issue-page--Delete-issue.dc.html": {
+   "x": 4560,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "Issue page — Delete issue dialog",
+   "expand": "fill"
+  },
+  "Issue-page--Delete-comment.dc.html": {
+   "x": 6080,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "Issue page — Delete comment dialog",
+   "expand": "fill"
+  },
+  "Project-labels--Delete-label.dc.html": {
+   "x": 7600,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "Project labels — Delete label dialog",
+   "expand": "fill"
+  },
+  "Project-settings--Delete-project.dc.html": {
+   "x": 9120,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "Project settings — Delete project dialog",
+   "expand": "fill"
+  },
+  "Members--Deactivate-member.dc.html": {
+   "x": 10640,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "Members — Deactivate member dialog",
+   "expand": "fill"
+  },
+  "Profile--Unsaved-changes.dc.html": {
+   "x": 12160,
+   "y": 7400,
+   "w": 1440,
+   "h": 900,
+   "title": "Profile — Unsaved changes dialog",
+   "expand": "fill"
+  },
+  "Accept-invitation--Field-errors.dc.html": {
+   "x": 0,
+   "y": 8900,
+   "w": 1440,
+   "h": 900,
+   "title": "Accept invitation — Field errors",
+   "expand": "fill"
+  },
+  "Project-details--Region-failed.dc.html": {
+   "x": 1520,
+   "y": 8900,
+   "w": 1440,
+   "h": 1000,
+   "title": "Project details — Region failed",
+   "expand": "fill"
+  },
+  "Project-board--Loading.dc.html": {
+   "x": 3040,
+   "y": 8900,
+   "w": 1440,
+   "h": 900,
+   "title": "Project board — Loading",
+   "expand": "fill"
+  },
+  "My-issues--Empty.dc.html": {
+   "x": 4560,
+   "y": 8900,
+   "w": 1440,
+   "h": 900,
+   "title": "My issues — Empty",
+   "expand": "fill"
+  },
+  "Issue-page--Not-found.dc.html": {
+   "x": 6080,
+   "y": 8900,
+   "w": 1440,
+   "h": 900,
+   "title": "Issue page — Not found",
+   "expand": "fill"
+  },
+  "Members--No-permission.dc.html": {
+   "x": 7600,
+   "y": 8900,
+   "w": 1440,
+   "h": 900,
+   "title": "Members — No permission (member)",
+   "expand": "fill"
+  },
+  "App--Crash.dc.html": {
+   "x": 9120,
+   "y": 8900,
+   "w": 1440,
+   "h": 900,
+   "title": "App — Crash screen",
+   "expand": "fill"
+  },
+  "Project-board--Toast.dc.html": {
+   "x": 10640,
+   "y": 8900,
+   "w": 1440,
+   "h": 900,
+   "title": "Project board — Toast",
+   "expand": "fill"
+  },
+  "Project-board--Read-only.dc.html": {
+   "x": 12160,
+   "y": 8900,
+   "w": 1440,
+   "h": 900,
+   "title": "Project board — Read-only (archived project)",
+   "expand": "fill"
+  },
+  "Email--Invitation.dc.html": {
+   "x": 0,
+   "y": 10500,
+   "w": 800,
+   "h": 1000,
+   "title": "Email — Invitation",
+   "expand": "fill"
+  },
+  "Email--Password-reset.dc.html": {
+   "x": 880,
+   "y": 10500,
+   "w": 800,
+   "h": 1000,
+   "title": "Email — Password reset",
+   "expand": "fill"
+  },
+  "Email--Notification-assigned.dc.html": {
+   "x": 1760,
+   "y": 10500,
+   "w": 800,
+   "h": 1000,
+   "title": "Email — Notification (assigned to you)",
+   "expand": "fill"
+  },
+  "Email--Notification-mentioned.dc.html": {
+   "x": 2640,
+   "y": 10500,
+   "w": 800,
+   "h": 1000,
+   "title": "Email — Notification (mentioned you)",
+   "expand": "fill"
+  },
+  "Sign-in--Phone.dc.html": {
+   "x": 0,
+   "y": 12100,
+   "w": 390,
+   "h": 844,
+   "title": "Sign in — Phone",
+   "expand": "fill"
+  },
+  "My-issues--Phone.dc.html": {
+   "x": 470,
+   "y": 12100,
+   "w": 390,
+   "h": 844,
+   "title": "My issues — Phone",
+   "expand": "fill"
+  },
+  "Project-board--Phone.dc.html": {
+   "x": 940,
+   "y": 12100,
+   "w": 390,
+   "h": 844,
+   "title": "Project board — Phone",
+   "expand": "fill"
+  },
+  "Project-list--Phone.dc.html": {
+   "x": 1410,
+   "y": 12100,
+   "w": 390,
+   "h": 844,
+   "title": "Project list — Phone",
+   "expand": "fill"
+  },
+  "Issue-page--Phone.dc.html": {
+   "x": 1880,
+   "y": 12100,
+   "w": 390,
+   "h": 844,
+   "title": "Issue page — Phone",
+   "expand": "fill"
+  },
+  "Project-board--New-issue-phone.dc.html": {
+   "x": 2350,
+   "y": 12100,
+   "w": 390,
+   "h": 844,
+   "title": "Project board — New issue dialog (phone)",
+   "expand": "fill"
+  },
+  "Members--Phone.dc.html": {
+   "x": 2820,
+   "y": 12100,
+   "w": 390,
+   "h": 844,
+   "title": "Members — Phone",
+   "expand": "fill"
+  },
+  "Accept-invitation--Phone.dc.html": {
+   "x": 3290,
+   "y": 12100,
+   "w": 390,
+   "h": 844,
+   "title": "Accept invitation — Phone",
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "UI-pieces-2.dc.html",
+  "Widgets-shell.dc.html",
+  "Widgets-issue.dc.html",
+  "Welcome--Default.dc.html",
+  "Sign-in--Default.dc.html",
+  "Sign-in--Wrong-password.dc.html",
+  "Forgot-password--Default.dc.html",
+  "Forgot-password--Sent.dc.html",
+  "Reset-password--Default.dc.html",
+  "Reset-password--Link-expired.dc.html",
+  "Accept-invitation--Default.dc.html",
+  "Accept-invitation--Expired.dc.html",
+  "Project-board--Default.dc.html",
+  "Issue-page--Default.dc.html",
+  "Project-list--Default.dc.html",
+  "Project-list--Filtered.dc.html",
+  "My-issues--Default.dc.html",
+  "Project-details--Default.dc.html",
+  "Project-labels--Default.dc.html",
+  "Project-settings--Default.dc.html",
+  "Project-settings--Archived.dc.html",
+  "Archived-projects--Default.dc.html",
+  "Profile--Default.dc.html",
+  "Members--Default.dc.html",
+  "Members--Invitations.dc.html",
+  "Notification-status--Default.dc.html",
+  "Project-board--New-issue.dc.html",
+  "My-issues--New-project.dc.html",
+  "Members--Invite-member.dc.html",
+  "Issue-page--Delete-issue.dc.html",
+  "Issue-page--Delete-comment.dc.html",
+  "Project-labels--Delete-label.dc.html",
+  "Project-settings--Delete-project.dc.html",
+  "Members--Deactivate-member.dc.html",
+  "Profile--Unsaved-changes.dc.html",
+  "Accept-invitation--Field-errors.dc.html",
+  "Project-details--Region-failed.dc.html",
+  "Project-board--Loading.dc.html",
+  "My-issues--Empty.dc.html",
+  "Issue-page--Not-found.dc.html",
+  "Members--No-permission.dc.html",
+  "App--Crash.dc.html",
+  "Project-board--Toast.dc.html",
+  "Project-board--Read-only.dc.html",
+  "Email--Invitation.dc.html",
+  "Email--Password-reset.dc.html",
+  "Email--Notification-assigned.dc.html",
+  "Email--Notification-mentioned.dc.html",
+  "Sign-in--Phone.dc.html",
+  "My-issues--Phone.dc.html",
+  "Project-board--Phone.dc.html",
+  "Project-list--Phone.dc.html",
+  "Issue-page--Phone.dc.html",
+  "Project-board--New-issue-phone.dc.html",
+  "Members--Phone.dc.html",
+  "Accept-invitation--Phone.dc.html"
+ ],
+ "notes": {
+  "row-pieces": {
+   "x": 0,
+   "y": -300,
+   "text": "UI pieces & widgets",
+   "kind": "title1",
+   "maxW": 6080
+  },
+  "row-out": {
+   "x": 0,
+   "y": 2600,
+   "text": "Screens — signed out",
+   "kind": "title1",
+   "maxW": 13680
+  },
+  "row-app1": {
+   "x": 0,
+   "y": 4100,
+   "text": "Screens — signed in",
+   "kind": "title1",
+   "maxW": 10640
+  },
+  "row-dialogs": {
+   "x": 0,
+   "y": 7100,
+   "text": "Dialogs",
+   "kind": "title1",
+   "maxW": 13680
+  },
+  "row-states": {
+   "x": 0,
+   "y": 8600,
+   "text": "State patterns (drawn once, used everywhere)",
+   "kind": "title1",
+   "maxW": 13680
+  },
+  "row-emails": {
+   "x": 0,
+   "y": 10200,
+   "text": "Emails",
+   "kind": "title1",
+   "maxW": 3520
+  },
+  "row-phone": {
+   "x": 0,
+   "y": 11800,
+   "text": "Phone",
+   "kind": "title1",
+   "maxW": 3760
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Notion-Linear-Tailwind",
+   "namespace": "notion-linear-tailwind",
+   "artifact": "https://claude.ai/artifact/GzAfweMKL6E8btKg9U594X",
+   "version": "1796054001-24dd",
+   "copiedAt": "2026-11-30T16:50:00Z"
+  }
+ ]
+}

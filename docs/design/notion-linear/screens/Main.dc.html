@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tracklite R1 UI pieces: foundations, buttons and fields</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tracklite.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0075de}a:hover{color:#005bab}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></symbol>
+<symbol id="i-chevron-up-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></symbol>
+<symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"></path><circle cx="7.5" cy="7.5" r="1"></circle></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></symbol>
+<symbol id="i-board" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path><path d="M15 3v18"></path></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01"></path><path d="M3 18h.01"></path><path d="M3 6h.01"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M8 6h13"></path></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></symbol>
+<symbol id="i-alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></symbol>
+<symbol id="i-alert-triangle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></symbol>
+<symbol id="i-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></symbol>
+<symbol id="i-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></symbol>
+<symbol id="i-at" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"></path></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></symbol>
+<symbol id="i-arrow-up-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol>
+<symbol id="st-backlog" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.75" stroke="currentColor" stroke-width="1.5" stroke-dasharray="1.9 1.7"></circle></symbol>
+<symbol id="st-progress" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.75" stroke="currentColor" stroke-width="1.5"></circle><path d="M7 3.5A3.5 3.5 0 0 1 7 10.5Z" fill="currentColor"></path></symbol>
+<symbol id="st-review" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.75" stroke="currentColor" stroke-width="1.5"></circle><path d="M7 7V3.5A3.5 3.5 0 1 1 3.5 7Z" fill="currentColor"></path></symbol>
+<symbol id="st-done" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" fill="currentColor"></circle><path d="M4.4 7.2 6.2 9l3.4-3.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="st-canceled" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" fill="currentColor"></circle><path d="M5 5l4 4M9 5 5 9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"></path></symbol>
+<symbol id="pr-urgent" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="3" fill="#e03131"></rect><path d="M8 4.5v4.2" stroke="#fff" stroke-width="1.75" stroke-linecap="round"></path><circle cx="8" cy="11.3" r="1" fill="#fff"></circle></symbol>
+<symbol id="pr-high" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="9" width="3" height="5" rx="1"></rect><rect x="6.5" y="6" width="3" height="8" rx="1"></rect><rect x="11" y="3" width="3" height="11" rx="1"></rect></symbol>
+<symbol id="pr-medium" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="9" width="3" height="5" rx="1"></rect><rect x="6.5" y="6" width="3" height="8" rx="1"></rect><rect x="11" y="3" width="3" height="11" rx="1" fill="#c8c4be"></rect></symbol>
+<symbol id="pr-low" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="9" width="3" height="5" rx="1"></rect><rect x="6.5" y="6" width="3" height="8" rx="1" fill="#c8c4be"></rect><rect x="11" y="3" width="3" height="11" rx="1" fill="#c8c4be"></rect></symbol>
+<symbol id="pr-none" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="7.25" width="3" height="1.5" rx=".75"></rect><rect x="6.5" y="7.25" width="3" height="1.5" rx=".75"></rect><rect x="11" y="7.25" width="3" height="1.5" rx=".75"></rect></symbol>
+<symbol id="logo-mark" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#5645d4"></rect><path d="M6.5 9h11" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></path><path d="M6.5 15h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".7"></path><circle cx="16.5" cy="15" r="1.9" fill="#fff"></circle></symbol>
+</svg>
+
+<div class="min-h-[1900px] bg-sidebar font-sans text-ink">
+<div class="mx-auto grid max-w-[1360px] gap-10 px-6 py-10 md:px-10">
+
+<header class="grid gap-2">
+<p class="text-caption text-ink-tertiary">Tracklite R1 · Notion-Linear-Tailwind · Iris light</p>
+<h1 class="m-0 text-title-lg">UI pieces: foundations, buttons and fields</h1>
+<p class="m-0 max-w-[760px] text-ui text-ink-secondary">Every piece here uses only the design system's Tailwind classes (plus the R1 additions marked below). Pieces marked <span class="inline-flex h-5 items-center rounded-xs bg-warning-soft px-1.5 text-caption font-medium text-warning">Guess</span> fill a gap the product facts don't settle.</p>
+</header>
+
+<!-- Logo -->
+<section class="grid gap-3">
+<div class="flex items-center gap-2"><h2 class="m-0 text-title">Logo</h2><span class="inline-flex h-5 items-center rounded-xs bg-warning-soft px-1.5 text-caption font-medium text-warning">Guess</span></div>
+<p class="m-0 max-w-[760px] text-ui text-ink-secondary">There was no Tracklite logo. The mark is the accent square with a progress track: one done line, one in progress. Large on signed-out pages, small in the sidebar.</p>
+<div class="flex flex-wrap items-stretch gap-4">
+<div class="grid min-w-[320px] flex-1 place-items-center gap-3 rounded-lg border border-line bg-canvas p-10">
+<div class="flex items-center gap-3"><svg class="size-10" role="img" aria-label="Tracklite"><use href="#logo-mark"></use></svg><span class="text-[28px] leading-8 font-semibold tracking-[-0.6px]">Tracklite</span></div>
+<p class="m-0 text-caption text-ink-tertiary">Large · 40px mark, 28/32 semibold</p>
+</div>
+<div class="grid min-w-[240px] place-items-center gap-3 rounded-lg border border-line bg-sidebar p-10">
+<div class="flex items-center gap-2"><svg class="size-5" aria-hidden="true"><use href="#logo-mark"></use></svg><span class="text-[14px] leading-5 font-semibold">Tracklite</span></div>
+<p class="m-0 text-caption text-ink-tertiary">Small · 20px mark, 14/20 semibold</p>
+</div>
+<div class="grid min-w-[200px] place-items-center gap-3 rounded-lg border border-line bg-canvas p-10">
+<svg class="size-8" aria-hidden="true"><use href="#logo-mark"></use></svg>
+<p class="m-0 text-caption text-ink-tertiary">Mark only · favicon, emails</p>
+</div>
+</div>
+</section>
+
+<!-- Status & priority -->
+<section class="grid gap-3">
+<div class="flex items-center gap-2"><h2 class="m-0 text-title">Status icon and priority icon</h2></div>
+<p class="m-0 max-w-[760px] text-ui text-ink-secondary">Shape carries the meaning, colour backs it up. Status icons are 14px, priority icons 16px. Order is fixed everywhere. In Review is new for R1 (<code class="font-mono text-[12px]">text-status-review</code>).</p>
+<div class="flex flex-wrap gap-4">
+<div class="grid min-w-[420px] flex-1 gap-1 rounded-lg border border-line bg-canvas p-5">
+<p class="m-0 mb-2 text-caption font-medium text-ink-secondary">Status</p>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-3.5 text-status-backlog" aria-hidden="true"><use href="#st-backlog"></use></svg>Backlog<span class="ml-auto text-caption text-ink-tertiary">dashed ring</span></div>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-3.5 text-status-progress" aria-hidden="true"><use href="#st-progress"></use></svg>In Progress<span class="ml-auto text-caption text-ink-tertiary">half</span></div>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-3.5 text-status-review" aria-hidden="true"><use href="#st-review"></use></svg>In Review<span class="ml-auto text-caption text-ink-tertiary">three quarters · new</span></div>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-3.5 text-status-done" aria-hidden="true"><use href="#st-done"></use></svg>Done<span class="ml-auto text-caption text-ink-tertiary">disc with check</span></div>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-3.5 text-status-canceled" aria-hidden="true"><use href="#st-canceled"></use></svg>Canceled<span class="ml-auto text-caption text-ink-tertiary">disc with cross</span></div>
+</div>
+<div class="grid min-w-[420px] flex-1 gap-1 rounded-lg border border-line bg-canvas p-5">
+<p class="m-0 mb-2 text-caption font-medium text-ink-secondary">Priority</p>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-4" aria-hidden="true"><use href="#pr-urgent"></use></svg>Urgent<span class="ml-auto text-caption text-ink-tertiary">the only one in colour</span></div>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-4 text-priority-on" aria-hidden="true"><use href="#pr-high"></use></svg>High</div>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-4 text-priority-on" aria-hidden="true"><use href="#pr-medium"></use></svg>Medium</div>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-4 text-priority-on" aria-hidden="true"><use href="#pr-low"></use></svg>Low</div>
+<div class="flex h-control items-center gap-2 text-ui"><svg class="size-4 text-ink-tertiary" aria-hidden="true"><use href="#pr-none"></use></svg>No priority</div>
+</div>
+<div class="grid min-w-[320px] flex-1 content-start gap-3 rounded-lg border border-line bg-canvas p-5">
+<p class="m-0 text-caption font-medium text-ink-secondary">Icons · 16px outline, 1.5 stroke, ink-tertiary</p>
+<div class="grid grid-cols-8 gap-3 text-ink-tertiary">
+<svg class="size-4" role="img" aria-label="search"><use href="#i-search"></use></svg><svg class="size-4" role="img" aria-label="plus"><use href="#i-plus"></use></svg><svg class="size-4" role="img" aria-label="close"><use href="#i-x"></use></svg><svg class="size-4" role="img" aria-label="check"><use href="#i-check"></use></svg><svg class="size-4" role="img" aria-label="chevron"><use href="#i-chevron-down"></use></svg><svg class="size-4" role="img" aria-label="more"><use href="#i-more"></use></svg><svg class="size-4" role="img" aria-label="user"><use href="#i-user"></use></svg><svg class="size-4" role="img" aria-label="members"><use href="#i-users"></use></svg>
+<svg class="size-4" role="img" aria-label="project"><use href="#i-folder"></use></svg><svg class="size-4" role="img" aria-label="archive"><use href="#i-archive"></use></svg><svg class="size-4" role="img" aria-label="settings"><use href="#i-settings"></use></svg><svg class="size-4" role="img" aria-label="label"><use href="#i-tag"></use></svg><svg class="size-4" role="img" aria-label="my issues"><use href="#i-inbox"></use></svg><svg class="size-4" role="img" aria-label="board"><use href="#i-board"></use></svg><svg class="size-4" role="img" aria-label="list"><use href="#i-list"></use></svg><svg class="size-4" role="img" aria-label="email"><use href="#i-mail"></use></svg>
+<svg class="size-4" role="img" aria-label="error"><use href="#i-alert-circle"></use></svg><svg class="size-4" role="img" aria-label="warning"><use href="#i-alert-triangle"></use></svg><svg class="size-4" role="img" aria-label="success"><use href="#i-check-circle"></use></svg><svg class="size-4" role="img" aria-label="retry"><use href="#i-refresh"></use></svg><svg class="size-4" role="img" aria-label="show"><use href="#i-eye"></use></svg><svg class="size-4" role="img" aria-label="delete"><use href="#i-trash"></use></svg><svg class="size-4" role="img" aria-label="edit"><use href="#i-pencil"></use></svg><svg class="size-4" role="img" aria-label="locked"><use href="#i-lock"></use></svg>
+<svg class="size-4" role="img" aria-label="sign out"><use href="#i-log-out"></use></svg><svg class="size-4" role="img" aria-label="notification status"><use href="#i-activity"></use></svg><svg class="size-4" role="img" aria-label="comment"><use href="#i-comment"></use></svg><svg class="size-4" role="img" aria-label="mention"><use href="#i-at"></use></svg><svg class="size-4" role="img" aria-label="menu"><use href="#i-menu"></use></svg><svg class="size-4" role="img" aria-label="sort"><use href="#i-arrow-up-down"></use></svg><svg class="size-4" role="img" aria-label="details"><use href="#i-file-text"></use></svg><svg class="size-4" role="img" aria-label="loading"><use href="#i-spinner"></use></svg>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Buttons -->
+<section class="grid gap-3">
+<h2 class="m-0 text-title">Buttons</h2>
+<p class="m-0 max-w-[760px] text-ui text-ink-secondary">Primary is the one thing a view is for (at most one per view or dialog). Secondary is the everyday button, ghost sits in toolbars and rows, danger confirms destructive actions. Saving keeps the width, swaps the icon for a spinner and says what is happening.</p>
+<div class="overflow-x-auto rounded-lg border border-line bg-canvas">
+<table class="w-full border-collapse text-left">
+<thead><tr class="text-caption text-ink-tertiary"><th class="border-b border-line px-5 py-3 font-medium">Tone</th><th class="border-b border-line px-5 py-3 font-medium">Default · md 28</th><th class="border-b border-line px-5 py-3 font-medium">Hover</th><th class="border-b border-line px-5 py-3 font-medium">Small 24 · Large 36</th><th class="border-b border-line px-5 py-3 font-medium">Disabled</th><th class="border-b border-line px-5 py-3 font-medium">Saving</th></tr></thead>
+<tbody>
+<tr>
+<td class="border-b border-line-soft px-5 py-4 text-ui font-medium">Primary</td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-accent bg-accent px-2.5 text-ui font-medium text-on-accent"><svg class="size-4" aria-hidden="true"><use href="#i-plus"></use></svg>New issue</button></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-accent-pressed bg-accent-pressed px-2.5 text-ui font-medium text-on-accent"><svg class="size-4" aria-hidden="true"><use href="#i-plus"></use></svg>New issue</button></td>
+<td class="border-b border-line-soft px-5 py-4"><div class="flex items-center gap-2"><button type="button" class="inline-flex h-control-sm items-center justify-center gap-1 whitespace-nowrap rounded-sm border border-accent bg-accent px-2 text-caption font-medium text-on-accent">Comment</button><button type="button" class="inline-flex h-control-lg items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-accent bg-accent px-3.5 text-[14px] leading-5 font-medium text-on-accent">Create issue</button></div></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" disabled class="inline-flex h-control cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line bg-hover px-2.5 text-ui font-medium text-ink-faint">Create issue</button></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" aria-busy="true" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-accent bg-accent px-2.5 text-ui font-medium text-on-accent opacity-80"><svg class="size-4 animate-spin" aria-hidden="true"><use href="#i-spinner"></use></svg>Creating…</button></td>
+</tr>
+<tr>
+<td class="border-b border-line-soft px-5 py-4 text-ui font-medium">Secondary</td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line-strong bg-raised px-2.5 text-ui font-medium text-ink"><svg class="size-4 text-ink-secondary" aria-hidden="true"><use href="#i-user"></use></svg>Invite member</button></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line-strong bg-hover px-2.5 text-ui font-medium text-ink"><svg class="size-4 text-ink-secondary" aria-hidden="true"><use href="#i-user"></use></svg>Invite member</button></td>
+<td class="border-b border-line-soft px-5 py-4"><div class="flex items-center gap-2"><button type="button" class="inline-flex h-control-sm items-center justify-center gap-1 whitespace-nowrap rounded-sm border border-line-strong bg-raised px-2 text-caption font-medium text-ink">Cancel</button><button type="button" class="inline-flex h-control-lg items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line-strong bg-raised px-3.5 text-[14px] leading-5 font-medium text-ink">Cancel</button></div></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" disabled class="inline-flex h-control cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line bg-hover px-2.5 text-ui font-medium text-ink-faint">Invite member</button></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" aria-busy="true" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line-strong bg-raised px-2.5 text-ui font-medium text-ink-secondary"><svg class="size-4 animate-spin text-ink-tertiary" aria-hidden="true"><use href="#i-spinner"></use></svg>Saving…</button></td>
+</tr>
+<tr>
+<td class="border-b border-line-soft px-5 py-4 text-ui font-medium">Ghost</td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-transparent bg-transparent px-2.5 text-ui font-medium text-ink-secondary"><svg class="size-4 text-ink-tertiary" aria-hidden="true"><use href="#i-tag"></use></svg>Labels</button></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-transparent bg-hover px-2.5 text-ui font-medium text-ink"><svg class="size-4 text-ink-secondary" aria-hidden="true"><use href="#i-tag"></use></svg>Labels</button></td>
+<td class="border-b border-line-soft px-5 py-4"><div class="flex items-center gap-2"><button type="button" class="inline-flex h-control-sm items-center justify-center gap-1 whitespace-nowrap rounded-sm border border-transparent px-2 text-caption font-medium text-ink-secondary">Clear filters</button><button type="button" class="inline-flex h-control-lg items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-transparent px-3.5 text-[14px] leading-5 font-medium text-ink-secondary">Back</button></div></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" disabled class="inline-flex h-control cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-transparent px-2.5 text-ui font-medium text-ink-faint">Labels</button></td>
+<td class="border-b border-line-soft px-5 py-4"><button type="button" aria-busy="true" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-transparent px-2.5 text-ui font-medium text-ink-secondary"><svg class="size-4 animate-spin text-ink-tertiary" aria-hidden="true"><use href="#i-spinner"></use></svg>Trying…</button></td>
+</tr>
+<tr>
+<td class="px-5 py-4 text-ui font-medium">Danger</td>
+<td class="px-5 py-4"><button type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line-strong bg-raised px-2.5 text-ui font-medium text-danger"><svg class="size-4" aria-hidden="true"><use href="#i-trash"></use></svg>Delete project</button></td>
+<td class="px-5 py-4"><button type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-danger bg-danger-soft px-2.5 text-ui font-medium text-danger"><svg class="size-4" aria-hidden="true"><use href="#i-trash"></use></svg>Delete project</button></td>
+<td class="px-5 py-4"><div class="flex items-center gap-2"><button type="button" class="inline-flex h-control-sm items-center justify-center gap-1 whitespace-nowrap rounded-sm border border-line-strong bg-raised px-2 text-caption font-medium text-danger">Deactivate</button><button type="button" class="inline-flex h-control-lg items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line-strong bg-raised px-3.5 text-[14px] leading-5 font-medium text-danger">Delete issue</button></div></td>
+<td class="px-5 py-4"><button type="button" disabled class="inline-flex h-control cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line bg-hover px-2.5 text-ui font-medium text-ink-faint">Delete project</button></td>
+<td class="px-5 py-4"><button type="button" aria-busy="true" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-line-strong bg-raised px-2.5 text-ui font-medium text-danger"><svg class="size-4 animate-spin" aria-hidden="true"><use href="#i-spinner"></use></svg>Deleting…</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="flex flex-wrap gap-4">
+<div class="grid min-w-[420px] flex-1 gap-3 rounded-lg border border-line bg-canvas p-5">
+<p class="m-0 text-caption font-medium text-ink-secondary">Icon-only · always with aria-label and a tooltip</p>
+<div class="flex flex-wrap items-center gap-3">
+<button type="button" aria-label="More actions" class="inline-flex size-control-sm items-center justify-center rounded-sm border border-transparent text-ink-secondary"><svg class="size-4" aria-hidden="true"><use href="#i-more"></use></svg></button>
+<button type="button" aria-label="More actions" class="inline-flex size-control-sm items-center justify-center rounded-sm border border-transparent bg-hover text-ink"><svg class="size-4" aria-hidden="true"><use href="#i-more"></use></svg></button>
+<button type="button" aria-label="Project settings" class="inline-flex size-control items-center justify-center rounded-sm border border-transparent text-ink-secondary"><svg class="size-4" aria-hidden="true"><use href="#i-settings"></use></svg></button>
+<button type="button" aria-label="Add issue" class="inline-flex size-control items-center justify-center rounded-sm border border-line-strong bg-raised text-ink-secondary"><svg class="size-4" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+<button type="button" aria-label="Close" class="inline-flex size-control-lg items-center justify-center rounded-sm border border-line-strong bg-raised text-ink-secondary"><svg class="size-4" aria-hidden="true"><use href="#i-x"></use></svg></button>
+<button type="button" disabled aria-label="Add issue" class="inline-flex size-control cursor-not-allowed items-center justify-center rounded-sm border border-line bg-hover text-ink-faint"><svg class="size-4" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+<button type="button" aria-label="Project settings" class="inline-flex size-control items-center justify-center rounded-sm border border-transparent text-ink-secondary shadow-focus"><svg class="size-4" aria-hidden="true"><use href="#i-settings"></use></svg></button>
+<span class="text-caption text-ink-tertiary">ghost sm · hover · ghost md · secondary md · secondary lg · disabled · keyboard focus</span>
+</div>
+</div>
+<div class="grid min-w-[320px] gap-3 rounded-lg border border-line bg-canvas p-5">
+<p class="m-0 text-caption font-medium text-ink-secondary">Kbd · shortcuts next to their action</p>
+<div class="flex flex-wrap items-center gap-4 text-ui text-ink-secondary">
+<span class="inline-flex items-center gap-1.5">New issue <kbd class="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-xs border border-line bg-subtle px-1 font-sans text-micro text-ink-tertiary">C</kbd></span>
+<span class="inline-flex items-center gap-1.5">Search <kbd class="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-xs border border-line bg-subtle px-1 font-sans text-micro text-ink-tertiary">/</kbd></span>
+<span class="inline-flex items-center gap-1.5">Submit <kbd class="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-xs border border-line bg-subtle px-1 font-sans text-micro text-ink-tertiary">⌘</kbd><kbd class="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-xs border border-line bg-subtle px-1 font-sans text-micro text-ink-tertiary">↵</kbd></span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Fields -->
+<section class="grid gap-3">
+<h2 class="m-0 text-title">Text input, password, textarea, select, checkbox, field error</h2>
+<p class="m-0 max-w-[760px] text-ui text-ink-secondary">Labels sit above the field and never live in the placeholder. Focus is an accent border plus a 1px ring. An error turns the border danger and says how to fix it right under the field.</p>
+<div class="overflow-x-auto rounded-lg border border-line bg-canvas p-6">
+<div class="grid min-w-[1180px] grid-cols-5 gap-x-6 gap-y-8">
+<p class="m-0 text-caption font-medium text-ink-tertiary">Empty</p><p class="m-0 text-caption font-medium text-ink-tertiary">Filled</p><p class="m-0 text-caption font-medium text-ink-tertiary">Focus</p><p class="m-0 text-caption font-medium text-ink-tertiary">Error</p><p class="m-0 text-caption font-medium text-ink-tertiary">Disabled</p>
+
+<div class="grid gap-1.5"><label for="e1" class="text-caption font-medium text-ink-secondary">Email</label><input id="e1" type="email" placeholder="name@example.com" class="block h-input w-full rounded-sm border border-line-strong bg-raised px-2.5 text-ui text-ink placeholder:text-ink-faint"><span class="text-caption text-ink-tertiary">We send the invitation here</span></div>
+<div class="grid gap-1.5"><label for="e2" class="text-caption font-medium text-ink-secondary">Email</label><input id="e2" type="email" value="priya@example.com" class="block h-input w-full rounded-sm border border-line-strong bg-raised px-2.5 text-ui text-ink"><span class="text-caption text-ink-tertiary">We send the invitation here</span></div>
+<div class="grid gap-1.5"><label for="e3" class="text-caption font-medium text-ink-secondary">Email</label><input id="e3" type="email" value="priya@exam" class="block h-input w-full rounded-sm border border-accent bg-raised px-2.5 text-ui text-ink ring-1 ring-accent outline-none"><span class="text-caption text-ink-tertiary">We send the invitation here</span></div>
+<div class="grid gap-1.5"><label for="e4" class="text-caption font-medium text-ink-secondary">Email</label><input id="e4" type="email" value="priya@exam" aria-invalid="true" aria-describedby="e4e" class="block h-input w-full rounded-sm border border-danger bg-raised px-2.5 text-ui text-ink ring-1 ring-danger"><span id="e4e" class="flex items-center gap-1 text-caption text-danger"><svg class="size-3.5 shrink-0" aria-hidden="true"><use href="#i-alert-circle"></use></svg>Enter an email address like name@example.com</span></div>
+<div class="grid gap-1.5"><label for="e5" class="text-caption font-medium text-ink-faint">Email</label><input id="e5" type="email" value="dana@example.com" disabled class="block h-input w-full cursor-not-allowed rounded-sm border border-line bg-hover px-2.5 text-ui text-ink-faint"><span class="text-caption text-ink-tertiary">Your email can't be changed here</span></div>
+
+<div class="grid gap-1.5"><label for="p1" class="text-caption font-medium text-ink-secondary">Password</label><div class="flex h-input items-center rounded-sm border border-line-strong bg-raised pr-1 pl-2.5"><input id="p1" type="password" placeholder="At least 8 characters" class="h-full min-w-0 flex-1 bg-transparent text-ui text-ink outline-none placeholder:text-ink-faint"><button type="button" aria-label="Show password" class="inline-flex size-control-sm items-center justify-center rounded-xs text-ink-tertiary"><svg class="size-4" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div>
+<div class="grid gap-1.5"><label for="p2" class="text-caption font-medium text-ink-secondary">Password</label><div class="flex h-input items-center rounded-sm border border-line-strong bg-raised pr-1 pl-2.5"><input id="p2" type="password" value="correcthorse" class="h-full min-w-0 flex-1 bg-transparent text-ui text-ink outline-none"><button type="button" aria-label="Show password" class="inline-flex size-control-sm items-center justify-center rounded-xs text-ink-tertiary"><svg class="size-4" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div>
+<div class="grid gap-1.5"><label for="p3" class="text-caption font-medium text-ink-secondary">Password</label><div class="flex h-input items-center rounded-sm border border-accent bg-raised pr-1 pl-2.5 ring-1 ring-accent"><input id="p3" type="text" value="correcthorse" class="h-full min-w-0 flex-1 bg-transparent text-ui text-ink outline-none"><button type="button" aria-label="Hide password" class="inline-flex size-control-sm items-center justify-center rounded-xs bg-hover text-ink-secondary"><svg class="size-4" aria-hidden="true"><use href="#i-eye-off"></use></svg></button></div><span class="text-caption text-ink-tertiary">Shown as text while the eye is on</span></div>
+<div class="grid gap-1.5"><label for="p4" class="text-caption font-medium text-ink-secondary">Password</label><div class="flex h-input items-center rounded-sm border border-danger bg-raised pr-1 pl-2.5 ring-1 ring-danger"><input id="p4" type="password" value="short" aria-invalid="true" aria-describedby="p4e" class="h-full min-w-0 flex-1 bg-transparent text-ui text-ink outline-none"><button type="button" aria-label="Show password" class="inline-flex size-control-sm items-center justify-center rounded-xs text-ink-tertiary"><svg class="size-4" aria-hidden="true"><use href="#i-eye"></use></svg></button></div><span id="p4e" class="flex items-center gap-1 text-caption text-danger"><svg class="size-3.5 shrink-0" aria-hidden="true"><use href="#i-alert-circle"></use></svg>Use at least 8 characters</span></div>
+<div class="grid gap-1.5"><label for="p5" class="text-caption font-medium text-ink-faint">Password</label><div class="flex h-input items-center rounded-sm border border-line bg-hover pr-1 pl-2.5"><input id="p5" type="password" value="correcthorse" disabled class="h-full min-w-0 flex-1 cursor-not-allowed bg-transparent text-ui text-ink-faint outline-none"><span class="inline-flex size-control-sm items-center justify-center text-ink-faint"><svg class="size-4" aria-hidden="true"><use href="#i-eye"></use></svg></span></div></div>
+
+<div class="grid gap-1.5"><label for="t1" class="text-caption font-medium text-ink-secondary">Description</label><textarea id="t1" rows="3" placeholder="Add a description…" class="block w-full resize-y rounded-sm border border-line-strong bg-raised px-2.5 py-2 text-ui text-ink placeholder:text-ink-faint"></textarea></div>
+<div class="grid gap-1.5"><label for="t2" class="text-caption font-medium text-ink-secondary">Description</label><textarea id="t2" rows="3" class="block w-full resize-y rounded-sm border border-line-strong bg-raised px-2.5 py-2 text-ui text-ink">Everything for the public site at tracklite.app: pages, docs and the changelog.</textarea></div>
+<div class="grid gap-1.5"><label for="t3" class="text-caption font-medium text-ink-secondary">Description</label><textarea id="t3" rows="3" class="block w-full resize-y rounded-sm border border-accent bg-raised px-2.5 py-2 text-ui text-ink ring-1 ring-accent outline-none">Everything for the public site at tracklite.app: pages, docs</textarea></div>
+<div class="grid gap-1.5"><label for="t4" class="text-caption font-medium text-ink-secondary">Description</label><textarea id="t4" rows="3" aria-invalid="true" aria-describedby="t4e" class="block w-full resize-y rounded-sm border border-danger bg-raised px-2.5 py-2 text-ui text-ink ring-1 ring-danger">Everything for the public site at tracklite.app: pages, docs and the changelog.</textarea><span id="t4e" class="flex items-center gap-1 text-caption text-danger"><svg class="size-3.5 shrink-0" aria-hidden="true"><use href="#i-alert-circle"></use></svg>Keep it under 10,000 characters</span></div>
+<div class="grid gap-1.5"><label for="t5" class="text-caption font-medium text-ink-faint">Description</label><textarea id="t5" rows="3" disabled class="block w-full cursor-not-allowed resize-none rounded-sm border border-line bg-hover px-2.5 py-2 text-ui text-ink-faint">This project is archived.</textarea></div>
+
+<div class="grid gap-1.5"><label for="s1" class="text-caption font-medium text-ink-secondary">Role</label><div class="relative"><select id="s1" class="block h-input w-full appearance-none rounded-sm border border-line-strong bg-raised pr-8 pl-2.5 text-ui text-ink-faint"><option>Choose a role</option><option>Member</option><option>Admin</option></select><svg class="pointer-events-none absolute top-2 right-2 size-4 text-ink-tertiary" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div></div>
+<div class="grid gap-1.5"><label for="s2" class="text-caption font-medium text-ink-secondary">Role</label><div class="relative"><select id="s2" class="block h-input w-full appearance-none rounded-sm border border-line-strong bg-raised pr-8 pl-2.5 text-ui text-ink"><option>Member</option><option>Admin</option></select><svg class="pointer-events-none absolute top-2 right-2 size-4 text-ink-tertiary" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div><span class="text-caption text-ink-tertiary">Admins can invite people and manage projects</span></div>
+<div class="grid gap-1.5"><label for="s3" class="text-caption font-medium text-ink-secondary">Role</label><div class="relative"><select id="s3" class="block h-input w-full appearance-none rounded-sm border border-accent bg-raised pr-8 pl-2.5 text-ui text-ink ring-1 ring-accent outline-none"><option>Member</option><option>Admin</option></select><svg class="pointer-events-none absolute top-2 right-2 size-4 text-ink-secondary" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div><span class="text-caption text-ink-tertiary">Opens the native list on every platform</span></div>
+<div class="grid gap-1.5"><label for="s4" class="text-caption font-medium text-ink-secondary">Role</label><div class="relative"><select id="s4" aria-invalid="true" aria-describedby="s4e" class="block h-input w-full appearance-none rounded-sm border border-danger bg-raised pr-8 pl-2.5 text-ui text-ink-faint ring-1 ring-danger"><option>Choose a role</option></select><svg class="pointer-events-none absolute top-2 right-2 size-4 text-ink-tertiary" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div><span id="s4e" class="flex items-center gap-1 text-caption text-danger"><svg class="size-3.5 shrink-0" aria-hidden="true"><use href="#i-alert-circle"></use></svg>Choose a role</span></div>
+<div class="grid gap-1.5"><label for="s5" class="text-caption font-medium text-ink-faint">Role</label><div class="relative"><select id="s5" disabled class="block h-input w-full cursor-not-allowed appearance-none rounded-sm border border-line bg-hover pr-8 pl-2.5 text-ui text-ink-faint"><option>Admin</option></select><svg class="pointer-events-none absolute top-2 right-2 size-4 text-ink-faint" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div><span class="text-caption text-ink-tertiary">You can't change your own role</span></div>
+</div>
+</div>
+
+<div class="flex flex-wrap gap-4">
+<div class="grid min-w-[520px] flex-1 gap-3 rounded-lg border border-line bg-canvas p-5">
+<p class="m-0 text-caption font-medium text-ink-secondary">Checkbox · 14px, radius-xs, accent when on</p>
+<div class="flex flex-wrap items-center gap-6 text-ui text-ink-body">
+<label class="inline-flex items-center gap-2"><span class="grid size-3.5 place-content-center rounded-xs border border-control-border bg-raised"></span>Show canceled issues</label>
+<label class="inline-flex items-center gap-2"><span class="grid size-3.5 place-content-center rounded-xs border border-accent bg-accent text-on-accent"><svg class="size-2.5" aria-hidden="true"><use href="#i-check"></use></svg></span>Email me when I'm mentioned</label>
+<label class="inline-flex items-center gap-2"><span class="grid size-3.5 place-content-center rounded-xs border border-accent bg-accent"><span class="h-[1.5px] w-2 bg-on-accent"></span></span>Some selected</label>
+<label class="inline-flex items-center gap-2 text-ink-faint"><span class="grid size-3.5 place-content-center rounded-xs border border-line bg-hover"></span>Disabled</label>
+</div>
+<p class="m-0 text-caption text-ink-tertiary">Built on a real input type="checkbox" (the recipe in DESIGN.md › Checkbox); drawn here with spans so every state shows at once.</p>
+</div>
+<div class="grid min-w-[360px] gap-3 rounded-lg border border-line bg-canvas p-5">
+<p class="m-0 text-caption font-medium text-ink-secondary">Field error text · alone</p>
+<span class="flex items-center gap-1 text-caption text-danger"><svg class="size-3.5 shrink-0" aria-hidden="true"><use href="#i-alert-circle"></use></svg>Passwords don't match</span>
+<p class="m-0 text-caption text-ink-tertiary">Say how to fix it. Linked to its field with aria-describedby; the field gets aria-invalid.</p>
+</div>
+<div class="grid min-w-[300px] gap-3 rounded-lg border border-line bg-canvas p-5">
+<p class="m-0 text-caption font-medium text-ink-secondary">Search field</p>
+<div class="relative w-[240px]"><svg class="pointer-events-none absolute top-1.5 left-2 size-4 text-ink-tertiary" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" aria-label="Search issues" placeholder="Search issues" class="block h-control w-full rounded-sm border border-line bg-subtle pr-7 pl-8 text-ui text-ink placeholder:text-ink-faint"><kbd class="absolute top-[5px] right-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-xs border border-line bg-canvas px-1 font-sans text-micro text-ink-tertiary">/</kbd></div>
+</div>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
