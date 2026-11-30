@@ -3,6 +3,7 @@
 import { Ellipsis, Folder, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
+import { useReturnFocus } from "../../../../client/useReturnFocus";
 import { Link } from "../../../../components/leave-guard";
 import { useToast } from "../../../../components/toast";
 import {
@@ -30,6 +31,7 @@ export type IssueHeaderProps = {
 
 export function IssueHeader({ project, issue, me, deleteIssue }: IssueHeaderProps) {
   const [confirming, setConfirming] = useState(false);
+  const actions = useReturnFocus<HTMLButtonElement>(confirming);
   const base = `/project/${project.key}`;
   const canDelete = !issue.archived && (me.admin || me.username === issue.createdBy.username);
 
@@ -39,6 +41,7 @@ export function IssueHeader({ project, issue, me, deleteIssue }: IssueHeaderProp
         end={
           canDelete && (
             <Menu
+              ref={actions}
               label="Issue actions"
               icon={<Ellipsis className="size-4" />}
               onAction={() => setConfirming(true)}>

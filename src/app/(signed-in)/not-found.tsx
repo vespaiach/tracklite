@@ -1,3 +1,5 @@
+"use client";
+
 import { FileQuestion } from "lucide-react";
 import { Link } from "../../components/leave-guard";
 import { AppBar, buttonClass, EmptyState } from "../../components/ui/track-lite";

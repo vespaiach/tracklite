@@ -41,7 +41,9 @@ function renderHeader({
 
 async function askToDelete() {
   fireEvent.click(screen.getByRole("button", { name: "Issue actions" }));
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete issue…" }));
+  const item = await screen.findByRole("menuitem", { name: "Delete issue…" });
+  item.focus();
+  fireEvent.click(item);
   return screen.findByRole("alertdialog", { name: "Delete WEB-42?" });
 }
 
@@ -67,13 +69,16 @@ it("REQ-046, C34: the issue header is a breadcrumb to the project, with the deta
   expect(header.queryByRole("navigation", { name: "Project views" })).toBeNull();
 });
 
-it("REQ-023, REQ-023.1, C34: Delete issue… in the ⋯ menu asks first; Cancel keeps it; confirming shows Deleting…, deletes and lands on the board", async () => {
+it("REQ-023, REQ-023.1, C34, NFR-007: Delete issue… in the ⋯ menu asks first; Cancel keeps it and returns focus to ⋯; confirming shows Deleting…, deletes and lands on the board", async () => {
   const deletion = deferredResult<null>();
   const { deleteIssue } = renderHeader({ remove: deletion.answer });
 
   fireEvent.click(within(await askToDelete()).getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(deleteIssue).not.toHaveBeenCalled();
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Issue actions" })),
+  );
 
   const dialog = await askToDelete();
   expect(
