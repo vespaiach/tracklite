@@ -4,24 +4,22 @@ import { useState } from "react";
 import {
   AppBar,
   AppBarTitle,
+  Avatar,
   Button,
-  Fact,
-  FactList,
   Field,
   FormError,
   FormStatus,
   Input,
   Mono,
-  SettingsActions,
+  PasswordInput,
+  SettingsCard,
   SettingsForm,
-  SettingsInline,
   SettingsLayout,
   SettingsSection,
+  Tag,
 } from "../../../../components/ui/track-lite";
 import { useFormAction } from "../../../../components/useFormAction";
 import type { FormAction, Me } from "../../../../contract";
-
-const roleNames: Record<Me["role"], string> = { admin: "Admin", member: "Member" };
 
 type ProfileProps = { me: Me; updateProfile: FormAction; changePassword: FormAction };
 
@@ -32,63 +30,106 @@ export function Profile({ me, updateProfile, changePassword }: ProfileProps) {
         <AppBarTitle>Profile</AppBarTitle>
       </AppBar>
       <SettingsLayout>
-        <SettingsSection title="Account">
-          <FullNameForm
-            savedName={me.fullName}
-            updateProfile={updateProfile}
-          />
-          <FactList note="Username and email can't be changed.">
-            <Fact
-              label="Username"
-              mono>
-              {me.username}
-            </Fact>
-            <Fact label="Email">{me.email}</Fact>
-            <Fact label="Role">{roleNames[me.role]}</Fact>
-          </FactList>
+        <SettingsSection title="You">
+          <SettingsCard>
+            <AccountForm
+              me={me}
+              updateProfile={updateProfile}
+            />
+          </SettingsCard>
         </SettingsSection>
-        <ChangePasswordForm changePassword={changePassword} />
+        <SettingsSection
+          title="Password"
+          status={
+            <p className="m-0 w-full text-ui text-ink-secondary">
+              Changing it signs you out everywhere else.
+            </p>
+          }>
+          <SettingsCard>
+            <ChangePasswordForm changePassword={changePassword} />
+          </SettingsCard>
+        </SettingsSection>
       </SettingsLayout>
     </>
   );
 }
 
-function FullNameForm({ savedName, updateProfile }: { savedName: string; updateProfile: FormAction }) {
-  const [fullName, setFullName] = useState(savedName);
+function AccountForm({ me, updateProfile }: { me: Me; updateProfile: FormAction }) {
+  const [fullName, setFullName] = useState(me.fullName);
   const [saved, setSaved] = useState(false);
   const { error, submit, pending } = useFormAction(updateProfile, () => setSaved(true), []);
 
   return (
     <SettingsForm onSubmit={submit}>
-      <SettingsInline>
-        <Field
-          label="Full name"
-          error={error?.fields?.fullName}>
-          {(props) => (
-            <Input
-              {...props}
-              name="fullName"
-              autoComplete="name"
-              value={fullName}
-              onChange={(event) => {
-                setFullName(event.target.value);
-                setSaved(false);
-              }}
-            />
-          )}
-        </Field>
-        <SettingsActions>
-          <Button
-            tone="primary"
-            type="submit"
-            disabled={pending || fullName.trim() === savedName}
-            aria-busy={pending || undefined}>
-            {pending ? "Saving…" : "Save"}
-          </Button>
-          {saved && <FormStatus>Name saved.</FormStatus>}
-        </SettingsActions>
-      </SettingsInline>
+      <div className="flex items-center gap-3">
+        <Avatar
+          member={me}
+          size={28}
+        />
+        <p className="m-0 text-caption text-ink-tertiary">
+          Your avatar is your initials. It updates when you change your name.
+        </p>
+      </div>
+      <Field
+        label="Full name"
+        error={error?.fields?.fullName}>
+        {(props) => (
+          <Input
+            {...props}
+            name="fullName"
+            autoComplete="name"
+            value={fullName}
+            onChange={(event) => {
+              setFullName(event.target.value);
+              setSaved(false);
+            }}
+          />
+        )}
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ReadOnlyField
+          label="Username"
+          value={me.username}
+        />
+        <ReadOnlyField
+          label="Email"
+          value={me.email}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="text-caption text-ink-tertiary">
+          Role: <Tag tone={me.role === "admin" ? "accent" : "neutral"}>{roleNames[me.role]}</Tag>
+        </span>
+        {saved && <FormStatus>Name saved.</FormStatus>}
+        <Button
+          tone="primary"
+          type="submit"
+          className="ml-auto"
+          disabled={pending || fullName.trim() === me.fullName}
+          aria-busy={pending || undefined}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+      </div>
     </SettingsForm>
+  );
+}
+
+const roleNames: Record<Me["role"], string> = { admin: "Admin", member: "Member" };
+
+function ReadOnlyField({ label, value }: { label: string; value: string }) {
+  return (
+    <Field
+      label={label}
+      help="Can't be changed.">
+      {(props) => (
+        <Input
+          {...props}
+          value={value}
+          disabled
+          readOnly
+        />
+      )}
+    </Field>
   );
 }
 
@@ -104,7 +145,7 @@ function ChangePasswordForm({ changePassword }: { changePassword: FormAction }) 
 
   return (
     <SettingsForm
-      title="Change password"
+      aria-label="Change password"
       onSubmit={(event) => {
         setChanged(false);
         submit(event);
@@ -113,10 +154,9 @@ function ChangePasswordForm({ changePassword }: { changePassword: FormAction }) 
         label="Current password"
         error={error?.fields?.currentPassword}>
         {(props) => (
-          <Input
+          <PasswordInput
             {...props}
             name="currentPassword"
-            type="password"
             autoComplete="current-password"
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
@@ -132,10 +172,9 @@ function ChangePasswordForm({ changePassword }: { changePassword: FormAction }) 
         }
         error={error?.fields?.newPassword}>
         {(props) => (
-          <Input
+          <PasswordInput
             {...props}
             name="newPassword"
-            type="password"
             autoComplete="new-password"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
@@ -143,16 +182,15 @@ function ChangePasswordForm({ changePassword }: { changePassword: FormAction }) 
         )}
       </Field>
       {error && !error.fields && <FormError>{error.message}</FormError>}
-      <SettingsActions>
+      <div className="flex flex-wrap items-center justify-end gap-4">
+        {changed && <FormStatus>Password changed. You've been signed out everywhere else.</FormStatus>}
         <Button
-          tone="primary"
           type="submit"
           disabled={pending}
           aria-busy={pending || undefined}>
           {pending ? "Changing…" : "Change password"}
         </Button>
-        {changed && <FormStatus>Password changed. You've been signed out everywhere else.</FormStatus>}
-      </SettingsActions>
+      </div>
     </SettingsForm>
   );
 }

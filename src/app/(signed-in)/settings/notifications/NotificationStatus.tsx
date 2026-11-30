@@ -10,6 +10,7 @@ import {
   Fact,
   FactList,
   Mono,
+  SettingsCard,
   SettingsEmpty,
   SettingsGrid,
   SettingsLayout,
@@ -23,6 +24,7 @@ import type {
   NotificationStats,
   ProblemDelivery,
 } from "../../../../contract";
+import { TableFrame } from "../SettingsTitle";
 
 const channelNames: Record<NotificationChannel, string> = { email: "Email" };
 
@@ -67,10 +69,14 @@ export function StatsReport({ stats }: { stats: NotificationStats }) {
     <SettingsLayout wide>
       <SettingsGrid>
         <SettingsSection title="Worker">
-          <WorkerFacts stats={stats} />
+          <SettingsCard>
+            <WorkerFacts stats={stats} />
+          </SettingsCard>
         </SettingsSection>
         <SettingsSection title="Queue">
-          <QueueFacts queue={stats.queue} />
+          <SettingsCard>
+            <QueueFacts queue={stats.queue} />
+          </SettingsCard>
         </SettingsSection>
       </SettingsGrid>
       <SettingsSection title="Last 24 hours">
@@ -97,7 +103,7 @@ function WorkerFacts({ stats }: { stats: NotificationStats }) {
         <Fact
           label="Last seen"
           mono>
-          <span className={warning ? "tl-warning" : undefined}>
+          <span className={warning ? "text-danger" : undefined}>
             {lastPassAt ? <RelativeTime at={lastPassAt} /> : "Never"}
           </span>
         </Fact>
@@ -144,61 +150,65 @@ function QueueFacts({ queue }: { queue: NotificationStats["queue"] }) {
 
 function ChannelTable({ channels }: { channels: ChannelStats[] }) {
   return (
-    <Table
-      aria-label="Last 24 hours"
-      columns={channelColumns}>
-      <thead>
-        <tr>
-          <th scope="col">Channel</th>
-          <NumberHead>Sent</NumberHead>
-          <NumberHead>Dropped</NumberHead>
-          <NumberHead>Failed</NumberHead>
-          <NumberHead>Bounced</NumberHead>
-        </tr>
-      </thead>
-      <tbody>
-        {channels.map((row) => (
-          <tr key={row.channel}>
-            <th scope="row">{channelNames[row.channel]}</th>
-            <td className="tl-table__num">{row.sent}</td>
-            <td className="tl-table__num">{row.dropped}</td>
-            <td className="tl-table__num">{row.failed}</td>
-            <td className="tl-table__num">{row.bounced}</td>
+    <TableFrame>
+      <Table
+        aria-label="Last 24 hours"
+        columns={channelColumns}>
+        <thead>
+          <tr>
+            <th scope="col">Channel</th>
+            <NumberHead>Sent</NumberHead>
+            <NumberHead>Dropped</NumberHead>
+            <NumberHead>Failed</NumberHead>
+            <NumberHead>Bounced</NumberHead>
           </tr>
-        ))}
-      </tbody>
-    </Table>
+        </thead>
+        <tbody>
+          {channels.map((row) => (
+            <tr key={row.channel}>
+              <th scope="row">{channelNames[row.channel]}</th>
+              <td className="tabular-nums">{row.sent}</td>
+              <td className="tabular-nums">{row.dropped}</td>
+              <td className="tabular-nums">{row.failed}</td>
+              <td className="tabular-nums">{row.bounced}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </TableFrame>
   );
 }
 
 function ProblemTable({ problems }: { problems: ProblemDelivery[] }) {
   return (
-    <Table
-      aria-label="Recent problems"
-      columns={problemColumns}>
-      <thead>
-        <tr>
-          <th scope="col">Recipient</th>
-          <th scope="col">Channel</th>
-          <th scope="col">Issue or project</th>
-          <NumberHead>Attempts</NumberHead>
-          <NumberHead>When</NumberHead>
-        </tr>
-      </thead>
-      <tbody>
-        {problems.map((problem) => (
-          <tr key={problem.id}>
-            <td className="tl-table__mono">{problem.username}</td>
-            <td>{channelNames[problem.channel]}</td>
-            <td className="tl-table__mono">{problem.target}</td>
-            <td className="tl-table__num">{problem.attempts}</td>
-            <td className="tl-table__num">
-              <RelativeTime at={problem.at} />
-            </td>
+    <TableFrame>
+      <Table
+        aria-label="Recent problems"
+        columns={problemColumns}>
+        <thead>
+          <tr>
+            <th scope="col">Recipient</th>
+            <th scope="col">Channel</th>
+            <th scope="col">Issue or project</th>
+            <NumberHead>Attempts</NumberHead>
+            <NumberHead>When</NumberHead>
           </tr>
-        ))}
-      </tbody>
-    </Table>
+        </thead>
+        <tbody>
+          {problems.map((problem) => (
+            <tr key={problem.id}>
+              <td className="font-mono text-id">{problem.username}</td>
+              <td>{channelNames[problem.channel]}</td>
+              <td className="font-mono text-id">{problem.target}</td>
+              <td className="tabular-nums">{problem.attempts}</td>
+              <td className="tabular-nums">
+                <RelativeTime at={problem.at} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </TableFrame>
   );
 }
 
@@ -206,7 +216,7 @@ function NumberHead({ children }: { children: string }) {
   return (
     <th
       scope="col"
-      className="tl-table__num">
+      className="tabular-nums">
       {children}
     </th>
   );

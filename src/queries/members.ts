@@ -1,6 +1,6 @@
 import "server-only";
 import { asc, eq, sql } from "drizzle-orm";
-import type { Me, MemberSummary } from "../contract";
+import type { Me, MemberRow, MemberSummary } from "../contract";
 import type { Actor } from "../domain/identity/actor";
 import { memberSummary } from "../domain/identity/member-summary";
 import type { Username } from "../domain/shared/identifiers";
@@ -20,12 +20,16 @@ export async function memberProfile(username: Username): Promise<Me> {
   return profileResponse(member);
 }
 
-export async function listMembers(actor: Actor): Promise<(Me | MemberSummary)[]> {
+function memberRow(member: Member): MemberRow {
+  return { ...profileResponse(member), joinedAt: member.createdAt.toISOString() };
+}
+
+export async function listMembers(actor: Actor): Promise<(MemberRow | MemberSummary)[]> {
   const all = await db
     .select()
     .from(members)
     .orderBy(asc(sql`lower(${members.fullName})`), asc(members.username));
-  return all.map(actor.role === "admin" ? profileResponse : memberSummary);
+  return all.map(actor.role === "admin" ? memberRow : memberSummary);
 }
 
 export async function setupNeeded() {

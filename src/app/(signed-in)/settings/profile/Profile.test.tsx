@@ -46,16 +46,23 @@ function changePassword(currentPassword: string, newPassword: string) {
   fireEvent.click(screen.getByRole("button", { name: "Change password" }));
 }
 
-it("REQ-003.3: under Account the full name is editable and username, email and role are read-only; Save is off until the name changes, sends only the name and confirms until the next edit", async () => {
+it("REQ-003.3: under You the full name is editable and username, email and role are read-only; Save is off until the name changes, sends only the name and confirms until the next edit", async () => {
   const updateProfile = answering();
   const { rerender } = renderProfile({ updateProfile });
 
-  const account = screen.getByRole("region", { name: "Account" });
-  expect((within(account).getByLabelText("Full name") as HTMLInputElement).value).toBe("Sam Lee");
-  expect(within(account).getByText("sam")).toBeTruthy();
-  expect(within(account).getByText("sam@acme.com")).toBeTruthy();
-  expect(within(account).getByText("Role").nextElementSibling?.textContent).toBe("Member");
-  expect(screen.getAllByRole("textbox")).toHaveLength(1);
+  const you = screen.getByRole("region", { name: "You" });
+  expect((within(you).getByLabelText("Full name") as HTMLInputElement).disabled).toBe(false);
+  expect(input("Full name").value).toBe("Sam Lee");
+  for (const [label, value] of [
+    ["Username", "sam"],
+    ["Email", "sam@acme.com"],
+  ]) {
+    const readOnly = within(you).getByLabelText(label) as HTMLInputElement;
+    expect(readOnly.value).toBe(value);
+    expect(readOnly.disabled).toBe(true);
+    expect(readOnly.name).toBe("");
+  }
+  expect(within(you).getByText("Role:").textContent).toBe("Role: Member");
   expect(saveButton().disabled).toBe(true);
 
   saveName("Samuel Lee");
