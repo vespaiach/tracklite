@@ -3,16 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormAction } from "../../../contract";
-import { Link } from "../../../components/leave-guard";
 import {
   Button,
   Field,
   Input,
+  PasswordInput,
   SignedOutFields,
   SignedOutForm,
   SignedOutFormError,
   SignedOutHeading,
   SignedOutLayout,
+  SignedOutLink,
 } from "../../../components/ui/track-lite";
 import { useFormAction } from "../../../components/useFormAction";
 import { returnTarget } from "../../../lib/return-to";
@@ -35,6 +36,7 @@ export function SignInForm({ next, signIn }: { next: string | null; signIn: Form
     <SignedOutLayout>
       <SignedOutForm onSubmit={submit}>
         <SignedOutHeading title="Sign in" />
+        {error && !error.fields && <SignedOutFormError>{error.message}</SignedOutFormError>}
         <SignedOutFields>
           <Field
             label="Email"
@@ -52,12 +54,18 @@ export function SignInForm({ next, signIn }: { next: string | null; signIn: Form
           </Field>
           <Field
             label="Password"
+            aside={
+              <SignedOutLink
+                href="/forgot-password"
+                caption>
+                Forgot password?
+              </SignedOutLink>
+            }
             error={error?.fields?.password}>
             {(props) => (
-              <Input
+              <PasswordInput
                 {...props}
                 name="password"
-                type="password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -65,20 +73,15 @@ export function SignInForm({ next, signIn }: { next: string | null; signIn: Form
             )}
           </Field>
         </SignedOutFields>
-        {error && !error.fields && <SignedOutFormError>{error.message}</SignedOutFormError>}
         <Button
           tone="primary"
           type="submit"
+          size="lg"
           block
           disabled={pending}
           aria-busy={pending || undefined}>
           {pending ? "Signing in…" : "Sign in"}
         </Button>
-        <Link
-          href="/forgot-password"
-          className="tl-signed-out__link">
-          Forgot password?
-        </Link>
       </SignedOutForm>
     </SignedOutLayout>
   );
