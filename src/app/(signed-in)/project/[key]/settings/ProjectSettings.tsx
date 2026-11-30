@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useActionCall } from "../../../../../components/useActionCall";
 import { useFormAction } from "../../../../../components/useFormAction";
@@ -9,15 +9,12 @@ import {
   Button,
   Crumbs,
   Dialog,
-  Fact,
-  FactList,
   Field,
-  FieldHelp,
   FormStatus,
   Input,
-  SettingsActions,
+  SettingsAction,
+  SettingsCard,
   SettingsForm,
-  SettingsInline,
   SettingsLayout,
   SettingsSection,
   Tag,
@@ -39,33 +36,18 @@ export function ProjectSettings({
   archiveProject,
   deleteProject,
 }: ProjectSettingsProps) {
-  const archived = project.archivedAt !== null;
-
   return (
     <>
       <SettingsTitleBar project={project} />
       <SettingsLayout medium>
-        {!archived && (
-          <RenameForm
-            project={project}
-            renameProject={renameProject}
-          />
-        )}
-        <FactList
-          stacked
-          note={
-            <>
-              Issue IDs start with the key, such as{" "}
-              <span className="tl-table__mono">{`${project.key}-1`}</span>. It can’t be changed.
-            </>
-          }>
-          {archived && <Fact label="Name">{project.name}</Fact>}
-          <Fact
-            label="Key"
-            mono>
-            {project.key}
-          </Fact>
-        </FactList>
+        <SettingsSection title="General">
+          <SettingsCard>
+            <GeneralForm
+              project={project}
+              renameProject={renameProject}
+            />
+          </SettingsCard>
+        </SettingsSection>
         <ArchiveSection
           project={project}
           archiveProject={archiveProject}
@@ -93,10 +75,11 @@ function SettingsTitleBar({ project }: { project: ProjectSummary }) {
   );
 }
 
-function RenameForm({
+function GeneralForm({
   project,
   renameProject,
 }: Pick<ProjectSettingsActions, "renameProject"> & { project: ProjectSummary }) {
+  const archived = project.archivedAt !== null;
   const [name, setName] = useState(project.name);
   const [saved, setSaved] = useState(false);
   const { error, submit, pending } = useFormAction(
@@ -120,20 +103,33 @@ function RenameForm({
         name="key"
         value={project.key}
       />
-      <SettingsInline>
-        <Field
-          label="Name"
-          error={error ? (error.fields?.name ?? error.message) : undefined}>
-          {(props) => (
-            <Input
-              {...props}
-              name="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          )}
-        </Field>
-        <SettingsActions>
+      <Field
+        label="Name"
+        error={error ? (error.fields?.name ?? error.message) : undefined}>
+        {(props) => (
+          <Input
+            {...props}
+            name="name"
+            disabled={archived}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        )}
+      </Field>
+      <Field
+        label="Key"
+        help={`Issue IDs start with the key, such as ${project.key}-1. It can’t be changed.`}>
+        {(props) => (
+          <Input
+            {...props}
+            disabled
+            value={project.key}
+          />
+        )}
+      </Field>
+      {!archived && (
+        <div className="flex items-center justify-end gap-4">
+          {saved && <FormStatus>Saved.</FormStatus>}
           <Button
             tone="primary"
             type="submit"
@@ -141,9 +137,8 @@ function RenameForm({
             aria-busy={pending || undefined}>
             Save
           </Button>
-          {saved && <FormStatus>Saved.</FormStatus>}
-        </SettingsActions>
-      </SettingsInline>
+        </div>
+      )}
     </SettingsForm>
   );
 }
@@ -164,22 +159,35 @@ function ArchiveSection({
   }
 
   return (
-    <SettingsSection
-      title={action}
-      ruled>
-      <FieldHelp>
-        {archived
-          ? "The project returns to the sidebar and becomes editable again."
-          : "The project moves to Archived projects. Its description, issues, comments and labels become read-only, and its issues leave My issues. You can unarchive it later."}
-      </FieldHelp>
-      <SettingsActions>
-        <Button
-          disabled={busy}
-          aria-busy={busy || undefined}
-          onClick={toggle}>
-          {action}
-        </Button>
-      </SettingsActions>
+    <SettingsSection title="Archive">
+      <SettingsCard>
+        <SettingsAction
+          title={action}
+          action={
+            <Button
+              tone={archived ? "primary" : "secondary"}
+              disabled={busy}
+              aria-busy={busy || undefined}
+              onClick={toggle}>
+              {archived ? (
+                <ArchiveRestore
+                  aria-hidden="true"
+                  className="size-4"
+                />
+              ) : (
+                <Archive
+                  aria-hidden="true"
+                  className="size-4"
+                />
+              )}
+              {action}
+            </Button>
+          }>
+          {archived
+            ? "The project returns to the sidebar and becomes editable again."
+            : "The project moves to Archived projects. Its description, issues, comments and labels become read-only, and its issues leave My issues. You can unarchive it later."}
+        </SettingsAction>
+      </SettingsCard>
     </SettingsSection>
   );
 }
@@ -191,21 +199,26 @@ function DeleteSection({
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <SettingsSection
-      title="Delete project"
-      ruled>
-      <FieldHelp>
-        Permanently deletes the project with all its issues and comments. Nothing can be restored.
-      </FieldHelp>
-      <SettingsActions>
-        <Button
-          tone="danger"
-          aria-haspopup="dialog"
-          onClick={() => setConfirming(true)}>
-          <Trash2 size={14} />
-          Delete project…
-        </Button>
-      </SettingsActions>
+    <SettingsSection title="Danger zone">
+      <SettingsCard danger>
+        <SettingsAction
+          danger
+          title="Delete project"
+          action={
+            <Button
+              tone="danger"
+              aria-haspopup="dialog"
+              onClick={() => setConfirming(true)}>
+              <Trash2
+                aria-hidden="true"
+                className="size-4"
+              />
+              Delete project…
+            </Button>
+          }>
+          Permanently deletes the project with all its issues and comments. Nothing can be restored.
+        </SettingsAction>
+      </SettingsCard>
       {confirming && (
         <DeleteDialog
           project={project}

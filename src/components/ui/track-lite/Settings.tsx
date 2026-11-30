@@ -3,6 +3,7 @@ import { cx } from "./cx";
 import { textButtonClass } from "./Button";
 import { pageColumn } from "./Details";
 import { FieldError } from "./Field";
+import { Link } from "../../leave-guard";
 
 export function SettingsLayout({
   children,
@@ -67,6 +68,99 @@ export function SettingsCard({ danger, children }: { danger?: boolean; children:
   );
 }
 
+export function SettingsAction({
+  title,
+  danger,
+  action,
+  children,
+}: {
+  title: string;
+  danger?: boolean;
+  action: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 font-sans">
+      <div className="grid grow basis-64 gap-1">
+        <h3 className={cx("m-0 text-ui font-semibold", danger ? "text-danger" : "text-ink")}>{title}</h3>
+        <p className="m-0 text-ui text-ink-secondary">{children}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function ListCard({
+  label,
+  head,
+  children,
+}: {
+  label: string;
+  head?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-line bg-raised font-sans text-ui text-ink">
+      {head && <div className="border-b border-line bg-subtle px-4 py-3 last:border-b-0">{head}</div>}
+      {children && (
+        <ul
+          aria-label={label}
+          className="m-0 list-none p-0">
+          {children}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function ListCardRow({ children }: { children: ReactNode }) {
+  return (
+    <li className="flex min-h-11 flex-wrap items-center gap-3 border-b border-line-soft px-4 py-2 last:border-b-0">
+      {children}
+    </li>
+  );
+}
+
+export function ListCardEntry({
+  icon,
+  href,
+  name,
+  suffix,
+  note,
+}: {
+  icon: ReactNode;
+  href: string;
+  name: string;
+  suffix: string;
+  note?: ReactNode;
+}) {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="flex shrink-0 text-ink-tertiary [&_svg]:size-4">
+        {icon}
+      </span>
+      <span className="grid min-w-0 flex-1">
+        <Link
+          href={href}
+          className="truncate font-medium text-ink no-underline hover:underline focus-visible:shadow-focus focus-visible:outline-none">
+          {name} <span className="font-normal text-ink-tertiary">· {suffix}</span>
+        </Link>
+        {note && <span className="text-caption text-ink-tertiary">{note}</span>}
+      </span>
+    </>
+  );
+}
+
+export function ListCardCount({ children }: { children: ReactNode }) {
+  return (
+    <span className="ml-auto text-caption text-ink-tertiary [&_a]:text-ink-secondary [&_a]:no-underline [&_a:hover]:text-link">
+      {children}
+    </span>
+  );
+}
+
 export function SettingsGrid({ children }: { children: ReactNode }) {
   return <div className="grid gap-8 sm:grid-cols-2">{children}</div>;
 }
@@ -104,32 +198,6 @@ export function SettingsEmpty({
       )}
     </p>
   );
-}
-
-export function SettingsList({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <ul
-      aria-label={label}
-      className="m-0 list-none border-t border-line p-0">
-      {children}
-    </ul>
-  );
-}
-
-export function SettingsRow({ children }: { children: ReactNode }) {
-  return (
-    <li className="flex min-h-row items-center gap-4 border-b border-line-soft px-1 [&>:first-child]:min-w-0 [&>:first-child]:flex-1 [&>form]:py-2">
-      {children}
-    </li>
-  );
-}
-
-export function SettingsCell({ children }: { children: ReactNode }) {
-  return <span className="w-[90px] text-caption text-ink-tertiary">{children}</span>;
-}
-
-export function SettingsRowActions({ children }: { children: ReactNode }) {
-  return <span className="flex justify-end gap-1">{children}</span>;
 }
 
 export type SettingsFormProps = Omit<ComponentProps<"form">, "title"> & { title?: string };
