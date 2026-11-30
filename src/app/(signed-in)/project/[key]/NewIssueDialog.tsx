@@ -10,8 +10,9 @@ import {
   AvatarStack,
   Button,
   FieldError,
+  FieldHelp,
   MultiPicker,
-  Status,
+  StatusIcon,
   TitleInput,
 } from "../../../../components/ui/track-lite";
 import { useRequestId } from "../../../../components/useRequestId";
@@ -123,8 +124,8 @@ export function NewIssueDialog({
       <form
         id={formId}
         noValidate
-        onSubmit={submit}>
-        {status && <StartingStatus status={status} />}
+        onSubmit={submit}
+        className="grid gap-2">
         <TitleInput
           aria-label="Title"
           placeholder="Issue title"
@@ -136,6 +137,7 @@ export function NewIssueDialog({
           onChange={(event) => setTitle(event.target.value)}
         />
         {error && <FieldError id={errorId}>{error}</FieldError>}
+        {status && <StartingStatus status={status} />}
       </form>
     </AppDialog>
   );
@@ -144,10 +146,17 @@ export function NewIssueDialog({
 function StartingStatus({ status }: { status: IssueStatus }) {
   const { name, kind } = statuses[status];
   return (
-    <p className="tl-form-status">
-      It starts in <Status status={kind} />
-      {name}.
-    </p>
+    <FieldHelp>
+      It starts in{" "}
+      <span className="inline-flex items-center gap-1 align-top">
+        <span
+          aria-hidden="true"
+          className="flex">
+          <StatusIcon status={kind} />
+        </span>
+        {name}.
+      </span>
+    </FieldHelp>
   );
 }
 

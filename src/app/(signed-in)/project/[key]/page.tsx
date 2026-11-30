@@ -5,7 +5,7 @@ import type { Member } from "../../../../infrastructure/identity/tables";
 import { getBoard } from "../../../../queries";
 import { signedInPageMember } from "../../../_server/session";
 import { createIssue, moveIssue } from "./actions";
-import { Board } from "./Board";
+import { Board, BoardLoading } from "./Board";
 import { assignableMembers, projectAt } from "./project";
 
 export default async function BoardPage({ params }: PageProps<"/project/[key]">) {
@@ -13,7 +13,9 @@ export default async function BoardPage({ params }: PageProps<"/project/[key]">)
   const project = await projectAt((await params).key);
 
   return (
-    <Region what="the board">
+    <Region
+      what="the board"
+      fallback={<BoardLoading />}>
       <ProjectBoard
         member={member}
         project={project}
@@ -31,6 +33,7 @@ async function ProjectBoard({ member, project }: { member: Member; project: Proj
   return (
     <Board
       project={project}
+      admin={member.role === "admin"}
       columns={columns}
       members={members}
       createIssue={createIssue}
