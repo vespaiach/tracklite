@@ -6,6 +6,11 @@ The visual language is calm and dense: white content on warm neutral chrome, one
 
 **The move is under way (T batch).** T02 adds the Tailwind theme beside the old Docket `tl-*` styles, T03–T05 move the kit, T06–T11 move the screens, and T12 deletes the old styles. Until then, a component still on `tl-*` classes keeps its Docket look. The Docket rules this file replaced are in its git history (`git log -p -- docs/design-system.md`).
 
+How the two coexist until T12 (T02):
+- `styles/index.css` imports `theme.css` first. It loads Tailwind's `theme` and `utilities` layers, not `preflight`, and scans only `src/` for classes.
+- The old variables whose names Tailwind's theme also uses are renamed with a `tl-` prefix (`--tl-radius-*`, `--tl-font-mono`, `--tl-ease-out`), so `rounded-md` or `font-mono` never picks up a Docket value.
+- The old CSS is unlayered, so it beats every utility on the same property: `base.css`'s rules for `h1`–`h6`, `a` and `:focus-visible`, and `.lucide { stroke-width: 1.75 }` in `components.css`. A kit component that moves must not rely on a utility those rules override; delete or narrow the old rule in the same PR.
+
 ## How components are styled
 
 - Tailwind v4 utilities, written **inside kit components** only. Screens compose kit components and use utilities just for layout (`flex`, `grid`, `gap-*`, widths). A recipe used twice becomes a kit component or a variant.
@@ -80,8 +85,8 @@ Every text token passes 4.5:1, and every icon token 3:1, on the grounds named ab
 
 ## Icons
 
-- [Lucide](https://lucide.dev) through `lucide-react`: 16px, `strokeWidth={2.25}`, `currentColor` (C25). In the 24-unit drawing 2.25 renders as 1.5px at 16px, which is the system's stroke. Default colour `text-ink-tertiary`; `text-ink-secondary` when active. Never load icons from a CDN.
-- Status (14px) and priority (16px) are the kit's own SVGs, ported from `system/components/bundle.js` plus the screens' In Review glyph: dashed circle Backlog, half-filled In Progress, three-quarter In Review, filled check Done, filled cross Canceled; three bars for Low to High, a red plate with "!" for Urgent, three dashes for No priority. They are `role="img"`, named by their value. Shape carries the meaning first, colour second.
+- [Lucide](https://lucide.dev) through `lucide-react`: 16px, stroke 2.25, `currentColor` (C25). The root layout's `LucideProvider` makes 2.25 the default, so icons don't pass `strokeWidth` (until T12, the old `.lucide` rule still draws them at 1.75). In the 24-unit drawing 2.25 renders as 1.5px at 16px, which is the system's stroke. Default colour `text-ink-tertiary`; `text-ink-secondary` when active. Never load icons from a CDN.
+- Status (14px) and priority (16px) are the kit's own SVGs, ported from `system/components/bundle.js` plus the screens' In Review glyph: dashed circle Backlog, half-filled In Progress, three-quarter In Review, filled check Done, filled cross Canceled; three bars for Low to High, a red plate with "!" for Urgent, three dashes for No priority. They are `StatusIcon` and `PriorityIcon` in `Status.tsx`: an `svg` with `role="img"`, named by the spec's name for the value ("In Review", "No priority"). Shape carries the meaning first, colour second. The Docket `Status` and `Priority` (Lucide glyphs, named by the kit key) stay until their screens move.
 - The logo is the screens' mark: a 24-unit `rounded` square in accent with two white lines and a dot, beside the wordmark "Tracklite" in Geist 600. The mark is named "Tracklite" when it stands alone and hidden from assistive tech beside the wordmark.
 - No emoji and no illustrations in the app.
 
