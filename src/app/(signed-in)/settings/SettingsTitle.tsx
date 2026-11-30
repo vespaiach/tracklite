@@ -32,5 +32,9 @@ export function NoPermission() {
 }
 
 export function TableFrame({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto rounded-lg border border-line bg-raised [contain:inline-size]">{children}</div>;
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line bg-raised [contain:inline-size]">
+      {children}
+    </div>
+  );
 }
