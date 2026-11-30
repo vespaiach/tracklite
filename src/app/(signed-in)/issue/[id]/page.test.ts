@@ -48,7 +48,7 @@ it("REQ-016.5: an issue address in lower case redirects to the canonical ID, kee
   }
 });
 
-it("REQ-046, STD-11, STD-11.1: the canonical address renders the project header above the issue's region, with the comments in a region of their own", async () => {
+it("C34, STD-11, STD-11.1: the canonical address renders the issue header above the issue's region, with the comments in a region of their own", async () => {
   const project = await createProject({ name: "Website" });
   const issue = await issueIn(project);
 
@@ -58,12 +58,12 @@ it("REQ-046, STD-11, STD-11.1: the canonical address renders the project header 
   expect(header.props).toMatchObject({
     project: { key: project.key, name: "Website" },
     issue: { id: issue.displayId, title: issue.title },
-    admin: true,
+    me: { admin: true },
   });
   expect(region.props).toMatchObject({ what: "this issue" });
 
   const details = region.props.children as unknown as Rendered;
   const view = await (details.type as (props: unknown) => Promise<ViewElement>)(details.props);
-  expect(view.props).toMatchObject({ issue: { id: issue.displayId }, me: { admin: true } });
+  expect(view.props).toMatchObject({ issue: { id: issue.displayId } });
   expect(view.props.comments.props.what).toBe("comments");
 });

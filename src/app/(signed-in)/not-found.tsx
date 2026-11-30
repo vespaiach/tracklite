@@ -1,10 +1,25 @@
+import { FileQuestion } from "lucide-react";
+import { Link } from "../../components/leave-guard";
+import { AppBar, buttonClass, EmptyState } from "../../components/ui/track-lite";
+
 export default function NotFound() {
   return (
-    <main className="tl-page-message">
-      <h1 className="tl-page-message__title">Not found</h1>
-      <p>
-        <a href="/my-issues">Go to My issues</a>
-      </p>
-    </main>
+    <>
+      <AppBar>{null}</AppBar>
+      <main className="grid flex-1 place-items-center">
+        <EmptyState
+          icon={<FileQuestion />}
+          heading="h1"
+          title="Not found"
+          actions={
+            <Link
+              href="/my-issues"
+              className={buttonClass({})}>
+              Go to My issues
+            </Link>
+          }
+        />
+      </main>
+    </>
   );
 }

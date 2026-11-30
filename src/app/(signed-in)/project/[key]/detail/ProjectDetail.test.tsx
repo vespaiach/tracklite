@@ -188,7 +188,7 @@ it("REQ-012.2, REQ-022.2, STD-8, STD-9: a refused save shows the field error, a 
   save();
   const alert = await screen.findByRole("alert");
   expect(alert.textContent).toContain("This was changed by Alex Kim. Copy your text and reload.");
-  expect(alert.closest(".tl-editor")).toBeTruthy();
+  expect(alert.closest("form")?.contains(editor())).toBe(true);
   expect(editor().value).toBe("My version");
   expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
 

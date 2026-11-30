@@ -119,7 +119,7 @@ export function DescriptionEditor({
         <FieldError id={messageId}>{error}</FieldError>
       ) : (
         <FieldHelp id={messageId}>
-          Markdown. Up to <span className="tl-table__mono">20,000</span> characters.
+          Markdown. Up to <span className="font-mono">20,000</span> characters.
         </FieldHelp>
       )}
     </form>
