@@ -248,7 +248,9 @@ it("REQ-013.6, STD-9: a refused edit toasts the server's message and keeps the t
   expect((within(form).getByLabelText("Name") as HTMLInputElement).value).toBe("defect");
   expect(router.refresh).not.toHaveBeenCalled();
 
-  fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+  const save = within(form).getByRole("button", { name: "Save" }) as HTMLButtonElement;
+  await waitFor(() => expect(save.disabled).toBe(false));
+  fireEvent.click(save);
 
   expect(await screen.findByText("That label no longer exists")).toBeTruthy();
   expect(router.refresh).toHaveBeenCalledOnce();
