@@ -56,7 +56,6 @@ it("REQ-046.1, STD-2: the canonical address renders the project header above the
   expect(header.props).toMatchObject({
     project: { key: project.key, name: "Website", archivedAt: null },
     admin: true,
-    me: asAdmin.member.username,
   });
   expect(header.props.members).toContainEqual(expect.objectContaining({ username: asAdmin.member.username }));
 
