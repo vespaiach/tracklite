@@ -260,7 +260,9 @@ export function ListNote({ children }: { children: ReactNode }) {
 
 export function Board({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto bg-sidebar px-4 py-3">{children}</div>
+    <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto bg-sidebar px-4 py-3">
+      {children}
+    </div>
   );
 }
 

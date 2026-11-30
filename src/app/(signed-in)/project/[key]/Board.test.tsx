@@ -573,10 +573,19 @@ it("STD-7: while loading, the column names show at once and placeholder cards in
     "Done",
     "Canceled",
   ]);
-  expect(screen.queryByLabelText("Loading the board")).toBeNull();
+  expect(screen.queryByLabelText("Loading Backlog")).toBeNull();
 
   act(() => vi.advanceTimersByTime(300));
-  expect(screen.getByLabelText("Loading the board").getAttribute("aria-busy")).toBe("true");
+  expect(
+    screen.getAllByRole("region", { name: /^Loading / }).map((group) => group.getAttribute("aria-label")),
+  ).toEqual([
+    "Loading Backlog",
+    "Loading In Progress",
+    "Loading In Review",
+    "Loading Done",
+    "Loading Canceled",
+  ]);
+  expect(screen.getByLabelText("Loading Backlog").getAttribute("aria-busy")).toBe("true");
   expect(screen.queryAllByRole("article")).toEqual([]);
   vi.useRealTimers();
 });

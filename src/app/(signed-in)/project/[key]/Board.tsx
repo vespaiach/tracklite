@@ -130,25 +130,31 @@ function ArchivedNotice({ project, admin }: { project: ProjectSummary; admin: bo
   );
 }
 
-const placeholderCards = [3, 3, 2, 3, 1];
+const placeholderCards: Record<IssueStatus, number[]> = {
+  backlog: [1, 2, 3],
+  in_progress: [1, 2, 3],
+  in_review: [1, 2],
+  done: [1, 2, 3],
+  canceled: [1],
+};
 
 export function BoardLoading() {
   return (
     <BoardLayout>
-      {issueStatuses.map((status, index) => (
+      {issueStatuses.map((status) => (
         <BoardColumn
           key={status}
           label={statuses[status].name}
           icon={<ColumnIcon status={status} />}>
           <DelayedFallback>
-            <div
+            <section
               aria-busy="true"
-              aria-label={index === 0 ? "Loading the board" : undefined}
+              aria-label={`Loading ${statuses[status].name}`}
               className="grid gap-1.5">
-              {Array.from({ length: placeholderCards[index] }, (_, card) => (
+              {placeholderCards[status].map((card) => (
                 <BoardCardSkeleton key={card} />
               ))}
-            </div>
+            </section>
           </DelayedFallback>
         </BoardColumn>
       ))}
@@ -347,7 +353,8 @@ function IssueCard({ card, status, first, last, archived, dragging, onMove }: Is
               </LabelTag>
             ))}
             {hiddenLabels.length > 0 && (
-              <Tag title={hiddenLabels.map((label) => label.name).join(", ")}>{`+${hiddenLabels.length}`}</Tag>
+              <Tag
+                title={hiddenLabels.map((label) => label.name).join(", ")}>{`+${hiddenLabels.length}`}</Tag>
             )}
           </>
         )
