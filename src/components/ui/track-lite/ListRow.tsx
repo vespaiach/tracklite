@@ -217,43 +217,6 @@ export function ListRowSkeleton() {
   );
 }
 
-export type ListRowProps = {
-  selected?: boolean;
-  checked?: boolean;
-  priority: ReactNode;
-  id: string;
-  status: ReactNode;
-  title: string;
-  end?: ReactNode;
-  onClick?: () => void;
-};
-
-export function ListRow({ selected, checked, priority, id, status, title, end, onClick }: ListRowProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={selected}
-      className={cx(
-        rowLook,
-        "m-0 flex items-center gap-2 px-4 text-left",
-        selected && "bg-accent-soft hover:bg-accent-soft",
-      )}>
-      <span
-        className={cx(
-          "size-3.5 shrink-0 rounded-xs border",
-          selected || checked ? "border-accent bg-accent" : "border-control-border",
-        )}
-      />
-      {priority}
-      <span className="w-[52px] shrink-0 font-mono text-id whitespace-nowrap text-ink-tertiary">{id}</span>
-      {status}
-      <span className="min-w-0 flex-1 truncate">{title}</span>
-      <span className="flex items-center gap-2">{end}</span>
-    </button>
-  );
-}
-
 export function ListNote({ children }: { children: ReactNode }) {
   return <p className="m-0 p-4 font-sans text-caption text-ink-tertiary">{children}</p>;
 }
@@ -456,47 +419,4 @@ export function BoardNotice({ icon, action, children }: BoardNoticeProps) {
 
 export function BoardDrop() {
   return <div className="h-12 rounded-md bg-accent-soft ring-1 ring-accent" />;
-}
-
-export type ProjectCardProps = { icon?: ReactNode; title: string; note?: string; foot?: ReactNode };
-
-export function ProjectCard({ icon, title, note, foot }: ProjectCardProps) {
-  return (
-    <div className="tl-project-card">
-      <div className="tl-project-card__head">
-        {icon}
-        <span className="tl-project-card__title">{title}</span>
-      </div>
-      {note && <p className="tl-project-card__note">{note}</p>}
-      {foot && <div className="tl-project-card__foot">{foot}</div>}
-    </div>
-  );
-}
-
-export type DrawerProps = {
-  head: ReactNode;
-  children: ReactNode;
-  floating?: boolean;
-  onClose?: () => void;
-  closeIcon?: ReactNode;
-};
-
-export function Drawer({ head, children, floating, onClose, closeIcon }: DrawerProps) {
-  return (
-    <aside className={cx("tl-drawer", floating && "tl-drawer--floating")}>
-      <div className="tl-drawer__head">
-        {head}
-        {onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="tl-drawer__close">
-            {closeIcon ?? "×"}
-          </button>
-        )}
-      </div>
-      <div className="tl-drawer__body">{children}</div>
-    </aside>
-  );
 }

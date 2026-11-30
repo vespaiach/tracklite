@@ -36,15 +36,6 @@ export function Input({ className, icon, ...rest }: InputProps) {
   );
 }
 
-export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
-  return (
-    <textarea
-      className={cx(control, "resize-y border-line-strong bg-raised px-2.5 py-2", className)}
-      {...rest}
-    />
-  );
-}
-
 export function Select({ className, children, ...rest }: ComponentProps<"select">) {
   return (
     <span className={cx("relative block", className)}>

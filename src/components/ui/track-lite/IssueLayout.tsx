@@ -143,6 +143,7 @@ const proseClass = cx(
   "[&_pre]:rounded-md [&_pre]:border [&_pre]:border-line [&_pre]:bg-subtle [&_pre]:px-4 [&_pre]:py-3 [&_pre]:font-mono [&_pre]:text-[12.5px] [&_pre]:leading-normal [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere",
   "[&_pre_code]:bg-transparent [&_pre_code]:p-0",
   "[&_blockquote]:mx-0 [&_blockquote]:border-l-2 [&_blockquote]:border-line-strong [&_blockquote]:pl-3 [&_blockquote]:text-ink-secondary",
+  "[&_:is(th,td)]:border [&_:is(th,td)]:border-line [&_:is(th,td)]:px-2 [&_:is(th,td)]:py-1 [&_th]:text-left [&_th]:font-semibold [&_hr]:border-line",
 );
 
 export function Prose({ className, ...rest }: ComponentProps<"div">) {
@@ -161,16 +162,6 @@ export function Mention({ children, title }: { children: ReactNode; title?: stri
       title={title}>
       {children}
     </span>
-  );
-}
-
-export function IssueLink({ children, href = "#" }: { children: ReactNode; href?: string }) {
-  return (
-    <a
-      href={href}
-      className="tl-issue-link">
-      {children}
-    </a>
   );
 }
 
@@ -235,48 +226,6 @@ export function EditorNotice({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
-}
-
-export function EditorTool({
-  label,
-  children,
-  onClick,
-}: {
-  label: string;
-  children: ReactNode;
-  onClick?: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className="tl-editor-tool">
-      {children}
-    </button>
-  );
-}
-
-export function Feed({ children }: { children: ReactNode }) {
-  return <div className="tl-feed">{children}</div>;
-}
-
-export function FeedItem({ mark, children }: { mark?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="tl-feed-item">
-      <span className="tl-feed-item__mark">{mark ?? <span className="tl-feed-item__dot" />}</span>
-      {children}
-    </div>
-  );
-}
-
-export function FeedLine({ children }: { children: ReactNode }) {
-  return <div className="tl-feed-line">{children}</div>;
-}
-
-export function FeedTime({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx("tl-feed-time", className)}>{children}</span>;
 }
 
 export type CommentProps = {

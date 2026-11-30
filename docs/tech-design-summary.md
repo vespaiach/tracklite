@@ -87,7 +87,7 @@ When something happens that someone should hear about (an assignment, a mention)
 
 ## Screens
 
-Behaviour and wording come from the spec, and every screen's look comes from the design export in `docs/design/` (the Docket design system). The board uses accessible drag and drop that also works by keyboard and screen reader.
+Behaviour and wording come from the spec, and every screen's look comes from the Claude Design canvas in `docs/design/notion-linear/` (the Notion-Linear-Tailwind design system). The board uses accessible drag and drop that also works by keyboard and screen reader.
 
 ## Key decisions, in one line each
 

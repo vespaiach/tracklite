@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { DetailsSection, StatTile, StatTiles } from "./Details";
-import { Status } from "./Status";
+import { StatusIcon } from "./Status";
 
 afterEach(cleanup);
 
@@ -14,7 +14,7 @@ it("C35: DetailsSection is a region named by its heading; StatTiles lead with th
         <StatTile
           href="/project/WEB/list?status=backlog"
           label="Backlog, 3 issues. Open list view"
-          icon={<Status status="backlog" />}
+          icon={<StatusIcon status="backlog" />}
           name="Backlog"
           count={3}
         />
@@ -25,5 +25,5 @@ it("C35: DetailsSection is a region named by its heading; StatTiles lead with th
   const section = screen.getByRole("region", { name: "Issues" });
   expect(section.textContent).toBe("IssuesOpen issues4Backlog3");
   const tile = screen.getByRole("link", { name: "Backlog, 3 issues. Open list view" });
-  expect(tile.querySelector(".tl-status")?.closest("[aria-hidden='true']")).toBeTruthy();
+  expect(tile.querySelector("svg[aria-label='Backlog']")?.closest("[aria-hidden='true']")).toBeTruthy();
 });

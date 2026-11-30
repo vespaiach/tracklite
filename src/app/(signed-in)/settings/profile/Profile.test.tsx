@@ -149,7 +149,9 @@ it("REQ-049.1: Change password sends both passwords, clears the fields and shows
   changePassword("correct-horse-battery", "staple-lantern-orbit");
 
   const changed = await screen.findByText("Password changed. You've been signed out everywhere else.");
-  expect(changed.parentElement).toBe(screen.getByRole("button", { name: "Change password" }).parentElement);
+  await waitFor(() =>
+    expect(changed.parentElement).toBe(screen.getByRole("button", { name: "Change password" }).parentElement),
+  );
   expect(sentFields(change)).toEqual({
     currentPassword: "correct-horse-battery",
     newPassword: "staple-lantern-orbit",
