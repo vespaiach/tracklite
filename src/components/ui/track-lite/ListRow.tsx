@@ -453,7 +453,7 @@ export function BoardNotice({ icon, action, children }: BoardNoticeProps) {
 }
 
 export function BoardDrop() {
-  return <div className="h-12 rounded-md border border-dashed border-accent bg-accent-soft" />;
+  return <div className="h-12 rounded-md bg-accent-soft ring-1 ring-accent" />;
 }
 
 export type ProjectCardProps = { icon?: ReactNode; title: string; note?: string; foot?: ReactNode };
