@@ -4,6 +4,7 @@ export * from "./Button";
 export * from "./Card";
 export * from "./Checkbox";
 export * from "./CommandMenu";
+export * from "./Crash";
 export * from "./Details";
 export * from "./Dialog";
 export * from "./EmptyState";

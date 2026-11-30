@@ -3,15 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormAction } from "../../../contract";
-import { Link } from "../../../components/leave-guard";
 import {
   Button,
   Field,
-  Input,
   Mono,
+  PasswordInput,
+  SignedOutButtonLink,
   SignedOutForm,
   SignedOutHeading,
   SignedOutLayout,
+  SignedOutLink,
   SignedOutMessage,
 } from "../../../components/ui/track-lite";
 import { useFormAction } from "../../../components/useFormAction";
@@ -23,11 +24,12 @@ export function ResetLinkExpired() {
       <SignedOutMessage
         title="This link has expired"
         text="Reset links work once and expire after 30 minutes.">
-        <Link
+        <SignedOutButtonLink
           href="/forgot-password"
-          className="tl-signed-out__link">
+          tone="primary">
           Request a new link
-        </Link>
+        </SignedOutButtonLink>
+        <SignedOutLink href="/sign-in">Back to sign in</SignedOutLink>
       </SignedOutMessage>
     </SignedOutLayout>
   );
@@ -59,10 +61,9 @@ export function ResetPasswordForm({ token, resetPassword }: { token: string; res
           }
           error={error?.fields?.password}>
           {(props) => (
-            <Input
+            <PasswordInput
               {...props}
               name="password"
-              type="password"
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -72,6 +73,7 @@ export function ResetPasswordForm({ token, resetPassword }: { token: string; res
         <Button
           tone="primary"
           type="submit"
+          size="lg"
           block
           busy={pending ? "Saving…" : undefined}
           aria-busy={pending || undefined}>

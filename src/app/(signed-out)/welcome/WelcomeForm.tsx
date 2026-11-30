@@ -8,6 +8,7 @@ import {
   Field,
   Input,
   Mono,
+  PasswordInput,
   SignedOutFields,
   SignedOutForm,
   SignedOutFormError,
@@ -72,13 +73,13 @@ function SecretStep({
       <SignedOutHeading title="Welcome to Tracklite">
         Enter the setup secret from the server's config to create the first admin.
       </SignedOutHeading>
+      {error && <SignedOutFormError>{error.fields?.secret ?? error.message}</SignedOutFormError>}
       <SignedOutFields>
         <Field label="Setup secret">
           {(props) => (
-            <Input
+            <PasswordInput
               {...props}
               name="secret"
-              type="password"
               autoComplete="off"
               value={secret}
               onChange={(event) => setSecret(event.target.value)}
@@ -86,10 +87,10 @@ function SecretStep({
           )}
         </Field>
       </SignedOutFields>
-      {error && <SignedOutFormError>{error.fields?.secret ?? error.message}</SignedOutFormError>}
       <Button
         tone="primary"
         type="submit"
+        size="lg"
         block
         disabled={pending}
         aria-busy={pending || undefined}>
@@ -134,6 +135,7 @@ function ProfileStep({ secret, createFirstAdmin }: { secret: string; createFirst
       <SignedOutHeading title="Create the first admin">
         Your username and email can't be changed later.
       </SignedOutHeading>
+      {error && !error.fields && !mismatch && <SignedOutFormError>{error.message}</SignedOutFormError>}
       <input
         type="hidden"
         name="secret"
@@ -194,10 +196,9 @@ function ProfileStep({ secret, createFirstAdmin }: { secret: string; createFirst
           }
           error={fieldErrors.password}>
           {(props) => (
-            <Input
+            <PasswordInput
               {...props}
               name="password"
-              type="password"
               autoComplete="new-password"
               value={profile.password}
               onChange={edit("password")}
@@ -208,9 +209,8 @@ function ProfileStep({ secret, createFirstAdmin }: { secret: string; createFirst
           label="Confirm password"
           error={fieldErrors.confirmPassword}>
           {(props) => (
-            <Input
+            <PasswordInput
               {...props}
-              type="password"
               autoComplete="new-password"
               value={profile.confirmPassword}
               onChange={edit("confirmPassword")}
@@ -218,10 +218,10 @@ function ProfileStep({ secret, createFirstAdmin }: { secret: string; createFirst
           )}
         </Field>
       </SignedOutFields>
-      {error && !error.fields && !mismatch && <SignedOutFormError>{error.message}</SignedOutFormError>}
       <Button
         tone="primary"
         type="submit"
+        size="lg"
         block
         disabled={pending}
         aria-busy={pending || undefined}>
