@@ -1,24 +1,31 @@
 import { type ComponentProps, type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { cx } from "./cx";
+import { textButtonClass } from "./Button";
 
 export function IssueLayout({ title, main, side }: { title: ReactNode; main: ReactNode; side: ReactNode }) {
   return (
-    <div className="tl-issue-layout">
-      <div className="tl-issue-layout__grid">
-        <div className="tl-issue-layout__title">{title}</div>
-        <aside
-          aria-label="Issue fields"
-          className="tl-issue-layout__side">
-          {side}
-        </aside>
-        <div className="tl-issue-layout__main">{main}</div>
+    <div className="grid min-h-full grid-cols-1 font-sans lg:grid-cols-[minmax(0,1fr)_var(--spacing-panel)] lg:grid-rows-[auto_1fr]">
+      <div className="row-start-2 min-w-0 max-w-[760px] px-4 pt-6 md:px-8 lg:col-start-1 lg:row-start-1 lg:pt-8">
+        {title}
+      </div>
+      <aside
+        aria-label="Issue fields"
+        className="row-start-1 grid content-start gap-0.5 border-b border-line bg-canvas p-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l">
+        {side}
+      </aside>
+      <div className="row-start-3 flex min-w-0 max-w-[760px] flex-col gap-8 px-4 pt-4 pb-6 md:px-8 lg:col-start-1 lg:row-start-2">
+        {main}
       </div>
     </div>
   );
 }
 
 export function IssueSideFoot({ children }: { children: ReactNode }) {
-  return <div className="tl-issue-layout__foot">{children}</div>;
+  return (
+    <div className="mt-3 flex flex-col items-start gap-6 border-t border-line pt-4 [&_time]:font-mono">
+      {children}
+    </div>
+  );
 }
 
 export function IssueEmpty({
@@ -31,7 +38,7 @@ export function IssueEmpty({
   onAction?: () => void;
 }) {
   return (
-    <p className="tl-issue-empty">
+    <p className="m-0 font-sans text-ui text-ink-tertiary">
       {children}
       {action && (
         <>
@@ -39,7 +46,7 @@ export function IssueEmpty({
           <button
             type="button"
             onClick={onAction}
-            className="tl-issue-empty__action">
+            className={textButtonClass}>
             {action}
           </button>
         </>
@@ -61,11 +68,11 @@ export function IssueSection({
   return (
     <section
       aria-labelledby={headingId}
-      className="tl-issue-section">
-      <div className="tl-issue-section__head">
+      className="flex flex-col gap-3">
+      <div className="flex min-h-7 items-center justify-between gap-2">
         <h2
           id={headingId}
-          className="tl-meta__label">
+          className="m-0 font-sans text-heading text-ink">
           {title}
         </h2>
         {action}
@@ -75,8 +82,10 @@ export function IssueSection({
   );
 }
 
+const titleType = "font-sans text-title-lg text-ink";
+
 export function IssueTitle({ children }: { children: ReactNode }) {
-  return <h1 className="tl-issue-title">{children}</h1>;
+  return <h1 className={cx("m-0", titleType)}>{children}</h1>;
 }
 
 export function IssueTitleInput({ className, ...rest }: ComponentProps<"textarea">) {
@@ -95,7 +104,12 @@ export function IssueTitleInput({ className, ...rest }: ComponentProps<"textarea
   return (
     <textarea
       rows={1}
-      className={cx("tl-issue-title", "tl-issue-title--input", className)}
+      className={cx(
+        titleType,
+        "-mx-1.5 my-0 block w-[calc(100%+12px)] resize-none overflow-hidden rounded-sm border-0 bg-transparent px-1.5 py-0.5",
+        "hover:bg-hover focus:bg-canvas focus:shadow-focus focus:outline-none aria-invalid:shadow-[0_0_0_1px_var(--color-danger)]",
+        className,
+      )}
       {...rest}
       ref={ref}
     />
@@ -110,24 +124,12 @@ function fitHeightToContent(textarea: HTMLTextAreaElement | null) {
 
 export function Meta({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="tl-meta">
-      <div className="tl-meta__label">{label}</div>
-      <div className="tl-meta__value">{children}</div>
+    <div className="grid min-h-8 grid-cols-[84px_minmax(0,1fr)] items-start gap-2 py-1">
+      <div className="pt-1 font-sans text-caption text-ink-tertiary">{label}</div>
+      <div className="flex min-w-0 flex-wrap gap-1 [&>.react-aria-Select]:min-w-0 [&>.react-aria-Select]:flex-1">
+        {children}
+      </div>
     </div>
-  );
-}
-
-export type PickProps = ComponentProps<"button"> & { empty?: boolean; kbd?: ReactNode };
-
-export function Pick({ empty, children, kbd, className, ...rest }: PickProps) {
-  return (
-    <button
-      type="button"
-      className={cx("tl-pick", empty && "tl-pick--empty", className)}
-      {...rest}>
-      {children}
-      {kbd && <span className="tl-pick__kbd">{kbd}</span>}
-    </button>
   );
 }
 

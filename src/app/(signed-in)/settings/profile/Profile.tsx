@@ -31,7 +31,7 @@ export function Profile({ me, updateProfile, changePassword }: ProfileProps) {
       <AppBar>
         <AppBarTitle>Profile</AppBarTitle>
       </AppBar>
-      <SettingsLayout compact>
+      <SettingsLayout>
         <SettingsSection title="Account">
           <FullNameForm
             savedName={me.fullName}

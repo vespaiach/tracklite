@@ -34,7 +34,6 @@ it("Comment shows the name, time, the edited mark and its actions in the head; I
 
   const title = screen.getByRole("textbox", { name: "Title" });
   expect(title.tagName).toBe("TEXTAREA");
-  expect(title.classList.contains("tl-issue-title")).toBe(true);
   expect(title.getAttribute("aria-invalid")).toBe("true");
   expect(title.getAttribute("aria-describedby")).toBe("title-error");
 });

@@ -4,12 +4,13 @@ The app's component kit lives in `src/components/ui/track-lite/` and keeps the n
 
 The visual language is calm and dense: white content on warm neutral chrome, one purple action colour, rectangles rather than pills, borders rather than shadows, and 13px text.
 
-**The move is under way (T batch).** T02 adds the Tailwind theme beside the old Docket `tl-*` styles, T03–T05 move the kit, T06–T11 move the screens, and T12 deletes the old styles. Until then, a component still on `tl-*` classes keeps its Docket look. The Docket rules this file replaced are in its git history (`git log -p -- docs/design-system.md`).
+**The move is under way (T batch).** T02 adds the Tailwind theme beside the old Docket `tl-*` styles, T03–T05 move the kit, T06–T11 move the screens, and T12 deletes the old styles. After T04, the kit pieces still on `tl-*` are the shell and sidebar (`AppShell.tsx`, T05), the signed-out pieces (`SignedOut.tsx`, T06), the board column and card (`Board*` in `ListRow.tsx`, T07), the filter chips (`Filters`, `FilterPicker`'s chip in `CommandMenu.tsx`, T08), and the comment, editor, prose and mention pieces in `IssueLayout.tsx` (T09). Until then, a component still on `tl-*` classes keeps its Docket look. The Docket rules this file replaced are in its git history (`git log -p -- docs/design-system.md`).
 
 How the two coexist until T12 (T02):
 - `styles/index.css` imports `theme.css` first. It loads Tailwind's `theme` and `utilities` layers, not `preflight`, and scans only `src/` for classes.
 - The old variables whose names Tailwind's theme also uses are renamed with a `tl-` prefix (`--tl-radius-*`, `--tl-font-mono`, `--tl-ease-out`), so `rounded-md` or `font-mono` never picks up a Docket value.
-- The old CSS is unlayered, so it beats every utility on the same property: `base.css`'s rules for `h1`–`h6` and `a`, and `.lucide { stroke-width: 1.75 }` in `components.css`. A kit component that moves must not rely on a utility those rules override; delete or narrow the old rule in the same PR. `base.css`'s `:focus` and `:focus-visible` outline rules sit in `@layer base` (T03), so `focus-visible:outline-none` and the focus utilities win.
+- The old CSS is unlayered, so it beats every utility on the same property, such as `.lucide { stroke-width: 1.75 }` in `components.css`. A kit component that moves must not rely on a utility an old rule overrides; delete or narrow the old rule in the same PR. `base.css`'s `:focus` and `:focus-visible` outline rules (T03) and its `h1`–`h6`, `a` and `.sr-only` rules (T04) sit in `@layer base`, so utilities win over them: a heading or link in a moved component sets its own margin, type and colour.
+- Classes a screen still writes itself (`tl-table__mono`, `tl-list-row__id`, `tl-list-note`, `tl-form-status` and the like) keep their old rules until that screen moves.
 - Without preflight, form controls don't inherit the font and keep their user-agent margins and borders. Kit controls set `font-sans`, and `m-0`, `border-0` or `p-0` where the browser default would show.
 
 ## How components are styled
@@ -96,8 +97,11 @@ Every text token passes 4.5:1, and every icon token 3:1, on the grounds named ab
 A restyle changes classes, not behaviour. These rules from earlier rows stay true for every kit component that moves:
 
 - `RailItem`, `LinkTabs` and `CountRow` (and whatever replaces them) render the leave-guard `Link` (`src/components/leave-guard.tsx`), so they ask before leaving unsaved text (REQ-035).
-- Toasts follow STD-9 through `ToastProvider` (`src/components/toast.tsx`): a fixed 5 seconds, no dismiss or pause control (DEC-006).
-- `Dialog` traps focus with React Aria's `FocusScope`, moves it to the first control on open and returns it on close. Escape inside an open menu in a dialog closes only the menu.
+- Toasts follow STD-9 through `ToastProvider` (`src/components/toast.tsx`): a fixed 5 seconds, no dismiss or pause control (DEC-006). The kit's `Toasts` draws them bottom-left beside the sidebar, 340px, with the danger alert icon; there are no success toasts (C12).
+- `Dialog` traps focus with React Aria's `FocusScope`, moves it to the first control on open and returns it on close. Escape inside an open menu in a dialog closes only the menu. `Dialog` is the confirm and small-form dialog (440px, centred, named by its `h2` title, actions in a footer); `AppDialog` is the larger form dialog (640px, near the top, with head and foot bars), used by New issue.
+- `EmptyState` is the C42 block: an outline icon hidden from assistive tech, a heading (`heading="h1"` when it is the page's only content, as on Not found), a line of body and up to two actions. `FailedState` is STD-11's failed region: a dashed `role="alert"` block with the message and **Try again**; `Region` renders it. `Skeleton` draws `aria-hidden` placeholder bars (`round` for an avatar); the region around them carries `aria-busy` and a name.
+- `Tabs`, `TabList`, `Tab` and `TabPanel` are React Aria tabs drawn as underline tabs (C40); a `Tab`'s `count` is part of its name ("Members 5"). `LinkTabs` is the segmented control for links (Board | List), marking the current one with `aria-current`; `Segmented` is the same look for a radio group.
+- Text-only actions inside a sentence ("No labels yet. Create one.") are buttons styled with `textButtonClass`.
 - Inline editors focus their first field on open and hand focus back to the control that opened them (`useReturnFocus`). Fields opened from a `Menu` focus in an effect, not with `autoFocus`, because the open menu makes the rest of the page inert.
 - `Menu`, `Picker`, `MultiPicker`, `MenuSubmenu` and the board's `GridList` are React Aria components. On screens narrower than 480px a submenu opens below its item (REQ-030.3). A card's **⋯** stays last in tab order.
 - `BoardCard` is an `article` named by its title, whose title link covers the card. Board, list and My issues rows name every assignee in their accessible name (REQ-025, REQ-042).

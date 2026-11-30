@@ -4,7 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { catchError, type ErrorInfo as RetryInfo } from "next/error";
 import { Component, type ErrorInfo, type ReactNode, Suspense, useContext } from "react";
 import { ErrorReporterContext, type ReportError } from "../../client/error-reporter";
-import { Button, FormStatus, SettingsActions } from "../ui/track-lite";
+import { FailedState } from "../ui/track-lite";
 import { DelayedFallback } from "./DelayedFallback";
 
 export function Region({ what, children }: { what: string; children: ReactNode }) {
@@ -19,16 +19,7 @@ export function Region({ what, children }: { what: string; children: ReactNode }
 }
 
 const RegionBoundary = catchError(function RegionFailed({ what }: { what: string }, { retry }: RetryInfo) {
-  return (
-    <SettingsActions>
-      <FormStatus>Couldn’t load {what}.</FormStatus>
-      <Button
-        size="sm"
-        onClick={retry}>
-        Try again
-      </Button>
-    </SettingsActions>
-  );
+  return <FailedState onRetry={retry}>Couldn’t load {what}.</FailedState>;
 });
 
 type CrashReporterProps = { report: ReportError; children: ReactNode };

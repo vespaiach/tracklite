@@ -78,7 +78,6 @@ it("Picker and MultiPicker: the trigger ends in a hidden caret and the open list
   for (const picker of pickers) {
     render(picker.element);
     const trigger = screen.getByRole("button", { name: picker.name });
-    expect(trigger.lastElementChild?.classList.contains("tl-pick__caret")).toBe(true);
     expect(trigger.lastElementChild?.getAttribute("aria-hidden")).toBe("true");
 
     fireEvent.click(trigger);

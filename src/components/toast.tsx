@@ -24,7 +24,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <Toasts items={toast ? [{ ...toast, tone: "err" }] : []} />
+      <Toasts items={toast ? [toast] : []} />
     </ToastContext>
   );
 }

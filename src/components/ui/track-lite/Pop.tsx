@@ -30,67 +30,55 @@ import { cx } from "./cx";
 import { Avatar } from "./Avatar";
 import { buttonClass } from "./Button";
 
-export function Pop({ className, ...rest }: ComponentProps<"div">) {
+export const popClass =
+  "box-border min-w-[220px] rounded-md border border-line bg-raised p-1 font-sans text-ui text-ink shadow-modal outline-none";
+
+function itemClass(danger?: boolean) {
+  return cx(
+    "m-0 flex h-control w-full cursor-pointer items-center gap-2 rounded-xs border-0 bg-transparent px-2",
+    "text-left font-sans text-ui whitespace-nowrap outline-none",
+    "hover:bg-hover data-focused:bg-hover data-open:bg-hover",
+    "data-disabled:cursor-default data-disabled:opacity-45 data-disabled:hover:bg-transparent",
+    danger ? "text-danger" : "text-ink-body data-focused:text-ink aria-selected:text-ink",
+  );
+}
+
+const listClass = "outline-none";
+
+const searchClass = "-mx-1 -mt-1 mb-1 flex h-9 items-center border-b border-line px-3";
+
+const searchInputClass =
+  "m-0 min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-ui text-ink outline-none placeholder:text-ink-faint";
+
+type PickLook = { empty?: boolean; multi?: boolean; still?: boolean };
+
+function pickClass({ empty, multi, still }: PickLook = {}) {
+  return cx(
+    "m-0 flex w-full rounded-sm border-0 bg-transparent px-2 text-left font-sans text-ui outline-none focus-visible:shadow-focus",
+    multi ? "min-h-control items-start gap-1 py-1" : "h-control items-center gap-2",
+    still ? "cursor-default" : "cursor-pointer hover:bg-hover aria-expanded:bg-hover",
+    empty ? "text-ink-tertiary" : "text-ink",
+  );
+}
+
+function Pop({ className, ...rest }: ComponentProps<"div">) {
   return (
     <div
       role="listbox"
-      className={cx("tl-pop", className)}
+      className={cx(popClass, className)}
       {...rest}
     />
   );
 }
 
-export function PopSearch({ icon, ...rest }: ComponentProps<"input"> & { icon?: ReactNode }) {
+function Check() {
   return (
-    <div className="tl-pop__search">
-      {icon}
-      <input {...rest} />
-    </div>
+    <span
+      aria-hidden="true"
+      className="ml-auto text-caption text-accent-text">
+      ✓
+    </span>
   );
-}
-
-export function PopLabel({ children }: { children: ReactNode }) {
-  return <div className="tl-pop__label">{children}</div>;
-}
-
-export function PopSep() {
-  return <div className="tl-pop__sep" />;
-}
-
-export type PopItemProps = ComponentProps<"button"> & {
-  selected?: boolean;
-  danger?: boolean;
-  end?: ReactNode;
-};
-
-export function PopItem({
-  selected,
-  disabled,
-  danger,
-  end,
-  className,
-  children,
-  onClick,
-  ...rest
-}: PopItemProps) {
-  return (
-    <button
-      type="button"
-      role="option"
-      aria-selected={selected || undefined}
-      aria-disabled={disabled || undefined}
-      onClick={disabled ? undefined : onClick}
-      className={cx("tl-pop__item", danger && "tl-pop__item--danger", className)}
-      {...rest}>
-      {children}
-      {end && <span className="tl-pop__end">{end}</span>}
-      {selected && !end && <span className="tl-pop__check">✓</span>}
-    </button>
-  );
-}
-
-export function PopFoot({ children }: { children: ReactNode }) {
-  return <div className="tl-pop__foot">{children}</div>;
 }
 
 export type MenuProps = {
@@ -143,10 +131,10 @@ export function Menu({
         </AriaButton>
         <Popover
           placement={rail ? "top" : "bottom end"}
-          className={rail ? "tl-rail-menu" : undefined}>
+          className={rail ? "w-(--trigger-width)" : undefined}>
           <AriaMenu
             aria-label={label}
-            className="tl-pop"
+            className={cx(popClass, rail && "min-w-0")}
             {...(selectedKey === undefined
               ? { onAction }
               : {
@@ -180,18 +168,18 @@ export function MenuItem({ id, danger, icon, checked, disabled, children }: Menu
       id={id}
       textValue={children}
       isDisabled={disabled}
-      className={cx("tl-pop__item", danger && "tl-pop__item--danger")}>
+      className={itemClass(danger)}>
       {({ isSelected }) => (
         <>
           {icon && (
             <span
               aria-hidden="true"
-              className="tl-pop__icon">
+              className={cx("flex shrink-0", !danger && "text-ink-tertiary")}>
               {icon}
             </span>
           )}
           {children}
-          {(isSelected || checked) && <span className="tl-pop__check">✓</span>}
+          {(isSelected || checked) && <Check />}
         </>
       )}
     </AriaMenuItem>
@@ -206,18 +194,18 @@ export function MenuSubmenu({ label, children }: { label: string; children: Reac
     <SubmenuTrigger>
       <AriaMenuItem
         textValue={label}
-        className="tl-pop__item">
+        className={itemClass()}>
         {label}
         <span
           aria-hidden="true"
-          className="tl-pop__caret">
+          className="ml-auto flex text-ink-tertiary">
           <ChevronRight size={14} />
         </span>
       </AriaMenuItem>
       <Popover placement={window.innerWidth < phoneWidth ? "bottom end" : "end top"}>
         <AriaMenu
           aria-label={label}
-          className="tl-pop"
+          className={popClass}
           onAction={(key) => onAction(key)}>
           {children}
         </AriaMenu>
@@ -227,7 +215,7 @@ export function MenuSubmenu({ label, children }: { label: string; children: Reac
 }
 
 export function MenuSep() {
-  return <Separator className="tl-pop__sep" />;
+  return <Separator className="-mx-1 my-1 h-px border-0 bg-line" />;
 }
 
 export type PickerSearch = {
@@ -260,7 +248,13 @@ export function Picker({
   "aria-describedby": describedBy,
 }: PickerProps) {
   const { contains } = useFilter({ sensitivity: "base" });
-  const list = <ListBox aria-label={label}>{children}</ListBox>;
+  const list = (
+    <ListBox
+      aria-label={label}
+      className={listClass}>
+      {children}
+    </ListBox>
+  );
   return (
     <Select
       aria-label={label}
@@ -270,20 +264,23 @@ export function Picker({
       onChange={(key) => {
         if (key !== null) onChange(key);
       }}>
-      <AriaButton className={cx("tl-pick", empty && "tl-pick--empty")}>
+      <AriaButton className={pickClass({ empty })}>
         {value}
         <PickCaret />
       </AriaButton>
       <Popover
         placement="bottom start"
-        className="tl-pop">
+        className={popClass}>
         {search ? (
           <Autocomplete filter={search.filter ?? contains}>
             <SearchField
               aria-label={search.label}
               autoFocus
-              className="tl-pop__search">
-              <Input placeholder={search.placeholder} />
+              className={searchClass}>
+              <Input
+                placeholder={search.placeholder}
+                className={searchInputClass}
+              />
             </SearchField>
             {list}
           </Autocomplete>
@@ -301,17 +298,11 @@ export function PickerItem({ id, textValue, children }: { id: Key; textValue: st
     <ListBoxItem
       id={id}
       textValue={textValue}
-      className="tl-pop__item">
+      className={itemClass()}>
       {({ isSelected }) => (
         <>
           {children}
-          {isSelected && (
-            <span
-              aria-hidden="true"
-              className="tl-pop__check">
-              ✓
-            </span>
-          )}
+          {isSelected && <Check />}
         </>
       )}
     </ListBoxItem>
@@ -322,18 +313,18 @@ function PickCaret() {
   return (
     <span
       aria-hidden="true"
-      className="tl-pick__caret">
+      className="ml-auto flex h-5 flex-none items-center text-ink-tertiary">
       <ChevronDown size={12} />
     </span>
   );
 }
 
 function PopNote({ children }: { children: ReactNode }) {
-  return children && <p className="tl-pop__note">{children}</p>;
+  return children && <p className="m-0 px-2 py-1.5 text-caption text-ink-tertiary">{children}</p>;
 }
 
 export function PickValue({ children }: { children: ReactNode }) {
-  return <div className="tl-pick tl-pick--static">{children}</div>;
+  return <div className={pickClass({ still: true })}>{children}</div>;
 }
 
 export type MultiPickerProps = {
@@ -389,16 +380,22 @@ export function MultiPicker({
         }
       }}>
       {variant === "secondary" ? (
-        <AriaButton className={buttonClass({ size: "sm" })}>{value}</AriaButton>
+        <AriaButton
+          className={buttonClass(
+            { size: "sm" },
+            "max-w-[300px] [&>:last-child]:min-w-0 [&>:last-child]:truncate",
+          )}>
+          {value}
+        </AriaButton>
       ) : (
-        <AriaButton className={cx("tl-pick tl-pick--multi", empty && "tl-pick--empty")}>
-          <span className="tl-pick__values">{value}</span>
+        <AriaButton className={pickClass({ empty, multi: true })}>
+          <span className="flex min-h-5 min-w-0 flex-1 flex-wrap items-center gap-1">{value}</span>
           <PickCaret />
         </AriaButton>
       )}
       <Popover
         placement="bottom start"
-        className="tl-pop">
+        className={popClass}>
         <Autocomplete
           filter={(text, typed) => text === typed || (search.filter ?? contains)(text, typed)}
           inputValue={input}
@@ -406,17 +403,22 @@ export function MultiPicker({
           <SearchField
             aria-label={search.label}
             autoFocus
-            className="tl-pop__search">
-            <Input placeholder={search.placeholder} />
+            className={searchClass}>
+            <Input
+              placeholder={search.placeholder}
+              className={searchInputClass}
+            />
           </SearchField>
-          <ListBox aria-label={label}>
+          <ListBox
+            aria-label={label}
+            className={listClass}>
             {children}
             {create && (
               <ListBoxItem
                 id={createKey}
                 textValue={input}
                 aria-label={create}
-                className="tl-pop__item">
+                className={itemClass()}>
                 <Plus
                   aria-hidden="true"
                   size={12}
@@ -448,26 +450,31 @@ export function MentionList({ id, members, active, empty, onChoose, style }: Men
     <Pop
       id={id}
       aria-label="Mention a member"
-      className="tl-mention-list"
+      className="absolute z-5 w-[260px]"
       style={style}>
       {members.map((member, index) => (
-        <PopItem
+        <button
           key={member.username}
+          type="button"
+          role="option"
           id={`${id}-${member.username}`}
           data-key={member.username}
           tabIndex={-1}
           aria-selected={index === active}
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => onChoose(member.username)}>
+          onClick={() => onChoose(member.username)}
+          className={cx(itemClass(), "aria-selected:bg-hover")}>
           <Avatar member={member} />
           {member.fullName}
-          <span className="tl-mention-list__user">{member.username}</span>
-        </PopItem>
+          <span className="ml-auto font-mono text-micro font-normal text-ink-tertiary">
+            {member.username}
+          </span>
+        </button>
       ))}
       {members.length === 0 && (
         <div
           role="status"
-          className="tl-pop__item tl-pop__item--note">
+          className="flex h-control items-center px-2 whitespace-nowrap text-ink-tertiary">
           {empty}
         </div>
       )}

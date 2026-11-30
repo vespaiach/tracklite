@@ -56,7 +56,7 @@ it("REQ-011.1: renaming a project sends its key and the new name, shows the save
   expect(await screen.findByText("Saved.")).toBeTruthy();
   expect(sentFields(vi.mocked(renameProject))).toEqual({ key: "WEB", name: "  Marketing site " });
   expect(nameField().value).toBe("Marketing site");
-  expect(screen.getByText("WEB", { selector: ".tl-fact__value--mono" })).toBeTruthy();
+  expect(screen.getByText("WEB", { selector: "dd" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "Website · WEB" }).getAttribute("href")).toBe("/project/WEB");
 });
 
@@ -118,7 +118,7 @@ it("REQ-013.1: Archive project archives it, and is disabled while saving", async
 it("REQ-013.3, REQ-013.7: an archived project shows the name read-only with no Save, and Unarchive project unarchives it", async () => {
   const { archiveProject } = renderSettings({ project: archivedWeb });
 
-  expect(screen.getByText("Website", { selector: ".tl-fact__value" })).toBeTruthy();
+  expect(screen.getByText("Website", { selector: "dd" })).toBeTruthy();
   expect(screen.queryByLabelText("Name")).toBeNull();
   expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   expect(screen.getByText("Archived")).toBeTruthy();

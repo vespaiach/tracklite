@@ -68,7 +68,6 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
       {project.archivedAt && <Tag tone="neutral">Archived</Tag>}
       <LinkTabs
         label="Project views"
-        variant="soft"
         className="tl-appbar__views"
         options={[
           { href: base, label: "Board", icon: <SquareKanban size={14} />, current: view === "board" },

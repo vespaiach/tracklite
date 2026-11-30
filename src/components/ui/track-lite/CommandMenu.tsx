@@ -1,8 +1,9 @@
-import { ChevronDown, X } from "lucide-react";
+import { CircleAlert, ChevronDown } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Button as AriaButton, type Key, ListBox, Popover, Select } from "react-aria-components";
 import { cx } from "./cx";
 import { Kbd } from "./Kbd";
+import { popClass } from "./Pop";
 
 export function Filters({ children, end, label }: { children: ReactNode; end?: ReactNode; label: string }) {
   return (
@@ -109,8 +110,12 @@ export function FilterPicker({
         </AriaButton>
         <Popover
           placement="bottom start"
-          className="tl-pop">
-          <ListBox aria-label={field}>{children}</ListBox>
+          className={popClass}>
+          <ListBox
+            aria-label={field}
+            className="outline-none">
+            {children}
+          </ListBox>
         </Popover>
       </Select>
       {rule && (
@@ -202,9 +207,9 @@ export function CommandMenu({
     <div
       role="dialog"
       aria-label="Command menu"
-      className="tl-cmd"
+      className="relative w-full max-w-[600px] overflow-hidden rounded-lg border border-line bg-raised font-sans text-ui text-ink shadow-modal"
       onKeyDown={onKeyDown}>
-      <div className="tl-cmd__head">
+      <div className="flex h-13 items-center gap-2 border-b border-line px-4">
         {scope}
         <input
           ref={input}
@@ -214,13 +219,13 @@ export function CommandMenu({
             setSelected(0);
           }}
           placeholder={placeholder}
-          className="tl-cmd__input"
+          className="m-0 h-full min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-[16px] text-ink outline-none placeholder:text-ink-faint"
         />
       </div>
       <div
         role="listbox"
-        className="tl-cmd__list">
-        {matches.length === 0 && <div className="tl-cmd__empty">No results for “{query}”</div>}
+        className="max-h-[300px] overflow-auto p-1">
+        {matches.length === 0 && <div className="px-3 py-4 text-ink-tertiary">No results for “{query}”</div>}
         {matches.map((command, index) => (
           <button
             key={command.id}
@@ -229,12 +234,12 @@ export function CommandMenu({
             aria-selected={index === selected}
             onMouseEnter={() => setSelected(index)}
             onClick={() => choose(command)}
-            className="tl-cmd__item">
+            className="m-0 flex h-9 w-full cursor-pointer items-center gap-3 rounded-xs border-0 bg-transparent px-3 text-left font-sans text-ui text-ink-body aria-selected:bg-hover aria-selected:text-ink [&>svg]:text-ink-tertiary">
             {command.icon}
             {command.label}
-            {command.path && <span className="tl-cmd__path">{command.path}</span>}
+            {command.path && <span className="text-caption text-ink-tertiary">{command.path}</span>}
             {command.keys && (
-              <span className="tl-cmd__keys inline-flex items-center gap-1">
+              <span className="ml-auto inline-flex items-center gap-1">
                 {command.keys.map((key) => (
                   <Kbd key={key}>{key}</Kbd>
                 ))}
@@ -243,7 +248,7 @@ export function CommandMenu({
           </button>
         ))}
       </div>
-      <div className="tl-cmd__foot">
+      <div className="flex items-center gap-4 border-t border-line px-4 py-2 text-caption text-ink-tertiary [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1">
         <span>
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd> navigate
@@ -262,66 +267,29 @@ export function CommandMenu({
   return (
     <div
       ref={backdrop}
-      className="tl-cmd-backdrop">
+      className="fixed inset-0 z-50 grid items-start justify-items-center bg-scrim px-4 pt-[14vh]">
       {panel}
     </div>
   );
 }
 
-export type ToastItem = {
-  id: number;
-  message: ReactNode;
-  tone?: "default" | "warn" | "err";
-  action?: { label: string; run: () => void };
-};
+export type ToastItem = { id: number; message: ReactNode };
 
-export function Toasts({
-  items,
-  onDismiss,
-  inline,
-}: {
-  items: ToastItem[];
-  onDismiss?: (id: number) => void;
-  inline?: boolean;
-}) {
+export function Toasts({ items }: { items: ToastItem[] }) {
   return (
     <div
       aria-live="polite"
-      className="tl-toasts"
-      style={inline ? { position: "static" } : undefined}>
+      className="fixed bottom-4 left-4 z-100 grid max-w-[calc(100vw-32px)] gap-2 md:left-[calc(var(--spacing-sidebar)+16px)]">
       {items.map((toast) => (
         <div
           key={toast.id}
           role="status"
-          className="tl-toast">
-          <span
-            className={cx(
-              "tl-toast__stripe",
-              toast.tone === "warn" && "tl-toast__stripe--warn",
-              toast.tone === "err" && "tl-toast__stripe--err",
-            )}
+          className="flex w-[340px] max-w-full items-center gap-2 rounded-md border border-line bg-raised px-3 py-2.5 font-sans text-ui text-ink shadow-modal">
+          <CircleAlert
+            aria-hidden="true"
+            className="size-4 shrink-0 text-danger"
           />
-          <span>{toast.message}</span>
-          {toast.action && (
-            <button
-              type="button"
-              onClick={toast.action.run}
-              className="tl-toast__action">
-              {toast.action.label}
-            </button>
-          )}
-          {onDismiss && (
-            <button
-              type="button"
-              aria-label="Dismiss"
-              onClick={() => onDismiss(toast.id)}
-              className="tl-toast__dismiss">
-              <X
-                aria-hidden="true"
-                size={14}
-              />
-            </button>
-          )}
+          <span className="flex-1">{toast.message}</span>
         </div>
       ))}
     </div>
