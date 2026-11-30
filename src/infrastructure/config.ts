@@ -3,8 +3,8 @@ const requiredInProduction = ["RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "CRON_S
 const minSecretLength = 32;
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env) {
-  const required =
-    env.NODE_ENV === "production" ? [...alwaysRequired, ...requiredInProduction] : alwaysRequired;
+  const runsInProduction = env.NODE_ENV === "production" && env.NEXT_PHASE !== "phase-production-build";
+  const required = runsInProduction ? [...alwaysRequired, ...requiredInProduction] : alwaysRequired;
   const missing = required.filter((name) => !env[name]);
   if (missing.length > 0) {
     throw new Error(`Missing environment variables: ${missing.join(", ")}`);
