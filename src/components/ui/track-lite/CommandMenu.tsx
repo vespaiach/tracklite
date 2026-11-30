@@ -1,66 +1,36 @@
-import { CircleAlert, ChevronDown } from "lucide-react";
+import { CircleAlert, X } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Button as AriaButton, type Key, ListBox, Popover, Select } from "react-aria-components";
 import { cx } from "./cx";
 import { Kbd } from "./Kbd";
 import { popClass } from "./Pop";
 
-export function Filters({ children, end, label }: { children: ReactNode; end?: ReactNode; label: string }) {
+export function Filters({ children, label }: { children: ReactNode; label: string }) {
   return (
     <search
       aria-label={label}
-      className="tl-filters">
+      className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line bg-canvas px-4 py-2 font-sans">
       {children}
-      {end && <div className="tl-filters__end">{end}</div>}
     </search>
   );
 }
 
-export type FilterRuleProps = {
-  field: string;
-  op: string;
-  value: ReactNode;
-  onValue?: () => void;
-  onRemove?: () => void;
-};
+const chipSegment = "inline-flex items-center gap-1 px-1.5";
 
-export function FilterRule({ field, op, value, onValue, onRemove }: FilterRuleProps) {
-  return (
-    <span className="tl-filter-rule">
-      <span className="tl-filter-rule__seg tl-filter-rule__field">{field}</span>
-      <span className="tl-filter-rule__seg tl-filter-rule__op">{op}</span>
-      <button
-        type="button"
-        onClick={onValue}
-        className="tl-filter-rule__seg tl-filter-rule__value">
-        {value}
-      </button>
-      {onRemove && (
-        <button
-          type="button"
-          aria-label={`Remove ${field} filter`}
-          onClick={onRemove}
-          className="tl-filter-rule__seg tl-filter-rule__remove">
-          ×
-        </button>
-      )}
-    </span>
-  );
-}
+const chipButton = cx(
+  "m-0 inline-flex cursor-pointer items-center gap-1 border-0 border-l border-line bg-transparent font-sans text-caption outline-none",
+  "hover:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)] aria-expanded:bg-hover",
+);
 
-export function FilterAdd({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="tl-filter-add">
-      {children}
-    </button>
-  );
-}
+const addButton = cx(
+  "m-0 inline-flex h-control-sm cursor-pointer items-center gap-1 rounded-sm border border-dashed border-line-strong",
+  "bg-transparent px-2 font-sans text-caption text-ink-secondary outline-none",
+  "hover:bg-hover hover:text-ink focus-visible:shadow-focus aria-expanded:bg-hover",
+);
 
 export type FilterPickerProps = {
   field: string;
+  icon?: ReactNode;
   values: string[];
   selectedKeys: Key[];
   onToggle: (key: Key) => void;
@@ -70,6 +40,7 @@ export type FilterPickerProps = {
 
 export function FilterPicker({
   field,
+  icon,
   values,
   selectedKeys,
   onToggle,
@@ -77,17 +48,38 @@ export function FilterPicker({
   children,
 }: FilterPickerProps) {
   const rule = values.length > 0;
+  const fieldIcon = icon && (
+    <span
+      aria-hidden="true"
+      className="flex text-ink-tertiary [&_svg]:size-3.5">
+      {icon}
+    </span>
+  );
+
   return (
-    <span className={cx("tl-filter-slot", rule && "tl-filter-rule")}>
-      {rule && <span className="tl-filter-rule__seg tl-filter-rule__field">{field}</span>}
+    <fieldset
+      aria-label={`${field} filter`}
+      className={cx(
+        "m-0 min-w-0 p-0",
+        rule
+          ? "inline-flex h-control-sm items-stretch overflow-hidden rounded-sm border border-line bg-raised text-caption leading-none"
+          : "contents",
+      )}>
       {rule && (
-        <span className="tl-filter-rule__seg tl-filter-rule__op">
+        <span className={cx(chipSegment, "text-ink-secondary")}>
+          {fieldIcon}
+          {field}
+        </span>
+      )}
+      {rule && (
+        <span className={cx(chipSegment, "border-l border-line text-ink-tertiary")}>
           {values.length > 1 ? "is any of" : "is"}
         </span>
       )}
       <Select
         aria-label={field}
         selectionMode="multiple"
+        className="flex"
         value={selectedKeys}
         onChange={(keys) => {
           const toggled =
@@ -95,16 +87,13 @@ export function FilterPicker({
             selectedKeys.find((key) => !keys.includes(key));
           if (toggled !== undefined) onToggle(toggled);
         }}>
-        <AriaButton className={rule ? "tl-filter-rule__seg tl-filter-rule__value" : "tl-filter-add"}>
+        <AriaButton className={rule ? cx(chipButton, "px-1.5 font-medium text-ink") : addButton}>
           {rule ? (
             values.join(", ")
           ) : (
             <>
+              {fieldIcon}
               {field}
-              <ChevronDown
-                aria-hidden="true"
-                size={11}
-              />
             </>
           )}
         </AriaButton>
@@ -123,11 +112,14 @@ export function FilterPicker({
           type="button"
           aria-label={`Clear ${field.toLowerCase()} filter`}
           onClick={onClear}
-          className="tl-filter-rule__seg tl-filter-rule__remove">
-          ×
+          className={cx(chipButton, "px-1 text-ink-tertiary hover:text-ink")}>
+          <X
+            aria-hidden="true"
+            className="size-3.5"
+          />
         </button>
       )}
-    </span>
+    </fieldset>
   );
 }
 
