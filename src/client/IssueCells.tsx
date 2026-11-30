@@ -51,20 +51,10 @@ export function assignedTo(assignees: MemberSummary[]) {
   return assignees.length > 0 ? `assigned to ${memberNames(assignees)}` : "unassigned";
 }
 
-export function Assignees({ assignees, me }: { assignees: MemberSummary[]; me?: string }) {
+export function Assignees({ assignees }: { assignees: MemberSummary[] }) {
   return (
     <span className="tl-list-row__end">
-      {assignees.length > 0 ? (
-        <AvatarStack
-          members={assignees}
-          me={me}
-        />
-      ) : (
-        <Avatar
-          empty
-          title="Unassigned"
-        />
-      )}
+      {assignees.length > 0 ? <AvatarStack members={assignees} /> : <Avatar title="Unassigned" />}
     </span>
   );
 }
@@ -73,7 +63,7 @@ export function memberNames(members: MemberSummary[]) {
   return members.map(memberName).join(", ");
 }
 
-export function assigneeOptions(members: MemberSummary[], me?: string) {
+export function assigneeOptions(members: MemberSummary[]) {
   return members
     .filter((member) => !member.deactivated)
     .map((member) => (
@@ -82,11 +72,7 @@ export function assigneeOptions(members: MemberSummary[], me?: string) {
         id={member.username}
         textValue={`${member.fullName} ${member.username}`}>
         <span aria-hidden="true">
-          <Avatar
-            size="md"
-            tone={member.username === me ? "accent" : "neutral"}
-            initials={member.initials}
-          />
+          <Avatar member={member} />
         </span>
         {member.fullName}
       </PickerItem>

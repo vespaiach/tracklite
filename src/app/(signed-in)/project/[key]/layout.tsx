@@ -13,7 +13,6 @@ export default async function ProjectLayout({ children, params }: LayoutProps<"/
         project={project}
         admin={member.role === "admin"}
         members={await assignableMembers()}
-        me={member.username}
         createIssue={createIssue}
       />
       {children}

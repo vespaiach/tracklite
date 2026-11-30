@@ -28,6 +28,7 @@ import {
   BoardEmpty,
   Board as BoardLayout,
   Button,
+  buttonClass,
   Menu,
   MenuItem,
   MenuSubmenu,
@@ -85,7 +86,6 @@ export function Board({ project, columns, moveIssue, ...newIssue }: BoardProps) 
             key={column.status}
             column={column}
             archived={archived}
-            me={newIssue.me}
             onMove={move}
             onCreate={() => setCreatingIn(column.status)}
           />
@@ -124,7 +124,6 @@ function insertionIndex(cards: BoardIssue[], place: BoardPlace) {
 type StatusColumnProps = {
   column: BoardStatusColumn;
   archived: boolean;
-  me: string;
   onMove: Move;
   onCreate: () => void;
 };
@@ -140,7 +139,7 @@ function placeAt(cards: BoardIssue[], id: string, target: DropTarget): BoardPlac
   return above ? { after: above.id } : "top";
 }
 
-function StatusColumn({ column, archived, me, onMove, onCreate }: StatusColumnProps) {
+function StatusColumn({ column, archived, onMove, onCreate }: StatusColumnProps) {
   const { name, kind } = statuses[column.status];
   const closed = closedStatuses.includes(column.status);
   const move = (id: string, place: BoardPlace) => onMove(id, column.status, place);
@@ -178,7 +177,7 @@ function StatusColumn({ column, archived, me, onMove, onCreate }: StatusColumnPr
         !archived &&
         !closed && (
           <Button
-            variant="quiet"
+            tone="ghost"
             size="sm"
             icon
             aria-label={`New issue in ${name}`}
@@ -219,7 +218,6 @@ function StatusColumn({ column, archived, me, onMove, onCreate }: StatusColumnPr
                   last={card.id === column.cards[column.cards.length - 1].id}
                   archived={archived}
                   dragging={isDragging}
-                  me={me}
                   onMove={onMove}
                 />
               )}
@@ -253,11 +251,10 @@ type IssueCardProps = {
   last: boolean;
   archived: boolean;
   dragging?: boolean;
-  me: string;
   onMove: Move;
 };
 
-function IssueCard({ card, status, first, last, archived, dragging, me, onMove }: IssueCardProps) {
+function IssueCard({ card, status, first, last, archived, dragging, onMove }: IssueCardProps) {
   const priorityKind = priorities[card.priority].kind;
   const hiddenLabels = card.labels.slice(labelsShown);
   return (
@@ -272,20 +269,13 @@ function IssueCard({ card, status, first, last, archived, dragging, me, onMove }
         !archived && (
           <AriaButton
             slot="drag"
-            className="tl-btn tl-btn--sm tl-btn--quiet tl-btn--icon">
+            className={buttonClass({ tone: "ghost", size: "sm", icon: true })}>
             <GripVertical size={13} />
           </AriaButton>
         )
       }
       priority={card.priority !== "none" && <Priority priority={priorityKind} />}
-      assignee={
-        card.assignees.length > 0 && (
-          <AvatarStack
-            members={card.assignees}
-            me={me}
-          />
-        )
-      }
+      assignee={card.assignees.length > 0 && <AvatarStack members={card.assignees} />}
       foot={
         card.labels.length > 0 && (
           <>

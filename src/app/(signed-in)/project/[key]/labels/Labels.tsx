@@ -12,6 +12,7 @@ import {
   Dialog,
   Field,
   FieldError,
+  FieldHelp,
   Input,
   IssueEmpty,
   Menu,
@@ -125,9 +126,7 @@ export function Labels({ project, labels, ...actions }: LabelsProps) {
             </Button>
           )
         }>
-        <p className="tl-field__help">
-          Renaming or deleting a label changes every issue in this project that has it.
-        </p>
+        <FieldHelp>Renaming or deleting a label changes every issue in this project that has it.</FieldHelp>
         {creating && (
           <CreateForm
             projectKey={project.key}
@@ -218,7 +217,7 @@ function CreateForm({
         </Field>
         <SettingsActions>
           <Button
-            variant="primary"
+            tone="primary"
             size="sm"
             type="submit"
             disabled={pending}
@@ -376,7 +375,7 @@ function RenameForm({
         </div>
         <SettingsActions>
           <Button
-            variant="primary"
+            tone="primary"
             size="sm"
             type="submit"
             disabled={pending}
@@ -427,7 +426,7 @@ function DeleteDialog({
             Cancel
           </Button>
           <Button
-            variant="danger"
+            tone="danger"
             busy={busy ? "Deleting…" : undefined}
             aria-busy={busy || undefined}
             onClick={confirm}>

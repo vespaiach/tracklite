@@ -70,7 +70,7 @@ export function ResetPasswordForm({ token, resetPassword }: { token: string; res
           )}
         </Field>
         <Button
-          variant="primary"
+          tone="primary"
           type="submit"
           block
           busy={pending ? "Saving…" : undefined}

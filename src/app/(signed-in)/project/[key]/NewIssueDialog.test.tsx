@@ -27,7 +27,6 @@ function renderButton(...answers: (Created | Error | "pending")[]) {
     <NewIssueButton
       project={web}
       members={[alex, priya, sam]}
-      me="sam"
       createIssue={createIssue}
       onCreated={onCreated}
     />,

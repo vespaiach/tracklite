@@ -142,7 +142,6 @@ export function IssueView({ issue, project, labels, members, me, comments, ...ac
           <AssigneesField
             issue={issue}
             members={members}
-            me={me.username}
             editable={editable}
             save={save}
           />
@@ -299,15 +298,12 @@ function PriorityField({ issue, editable, save }: FieldProps & { editable: boole
   );
 }
 
-function AssigneesValue({ assignees, me }: { assignees: MemberSummary[]; me?: string }) {
+function AssigneesValue({ assignees }: { assignees: MemberSummary[] }) {
   if (assignees.length === 0) {
     return (
       <>
         <Glyph>
-          <Avatar
-            size="md"
-            empty
-          />
+          <Avatar />
         </Glyph>
         Unassigned
       </>
@@ -315,10 +311,7 @@ function AssigneesValue({ assignees, me }: { assignees: MemberSummary[]; me?: st
   }
   return (
     <>
-      <AvatarStack
-        members={assignees}
-        me={me}
-      />
+      <AvatarStack members={assignees} />
       <span className="sr-only">{memberNames(assignees)}</span>
     </>
   );
@@ -327,19 +320,13 @@ function AssigneesValue({ assignees, me }: { assignees: MemberSummary[]; me?: st
 function AssigneesField({
   issue,
   members,
-  me,
   editable,
   save,
-}: FieldProps & { members: MemberSummary[]; me: string; editable: boolean }) {
+}: FieldProps & { members: MemberSummary[]; editable: boolean }) {
   const errorId = useId();
   const [error, setError] = useState<string>();
   const selected = issue.assignees.map((member) => member.username);
-  const value = (
-    <AssigneesValue
-      assignees={issue.assignees}
-      me={me}
-    />
-  );
+  const value = <AssigneesValue assignees={issue.assignees} />;
 
   async function toggle(username: string) {
     const { fieldError } = await save({ assignees: toggled(selected, username) });
@@ -357,7 +344,7 @@ function AssigneesField({
           aria-describedby={error ? errorId : undefined}
           onToggle={(key) => void toggle(String(key))}
           search={{ label: "Filter members", placeholder: "Assign to…" }}>
-          {assigneeOptions(members, me)}
+          {assigneeOptions(members)}
         </MultiPicker>
       ) : (
         <PickValue>{value}</PickValue>
@@ -406,7 +393,7 @@ function Description({
         !draft && (
           <Button
             ref={editButton}
-            variant="quiet"
+            tone="ghost"
             size="sm"
             aria-label="Edit description"
             onClick={() => setDraft(startDraft(issue))}>
@@ -540,7 +527,7 @@ function DeleteIssue(props: DeleteProps) {
   return (
     <div>
       <Button
-        variant="danger-outline"
+        tone="danger"
         size="sm"
         aria-haspopup="dialog"
         onClick={() => setConfirming(true)}>
@@ -590,7 +577,7 @@ function DeleteDialog({ issue, projectHref, deleteIssue, onCancel }: DeleteProps
             Cancel
           </Button>
           <Button
-            variant="danger"
+            tone="danger"
             busy={deleting ? "Deleting…" : undefined}
             aria-busy={deleting || undefined}
             onClick={confirm}>

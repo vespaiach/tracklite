@@ -84,7 +84,7 @@ function Description({ project, members, saveDescription }: ProjectDetailProps) 
         !draft && (
           <Button
             ref={editButton}
-            variant="quiet"
+            tone="ghost"
             size="sm"
             aria-label="Edit project description"
             onClick={() => setDraft(startDraft(project))}>

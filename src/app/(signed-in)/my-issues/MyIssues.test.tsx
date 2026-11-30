@@ -33,12 +33,7 @@ function group(status: MyIssueGroup["status"], issues: MyIssue[]): MyIssueGroup 
 }
 
 function renderMyIssues(shown: MyIssueGroup[]) {
-  return render(
-    <MyIssues
-      groups={shown}
-      me={sam.username}
-    />,
-  );
+  return render(<MyIssues groups={shown} />);
 }
 
 function groups() {
@@ -87,7 +82,6 @@ it("REQ-041.1, REQ-041.7, REQ-042, REQ-042.2: groups in status order with no emp
   expect(row.getByText("Website").getAttribute("title")).toBe("Website");
   expect(row.getByTitle("High")).toBeTruthy();
   expect(row.getByTitle("Alex Kim, Sam Lee").textContent).toBe("AKSL");
-  expect(row.getByText("SL").className).toBe("tl-avatar tl-avatar--md tl-avatar--accent");
   expect(row.getByText("bug")).toBeTruthy();
   expect(row.getByText("frontend")).toBeTruthy();
   expect(row.queryByText("Safari")).toBeNull();

@@ -2,7 +2,7 @@ import { ChevronDown, X } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Button as AriaButton, type Key, ListBox, Popover, Select } from "react-aria-components";
 import { cx } from "./cx";
-import { Kbd } from "./Pill";
+import { Kbd } from "./Kbd";
 
 export function Filters({ children, end, label }: { children: ReactNode; end?: ReactNode; label: string }) {
   return (
@@ -234,7 +234,7 @@ export function CommandMenu({
             {command.label}
             {command.path && <span className="tl-cmd__path">{command.path}</span>}
             {command.keys && (
-              <span className="tl-cmd__keys tl-kbds">
+              <span className="tl-cmd__keys inline-flex items-center gap-1">
                 {command.keys.map((key) => (
                   <Kbd key={key}>{key}</Kbd>
                 ))}

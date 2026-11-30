@@ -30,7 +30,6 @@ export type CreateIssue = (draft: IssueDraft) => Promise<ActionResult<{ id: stri
 export type NewIssueProps = {
   project: ProjectSummary;
   members: MemberSummary[];
-  me: string;
   createIssue: CreateIssue;
   onCreated: (id: string) => void;
 };
@@ -40,7 +39,7 @@ export function NewIssueButton(props: NewIssueProps) {
   return (
     <>
       <Button
-        variant="primary"
+        tone="primary"
         size="sm"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}>
@@ -62,7 +61,6 @@ export type NewIssueDialogProps = NewIssueProps & { status?: IssueStatus; onClos
 export function NewIssueDialog({
   project,
   members,
-  me,
   createIssue,
   onCreated,
   status,
@@ -107,13 +105,12 @@ export function NewIssueDialog({
         <>
           <AssigneesChoice
             members={members}
-            me={me}
             chosen={assignees}
             error={errors?.assignees}
             onToggle={(username) => setAssignees(toggled(assignees, username))}
           />
           <Button
-            variant="primary"
+            tone="primary"
             size="sm"
             type="submit"
             form={formId}
@@ -156,13 +153,12 @@ function StartingStatus({ status }: { status: IssueStatus }) {
 
 type AssigneesChoiceProps = {
   members: MemberSummary[];
-  me: string;
   chosen: string[];
   error?: string;
   onToggle: (username: string) => void;
 };
 
-function AssigneesChoice({ members, me, chosen, error, onToggle }: AssigneesChoiceProps) {
+function AssigneesChoice({ members, chosen, error, onToggle }: AssigneesChoiceProps) {
   const errorId = useId();
   return (
     <>
@@ -170,23 +166,18 @@ function AssigneesChoice({ members, me, chosen, error, onToggle }: AssigneesChoi
         label="Assignees"
         variant="secondary"
         selectedKeys={chosen}
-        value={
-          <ChosenAssignees
-            members={members.filter((member) => chosen.includes(member.username))}
-            me={me}
-          />
-        }
+        value={<ChosenAssignees members={members.filter((member) => chosen.includes(member.username))} />}
         aria-describedby={error ? errorId : undefined}
         onToggle={(key) => onToggle(String(key))}
         search={{ label: "Filter members", placeholder: "Assign to…" }}>
-        {assigneeOptions(members, me)}
+        {assigneeOptions(members)}
       </MultiPicker>
       {error && <FieldError id={errorId}>{error}</FieldError>}
     </>
   );
 }
 
-function ChosenAssignees({ members, me }: { members: MemberSummary[]; me: string }) {
+function ChosenAssignees({ members }: { members: MemberSummary[] }) {
   if (members.length === 0) {
     return (
       <>
@@ -197,10 +188,7 @@ function ChosenAssignees({ members, me }: { members: MemberSummary[]; me: string
   }
   return (
     <>
-      <AvatarStack
-        members={members}
-        me={me}
-      />
+      <AvatarStack members={members} />
       <span>{memberNames(members)}</span>
     </>
   );

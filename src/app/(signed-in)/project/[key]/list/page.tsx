@@ -56,7 +56,6 @@ async function ProjectIssues({
       page={page}
       labels={labels}
       members={members}
-      me={member.username}
       createIssue={createIssue}
       moreIssues={moreIssues}
     />

@@ -142,13 +142,7 @@ function CommentItem({
     <Comment
       id={`comment-${comment.id}`}
       highlighted={highlighted}
-      avatar={
-        <Avatar
-          size="md"
-          tone={own ? "accent" : "neutral"}
-          initials={comment.author.initials}
-        />
-      }
+      avatar={<Avatar member={comment.author} />}
       author={authorName(comment)}
       time={
         <time
@@ -230,7 +224,7 @@ function DeleteComment({
             Cancel
           </Button>
           <Button
-            variant="danger"
+            tone="danger"
             disabled={deleting}
             aria-busy={deleting || undefined}
             onClick={confirm}>
@@ -305,7 +299,7 @@ function EditComment({
           </Button>
           <Button
             size="sm"
-            variant="primary"
+            tone="primary"
             type="submit"
             disabled={saving}
             aria-busy={saving || undefined}>
@@ -364,7 +358,7 @@ function CommentBox({
       actions={
         <Button
           size="sm"
-          variant="primary"
+          tone="primary"
           type="submit"
           disabled={posting || text.trim() === ""}
           aria-busy={posting || undefined}>

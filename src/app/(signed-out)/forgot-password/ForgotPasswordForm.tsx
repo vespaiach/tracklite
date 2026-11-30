@@ -62,7 +62,7 @@ export function ForgotPasswordForm({ requestResetLink }: { requestResetLink: For
         </Field>
         {error && !error.fields && <SignedOutFormError>{error.message}</SignedOutFormError>}
         <Button
-          variant="primary"
+          tone="primary"
           type="submit"
           block
           disabled={pending}

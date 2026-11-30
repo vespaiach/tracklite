@@ -4,7 +4,7 @@ import { BookOpen, List as ListIcon, Settings, SquareKanban, Tag as TagIcon } fr
 import { useSelectedLayoutSegment } from "next/navigation";
 import type { ReactNode } from "react";
 import { Link } from "../../../../components/leave-guard";
-import { AppBar, AppBarTitle, LinkTabs, Tag } from "../../../../components/ui/track-lite";
+import { AppBar, AppBarTitle, buttonClass, LinkTabs, Tag } from "../../../../components/ui/track-lite";
 import type { Issue } from "../../../../contract";
 import { loadPage } from "../../../../lib/load-page";
 import { NewIssueButton, type NewIssueProps } from "./NewIssueDialog";
@@ -24,7 +24,7 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
       aria-label="Project details"
       title="Project details"
       aria-current={view === "detail" ? "page" : undefined}
-      className="tl-btn tl-btn--sm tl-btn--quiet tl-btn--icon">
+      className={buttonClass({ tone: "ghost", size: "sm", icon: true })}>
       <BookOpen size={16} />
     </Link>
   );
@@ -39,7 +39,7 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
             <Link
               href={`${base}/settings`}
               aria-label="Project settings"
-              className="tl-btn tl-btn--sm tl-btn--quiet tl-btn--icon">
+              className={buttonClass({ tone: "ghost", size: "sm", icon: true })}>
               <Settings size={15} />
             </Link>
           )}
@@ -65,7 +65,7 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
           <AppBarTitle>{title}</AppBarTitle>
         </div>
       )}
-      {project.archivedAt && <Tag variant="neutral">Archived</Tag>}
+      {project.archivedAt && <Tag tone="neutral">Archived</Tag>}
       <LinkTabs
         label="Project views"
         variant="soft"

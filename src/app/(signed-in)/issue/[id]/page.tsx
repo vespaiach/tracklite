@@ -31,7 +31,6 @@ export default async function IssuePage({ params }: PageProps<"/issue/[id]">) {
         issue={{ id: issue.id, title: issue.title }}
         admin={member.role === "admin"}
         members={await assignableMembers()}
-        me={member.username}
         createIssue={createIssue}
       />
       <Region what="this issue">

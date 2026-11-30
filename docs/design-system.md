@@ -9,7 +9,8 @@ The visual language is calm and dense: white content on warm neutral chrome, one
 How the two coexist until T12 (T02):
 - `styles/index.css` imports `theme.css` first. It loads Tailwind's `theme` and `utilities` layers, not `preflight`, and scans only `src/` for classes.
 - The old variables whose names Tailwind's theme also uses are renamed with a `tl-` prefix (`--tl-radius-*`, `--tl-font-mono`, `--tl-ease-out`), so `rounded-md` or `font-mono` never picks up a Docket value.
-- The old CSS is unlayered, so it beats every utility on the same property: `base.css`'s rules for `h1`–`h6`, `a` and `:focus-visible`, and `.lucide { stroke-width: 1.75 }` in `components.css`. A kit component that moves must not rely on a utility those rules override; delete or narrow the old rule in the same PR.
+- The old CSS is unlayered, so it beats every utility on the same property: `base.css`'s rules for `h1`–`h6` and `a`, and `.lucide { stroke-width: 1.75 }` in `components.css`. A kit component that moves must not rely on a utility those rules override; delete or narrow the old rule in the same PR. `base.css`'s `:focus` and `:focus-visible` outline rules sit in `@layer base` (T03), so `focus-visible:outline-none` and the focus utilities win.
+- Without preflight, form controls don't inherit the font and keep their user-agent margins and borders. Kit controls set `font-sans`, and `m-0`, `border-0` or `p-0` where the browser default would show.
 
 ## How components are styled
 
@@ -44,8 +45,8 @@ Light theme only (C23): the system's other palettes and dark themes aren't shipp
 | Link | `text-link` | Inline links in descriptions, comments and signed-out footers only. Never on a button. |
 | Status | `text-status-backlog`, `-progress`, `-review`, `-done`, `-canceled` | The five statuses (REQ-017). Only In Progress, In Review and Done carry hue. `status-review` comes from the screens' CSS. |
 | Priority | `priority-urgent`, `priority-on`, `priority-off` | The priority bars and the urgent plate |
-| Feedback | `text-danger`, `bg-danger-soft`, `text-warning`, `text-success` | Errors and destructive actions, warnings, success. Not decoration. |
-| Labels and avatars | `bg-label-<c>-bg` with `text-label-<c>-ink` | The 8 label colours of REQ-021 (gray, red, orange, yellow, green, blue, purple, pink; `red` comes from the screens' CSS). Avatars use the same pairs, chosen by hashing the username. Never another text colour on a label fill. |
+| Feedback | `text-danger`, `bg-danger-soft`, `text-warning`, `bg-warning-soft`, `text-success`, `bg-success-soft` | Errors and destructive actions, warnings, success. Not decoration. The two `-soft` fills (T03) come from the screens' CSS, for `Tag`'s warning and success tones. |
+| Labels and avatars | `bg-label-<c>-bg` with `text-label-<c>-ink` | The 8 label colours of REQ-021 (gray, red, orange, yellow, green, blue, purple, pink; `red` comes from the screens' CSS). Avatars use six of the pairs (orange, pink, green, purple, blue, yellow), chosen by hashing the username, so a member keeps one colour everywhere; a deactivated member is gray at 60% opacity. Never another text colour on a label fill. |
 
 Every text token passes 4.5:1, and every icon token 3:1, on the grounds named above. `brand-*` and `shadow-mockup` are for the website and aren't used in the app.
 
@@ -102,6 +103,11 @@ A restyle changes classes, not behaviour. These rules from earlier rows stay tru
 - `BoardCard` is an `article` named by its title, whose title link covers the card. Board, list and My issues rows name every assignee in their accessible name (REQ-025, REQ-042).
 - Comment links: `Comment` takes an `id` (`#comment-{id}`) and `highlighted` (2 seconds after scrolling to it, no motion).
 - Hit targets are at least 24px (WCAG 2.5.8). Code blocks in `Prose` wrap long lines instead of scrolling sideways (REQ-031.5).
+- `Button` defaults to `type="button"`. `busy="Saving…"` replaces its label, disables it and shows a spinner; `aria-busy` alone shows the spinner too. Links and React Aria triggers that look like buttons take `buttonClass({ tone, size, icon })`.
+- `PasswordInput`'s toggle is a `type="button"` named **Show password** or **Hide password** by what it will do (C43); the changing name carries the state, so it has no `aria-pressed`.
+- `Avatar` takes a `member` (`username`, `initials`, `deactivated`); without one it draws the dashed unassigned circle. `AvatarStack` shows 3 avatars and then "+N", titled with every name (REQ-025; the system's "four" loses to the spec).
+- `Tooltip` opens at once on hover or keyboard focus and closes on leave, blur or Escape (REQ-015.2), not after the system's 500 ms. It adds its id to the child's `aria-describedby`.
+- `Checkbox` takes `indeterminate` and sets the DOM property.
 - `Status` and `Priority` use the kit's names (`progress`, `review`, `med`); map the schema's `in_progress`, `in_review` and `medium` to them where they're used.
 
 ## Importing updates from Claude Design

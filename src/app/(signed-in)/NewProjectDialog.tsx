@@ -32,7 +32,7 @@ export function NewProjectDialog({ createProject, onClose }: NewProjectDialogPro
         <>
           <Button onClick={onClose}>Cancel</Button>
           <Button
-            variant="primary"
+            tone="primary"
             type="submit"
             form={formId}
             disabled={pending}

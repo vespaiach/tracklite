@@ -12,6 +12,7 @@ import {
   Fact,
   FactList,
   Field,
+  FieldHelp,
   FormStatus,
   Input,
   SettingsActions,
@@ -87,7 +88,7 @@ function SettingsTitleBar({ project }: { project: ProjectSummary }) {
           { label: "Settings" },
         ]}
       />
-      {project.archivedAt !== null && <Tag variant="neutral">Archived</Tag>}
+      {project.archivedAt !== null && <Tag tone="neutral">Archived</Tag>}
     </AppBar>
   );
 }
@@ -134,7 +135,7 @@ function RenameForm({
         </Field>
         <SettingsActions>
           <Button
-            variant="primary"
+            tone="primary"
             type="submit"
             busy={pending ? "Saving…" : undefined}
             aria-busy={pending || undefined}>
@@ -166,11 +167,11 @@ function ArchiveSection({
     <SettingsSection
       title={action}
       ruled>
-      <p className="tl-field__help">
+      <FieldHelp>
         {archived
           ? "The project returns to the sidebar and becomes editable again."
           : "The project moves to Archived projects. Its description, issues, comments and labels become read-only, and its issues leave My issues. You can unarchive it later."}
-      </p>
+      </FieldHelp>
       <SettingsActions>
         <Button
           disabled={busy}
@@ -193,12 +194,12 @@ function DeleteSection({
     <SettingsSection
       title="Delete project"
       ruled>
-      <p className="tl-field__help">
+      <FieldHelp>
         Permanently deletes the project with all its issues and comments. Nothing can be restored.
-      </p>
+      </FieldHelp>
       <SettingsActions>
         <Button
-          variant="danger-outline"
+          tone="danger"
           aria-haspopup="dialog"
           onClick={() => setConfirming(true)}>
           <Trash2 size={14} />
@@ -249,7 +250,7 @@ function DeleteDialog({
             Cancel
           </Button>
           <Button
-            variant="danger"
+            tone="danger"
             disabled={typed !== project.key || busy}
             aria-busy={busy || undefined}
             onClick={confirm}>

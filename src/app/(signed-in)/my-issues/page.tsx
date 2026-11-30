@@ -15,10 +15,5 @@ export default async function MyIssuesPage() {
 }
 
 async function AssignedIssues({ member }: { member: Member }) {
-  return (
-    <MyIssues
-      groups={await getMyIssues(member)}
-      me={member.username}
-    />
-  );
+  return <MyIssues groups={await getMyIssues(member)} />;
 }

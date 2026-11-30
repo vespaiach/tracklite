@@ -89,7 +89,7 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
   const params = new URLSearchParams(shownQuery);
   const more = useMorePages(project.key, query, page, moreIssues);
   const [creating, setCreating] = useState(false);
-  const { members, me } = newIssue;
+  const { members } = newIssue;
 
   const issues = [...page.issues, ...more.issues];
   const archived = project.archivedAt !== null;
@@ -108,12 +108,7 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
       {
         key: unassigned,
         name: "Unassigned",
-        icon: icon(
-          <Avatar
-            size="sm"
-            empty
-          />,
-        ),
+        icon: icon(<Avatar />),
       },
       ...members
         .filter((member) => !member.deactivated)
@@ -121,12 +116,12 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
         .map((member) => ({
           key: member.username,
           name: member.fullName,
-          icon: icon(<AssigneeAvatar initials={member.initials} />),
+          icon: icon(<Avatar member={member} />),
         })),
       ...page.deactivatedAssignees.map((member) => ({
         key: member.username,
         name: memberName(member),
-        icon: icon(<AssigneeAvatar initials={member.initials} />),
+        icon: icon(<Avatar member={member} />),
       })),
     ],
     label: labels.map((label) => ({ key: label.name, name: label.name })).sort(byName),
@@ -208,7 +203,7 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
         end={
           filtering && (
             <Button
-              variant="quiet"
+              tone="ghost"
               size="sm"
               onClick={clearAll}>
               Clear filters
@@ -217,7 +212,6 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
         }>
         <Input
           type="search"
-          compact
           icon={<Search size={13} />}
           aria-label="Search issues"
           placeholder="Search issues…"
@@ -296,7 +290,6 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
               <IssueRow
                 key={issue.id}
                 issue={issue}
-                me={me}
               />
             ))}
             {issues.length === 0 && (
@@ -377,17 +370,7 @@ function useSearch(committed: string, commit: (q: string) => void) {
   };
 }
 
-function AssigneeAvatar({ initials }: { initials: string }) {
-  return (
-    <Avatar
-      size="sm"
-      tone="neutral"
-      initials={initials}
-    />
-  );
-}
-
-function IssueRow({ issue, me }: { issue: ListIssue; me?: string }) {
+function IssueRow({ issue }: { issue: ListIssue }) {
   const href = `/issue/${issue.id}`;
   const { name: statusName, kind: statusKind } = statuses[issue.status];
   const { name: priorityName, kind: priorityKind } = priorities[issue.priority];
@@ -420,10 +403,7 @@ function IssueRow({ issue, me }: { issue: ListIssue; me?: string }) {
         labels={issue.labels}
         className="tl-list-row__labels"
       />
-      <Assignees
-        assignees={issue.assignees}
-        me={me}
-      />
+      <Assignees assignees={issue.assignees} />
       <UpdatedAt at={issue.updatedAt} />
     </ListRowLink>
   );

@@ -79,7 +79,7 @@ function FullNameForm({ savedName, updateProfile }: { savedName: string; updateP
         </Field>
         <SettingsActions>
           <Button
-            variant="primary"
+            tone="primary"
             type="submit"
             disabled={pending || fullName.trim() === savedName}
             aria-busy={pending || undefined}>
@@ -145,7 +145,7 @@ function ChangePasswordForm({ changePassword }: { changePassword: FormAction }) 
       {error && !error.fields && <FormError>{error.message}</FormError>}
       <SettingsActions>
         <Button
-          variant="primary"
+          tone="primary"
           type="submit"
           disabled={pending}
           aria-busy={pending || undefined}>

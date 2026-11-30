@@ -7,6 +7,7 @@ import { Link } from "../../../../components/leave-guard";
 import {
   Avatar,
   Button,
+  buttonClass,
   Dialog,
   Field,
   FormStatus,
@@ -96,7 +97,7 @@ function InviteForm({ createInvitation }: Pick<MembersActions, "createInvitation
         </Field>
         <SettingsActions>
           <Button
-            variant="primary"
+            tone="primary"
             type="submit"
             disabled={pending}
             aria-busy={pending || undefined}>
@@ -111,7 +112,7 @@ function InviteForm({ createInvitation }: Pick<MembersActions, "createInvitation
 
 const invitationStates = {
   pending: { label: "Pending", tag: "neutral", when: "Expires" },
-  bounced: { label: "Bounced", tag: "accent-2", when: "Expires" },
+  bounced: { label: "Bounced", tag: "warning", when: "Expires" },
   expired: { label: "Expired", tag: "neutral", when: "Expired" },
 } as const;
 
@@ -148,7 +149,7 @@ function InvitationsSection({
       action={
         <Link
           href="/settings/notifications"
-          className="tl-btn tl-btn--sm tl-btn--secondary">
+          className={buttonClass({ size: "sm" })}>
           Notification status
         </Link>
       }>
@@ -176,7 +177,7 @@ function InvitationsSection({
                   <td>{invitation.invitedBy.fullName}</td>
                   <td>
                     <div className="tl-table__who">
-                      <Tag variant={state.tag}>{state.label}</Tag>
+                      <Tag tone={state.tag}>{state.label}</Tag>
                       <time
                         className="tl-table__note"
                         dateTime={invitation.expiresAt}>
@@ -188,7 +189,7 @@ function InvitationsSection({
                     {invitation.state !== "pending" && (
                       <Button
                         size="sm"
-                        variant="quiet"
+                        tone="ghost"
                         aria-label={`Resend invitation to ${invitation.email}`}
                         onClick={() => resend(invitation)}>
                         Resend
@@ -277,10 +278,7 @@ function MembersSection({ members, you, updateMember }: MembersSectionProps) {
               className={member.deactivated ? "tl-table__muted" : undefined}>
               <td>
                 <div className="tl-table__who">
-                  <Avatar
-                    initials={member.initials}
-                    tone={member.username === you ? "accent" : "neutral"}
-                  />
+                  <Avatar member={member} />
                   <span>
                     {member.fullName}
                     {member.deactivated && " (deactivated)"}
@@ -291,7 +289,7 @@ function MembersSection({ members, you, updateMember }: MembersSectionProps) {
               <td className="tl-table__mono">{member.username}</td>
               <td>{member.email}</td>
               <td>
-                <Tag variant={member.role === "admin" ? "accent" : "neutral"}>
+                <Tag tone={member.role === "admin" ? "accent" : "neutral"}>
                   {member.role === "admin" ? "Admin" : "Member"}
                 </Tag>
               </td>
@@ -359,7 +357,7 @@ function Confirmation({ title, body, confirm, busy, onCancel, onConfirm }: Confi
         <>
           <Button onClick={onCancel}>Cancel</Button>
           <Button
-            variant="danger"
+            tone="danger"
             disabled={busy}
             aria-busy={busy || undefined}
             onClick={onConfirm}>

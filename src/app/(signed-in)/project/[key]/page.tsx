@@ -33,7 +33,6 @@ async function ProjectBoard({ member, project }: { member: Member; project: Proj
       project={project}
       columns={columns}
       members={members}
-      me={member.username}
       createIssue={createIssue}
       moveIssue={moveIssue}
     />
