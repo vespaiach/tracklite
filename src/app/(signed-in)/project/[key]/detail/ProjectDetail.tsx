@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, startTransition, useState } from "react";
 import { formatDay } from "../../../../../client/dates";
@@ -8,11 +9,12 @@ import { useReturnFocus } from "../../../../../client/useReturnFocus";
 import { type DescriptionDraft, DescriptionEditor } from "../../../../../components/DescriptionEditor";
 import {
   Button,
-  CountRow,
   DetailsLayout,
   DetailsNote,
   DetailsSection,
   IssueEmpty,
+  StatTile,
+  StatTiles,
   Status,
 } from "../../../../../components/ui/track-lite";
 import {
@@ -50,7 +52,6 @@ export function ProjectDetail(props: ProjectDetailProps) {
     <>
       <Description {...props} />
       <IssueCounts project={props.project} />
-      <Created project={props.project} />
     </>
   );
 }
@@ -77,21 +78,25 @@ function Description({ project, members, saveDescription }: ProjectDetailProps) 
   }
 
   return (
-    <DetailsSection
-      title="Description"
-      aside={
-        editable &&
-        !draft && (
+    <div className="grid gap-3">
+      <div className="flex min-h-control-sm flex-wrap items-center gap-3">
+        <Created project={project} />
+        {editable && !draft && (
           <Button
             ref={editButton}
             tone="ghost"
             size="sm"
+            className="ml-auto"
             aria-label="Edit project description"
             onClick={() => setDraft(startDraft(project))}>
+            <Pencil
+              aria-hidden="true"
+              className="size-3.5"
+            />
             Edit
           </Button>
-        )
-      }>
+        )}
+      </div>
       {draft ? (
         <DescriptionEditor
           draft={draft}
@@ -115,7 +120,7 @@ function Description({ project, members, saveDescription }: ProjectDetailProps) 
           No description yet.
         </IssueEmpty>
       )}
-    </DetailsSection>
+    </div>
   );
 }
 
@@ -126,28 +131,25 @@ function openCount(counts: Project["issueCounts"]) {
 }
 
 function IssueCounts({ project }: { project: Project }) {
-  const open = openCount(project.issueCounts);
   return (
-    <DetailsSection
-      title="Issues"
-      aside={
-        <>
-          <data value={open}>{open}</data> open
-        </>
-      }>
-      {issueStatuses.map((status) => (
-        <StatusCountRow
-          key={status}
-          projectKey={project.key}
-          status={status}
-          count={project.issueCounts[status]}
-        />
-      ))}
+    <DetailsSection title="Issues">
+      <StatTiles
+        label="Open issues"
+        value={openCount(project.issueCounts)}>
+        {issueStatuses.map((status) => (
+          <StatusTile
+            key={status}
+            projectKey={project.key}
+            status={status}
+            count={project.issueCounts[status]}
+          />
+        ))}
+      </StatTiles>
     </DetailsSection>
   );
 }
 
-function StatusCountRow({
+function StatusTile({
   projectKey,
   status,
   count,
@@ -158,7 +160,7 @@ function StatusCountRow({
 }) {
   const { name, kind } = statuses[status];
   return (
-    <CountRow
+    <StatTile
       href={`/project/${projectKey}/list?status=${status}`}
       label={`${name}, ${count} ${count === 1 ? "issue" : "issues"}. Open list view`}
       icon={<Status status={kind} />}

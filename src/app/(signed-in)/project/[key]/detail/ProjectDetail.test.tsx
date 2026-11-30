@@ -262,13 +262,13 @@ it("REQ-013: an archived project's empty description has no Add one.", () => {
   expect(screen.queryByRole("button", { name: "Add one." })).toBeNull();
 });
 
-it("REQ-046.3: the Issues section shows the open count and each status's count, linking to the list filtered by it", () => {
+it("REQ-046.3, C35: the Issues section shows the open count and a tile per status, linking to the list filtered by it", () => {
   renderDetail({
     shown: { ...web, issueCounts: { backlog: 3, in_progress: 1, in_review: 0, done: 2, canceled: 0 } },
   });
 
   const issues = screen.getByRole("region", { name: "Issues" });
-  expect(within(issues).getByText(/open$/).textContent).toBe("4 open");
+  expect(within(issues).getByText("Open issues").nextElementSibling?.textContent).toBe("4");
   expect(
     within(issues)
       .getAllByRole("link")

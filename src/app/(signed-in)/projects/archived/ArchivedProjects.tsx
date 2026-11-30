@@ -1,43 +1,51 @@
 "use client";
 
+import { Archive } from "lucide-react";
 import { formatDate } from "../../../../client/dates";
-import { Link } from "../../../../components/leave-guard";
-import { IssueEmpty, SettingsLayout, Table } from "../../../../components/ui/track-lite";
+import {
+  EmptyState,
+  ListCard,
+  ListCardEntry,
+  ListCardRow,
+  SettingsLayout,
+} from "../../../../components/ui/track-lite";
 import type { ProjectSummary } from "../../../../contract";
 
 export function ArchivedProjects({ projects }: { projects: ProjectSummary[] }) {
   if (projects.length === 0) {
     return (
-      <SettingsLayout>
-        <IssueEmpty>No archived projects.</IssueEmpty>
+      <SettingsLayout medium>
+        <EmptyState
+          icon={<Archive />}
+          title="No archived projects."
+        />
       </SettingsLayout>
     );
   }
 
   return (
-    <SettingsLayout wide>
-      <Table aria-label="Archived projects">
-        <thead>
-          <tr>
-            <th scope="col">Project</th>
-            <th scope="col">Archived</th>
-          </tr>
-        </thead>
-        <tbody>
-          {projects.map((project) => (
-            <tr key={project.key}>
-              <td>
-                <Link href={`/project/${project.key}`}>{`${project.name} · ${project.key}`}</Link>
-              </td>
-              <td className="tl-table__mono tl-table__muted">
-                {project.archivedAt && (
-                  <time dateTime={project.archivedAt}>{formatDate(project.archivedAt)}</time>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+    <SettingsLayout medium>
+      <ListCard label="Archived projects">
+        {projects.map((project) => (
+          <ListCardRow key={project.key}>
+            <ListCardEntry
+              icon={<Archive />}
+              href={`/project/${project.key}`}
+              name={project.name}
+              suffix={project.key}
+              note={project.archivedAt && <ArchivedOn at={project.archivedAt} />}
+            />
+          </ListCardRow>
+        ))}
+      </ListCard>
     </SettingsLayout>
+  );
+}
+
+function ArchivedOn({ at }: { at: string }) {
+  return (
+    <>
+      Archived <time dateTime={at}>{formatDate(at)}</time>
+    </>
   );
 }
