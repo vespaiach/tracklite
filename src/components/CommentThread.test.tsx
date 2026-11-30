@@ -178,13 +178,8 @@ async function commentWith(text: string) {
   });
 }
 
-async function openOptions(text: string) {
-  fireEvent.click(within(await commentWith(text)).getByRole("button", { name: "Comment options" }));
-  return screen.findByRole("menu");
-}
-
 async function startEditing(text: string) {
-  fireEvent.click(within(await openOptions(text)).getByRole("menuitem", { name: "Edit" }));
+  fireEvent.click(within(await commentWith(text)).getByRole("button", { name: "Edit comment" }));
   return (await screen.findByRole("textbox", { name: "Edit comment (Markdown)" })) as HTMLTextAreaElement;
 }
 
@@ -195,10 +190,13 @@ async function editTo(text: string, next: string) {
   return editor;
 }
 
+async function askToDelete(text: string) {
+  fireEvent.click(within(await commentWith(text)).getByRole("button", { name: "Delete comment" }));
+  return screen.findByRole("alertdialog", { name: "Delete this comment?" });
+}
+
 async function deleteConfirmed(text: string) {
-  fireEvent.click(within(await openOptions(text)).getByRole("menuitem", { name: "Delete" }));
-  const dialog = await screen.findByRole("alertdialog", { name: "Delete this comment?" });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  fireEvent.click(within(await askToDelete(text)).getByRole("button", { name: "Delete comment" }));
 }
 
 function projectLink() {
@@ -334,11 +332,8 @@ it("REQ-033.2, REQ-034.2, REQ-034.4: an admin can delete but not edit others' co
     ],
   });
 
-  const menu = await openOptions("Alex's note");
-  expect(within(menu).queryByRole("menuitem", { name: "Edit" })).toBeNull();
-  fireEvent.click(within(menu).getByRole("menuitem", { name: "Delete" }));
-  const dialog = await screen.findByRole("alertdialog", { name: "Delete this comment?" });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  expect(within(await commentWith("Alex's note")).queryByRole("button", { name: "Edit comment" })).toBeNull();
+  await deleteConfirmed("Alex's note");
 
   await waitFor(() => expect(screen.queryByText("Alex's note")).toBeNull());
   expect(sent(actions.deleteComment)).toEqual([{ id: "c-4" }]);
@@ -357,9 +352,9 @@ it("REQ-034.1: the author deletes a comment after confirming", async () => {
     ],
   });
 
-  fireEvent.click(within(await openOptions("Remove me")).getByRole("menuitem", { name: "Delete" }));
-  const dialog = await screen.findByRole("alertdialog", { name: "Delete this comment?" });
-  expect(within(dialog).getByText("It’s removed for everyone and can’t be restored.")).toBeTruthy();
+  const dialog = await askToDelete("Remove me");
+  expect(within(dialog).getByText("It’s removed for everyone. This can’t be undone.")).toBeTruthy();
+  expect(within(dialog).getByText("Remove me")).toBeTruthy();
   fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
   expect(screen.getByText("Remove me")).toBeTruthy();
   expect(actions.deleteComment).not.toHaveBeenCalled();
@@ -371,15 +366,15 @@ it("REQ-034.1: the author deletes a comment after confirming", async () => {
   expect(sent(actions.deleteComment)).toEqual([{ id: "c-3" }]);
 });
 
-it("REQ-034.3: a member sees no options on someone else's comment", async () => {
+it("REQ-034.3: a member sees no Edit or Delete on someone else's comment", async () => {
   renderThread({ me: alex, comments: [comment({ body: "Sam's note", author: memberOf(sam) })] });
 
   const theirs = await commentWith("Sam's note");
 
-  expect(within(theirs).queryByRole("button", { name: "Comment options" })).toBeNull();
+  expect(within(theirs).queryAllByRole("button")).toEqual([]);
 });
 
-it("REQ-032.3: an archived project's thread has no comment box and no options", async () => {
+it("REQ-032.3: an archived project's thread has no comment box and no Edit or Delete", async () => {
   renderThread({
     me: admin,
     editable: false,
@@ -388,7 +383,7 @@ it("REQ-032.3: an archived project's thread has no comment box and no options", 
 
   const archived = await commentWith("Archived note");
 
-  expect(within(archived).queryByRole("button", { name: "Comment options" })).toBeNull();
+  expect(within(archived).queryAllByRole("button")).toEqual([]);
   expect(screen.queryByRole("textbox", { name: "Comment (Markdown)" })).toBeNull();
 });
 
@@ -465,8 +460,8 @@ it("§6.1: an address ending in #comment-{id} scrolls to that comment and highli
   expect(linked.id).toBe("comment-c-7");
   await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
   expect(scrollIntoView.mock.contexts[0]).toBe(linked);
-  expect(linked.classList.contains("tl-comment--highlighted")).toBe(true);
-  await waitFor(() => expect(linked.classList.contains("tl-comment--highlighted")).toBe(false), {
+  expect(linked.hasAttribute("data-highlighted")).toBe(true);
+  await waitFor(() => expect(linked.hasAttribute("data-highlighted")).toBe(false), {
     timeout: 3000,
   });
 });
@@ -479,10 +474,10 @@ it("§6.1: a #comment-{id} for a comment that's gone leaves the page at the top"
 
   await commentWith("First");
   expect(scrollIntoView).not.toHaveBeenCalled();
-  expect(document.querySelector(".tl-comment--highlighted")).toBeNull();
+  expect(document.querySelector("[data-highlighted]")).toBeNull();
 });
 
-it("NFR-007: Edit moves focus into the comment editor; Escape and Save return it to Comment options", async () => {
+it("NFR-007: Edit moves focus into the comment editor; Escape and Save return it to Edit comment", async () => {
   renderThread({ comments: [comment({ body: "Short note", author: memberOf(sam) })] });
 
   const escaping = await startEditing("Short note");
@@ -490,7 +485,7 @@ it("NFR-007: Edit moves focus into the comment editor; Escape and Save return it
   fireEvent.keyDown(escaping, { key: "Escape" });
   await waitFor(() =>
     expect(document.activeElement).toBe(
-      within(screen.getByRole("article")).getByRole("button", { name: "Comment options" }),
+      within(screen.getByRole("article")).getByRole("button", { name: "Edit comment" }),
     ),
   );
 
@@ -498,7 +493,7 @@ it("NFR-007: Edit moves focus into the comment editor; Escape and Save return it
   await waitFor(() => expect(document.activeElement).toBe(saving));
   await waitFor(() =>
     expect(document.activeElement).toBe(
-      within(screen.getByRole("article")).getByRole("button", { name: "Comment options" }),
+      within(screen.getByRole("article")).getByRole("button", { name: "Edit comment" }),
     ),
   );
 });

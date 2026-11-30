@@ -3,25 +3,14 @@
 import { Folder, List as ListIcon, Settings, SquareKanban, Tag as TagIcon } from "lucide-react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Link } from "../../../../components/leave-guard";
-import {
-  AppBar,
-  AppBarTitle,
-  buttonClass,
-  Crumbs,
-  LinkTabs,
-  Tag,
-} from "../../../../components/ui/track-lite";
-import type { Issue } from "../../../../contract";
+import { AppBar, AppBarTitle, buttonClass, LinkTabs, Tag } from "../../../../components/ui/track-lite";
 import { loadPage } from "../../../../lib/load-page";
 import { NewIssueButton, type NewIssueProps } from "./NewIssueDialog";
 
-type IssueCrumb = Pick<Issue, "id" | "title">;
+export type ProjectHeaderProps = Omit<NewIssueProps, "onCreated"> & { admin: boolean };
 
-export type ProjectHeaderProps = Omit<NewIssueProps, "onCreated"> & { admin: boolean; issue?: IssueCrumb };
-
-export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHeaderProps) {
-  const segment = useSelectedLayoutSegment() ?? "board";
-  const view = issue ? undefined : segment;
+export function ProjectHeader({ project, admin, ...newIssue }: ProjectHeaderProps) {
+  const view = useSelectedLayoutSegment() ?? "board";
   const base = `/project/${project.key}`;
   const title = `${project.name} · ${project.key}`;
   const details = (
@@ -58,20 +47,10 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
           )}
         </>
       }>
-      {issue ? (
-        <Crumbs
-          lead={details}
-          items={[
-            { label: title, href: base },
-            { label: issue.id, title: issue.title, mono: true },
-          ]}
-        />
-      ) : (
-        <div className="flex min-w-0 items-center gap-0.5">
-          {details}
-          <AppBarTitle>{title}</AppBarTitle>
-        </div>
-      )}
+      <div className="flex min-w-0 items-center gap-0.5">
+        {details}
+        <AppBarTitle>{title}</AppBarTitle>
+      </div>
       {project.archivedAt && <Tag tone="neutral">Archived</Tag>}
       <LinkTabs
         label="Project views"

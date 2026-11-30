@@ -45,7 +45,7 @@ it("DATA-001.1, DATA-001.2, DATA-001.4: only a listed @member outside code is hi
       mentions={[sam]}
     />,
   );
-  const mentions = [...container.querySelectorAll(".tl-mention")];
+  const mentions = [...container.querySelectorAll("span[title]")];
   expect(mentions.map((mention) => mention.textContent)).toEqual(["@sam"]);
   expect(mentions[0].getAttribute("title")).toBe("Sam Lee");
   expect(container.querySelector("a")).toBeNull();

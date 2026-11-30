@@ -1,16 +1,7 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  startTransition,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useState } from "react";
 import { formatDate } from "../../../../client/dates";
 import { assigneeOptions, memberNames, toggled } from "../../../../client/IssueCells";
 import { priorities, statuses } from "../../../../client/issue-fields";
@@ -21,7 +12,6 @@ import {
   Avatar,
   AvatarStack,
   Button,
-  Dialog,
   FieldError,
   FormStatus,
   IssueEmpty,
@@ -30,14 +20,14 @@ import {
   IssueSideFoot,
   IssueTitle,
   IssueTitleInput,
+  LabelTag,
   Meta,
   MultiPicker,
   Picker,
   PickerItem,
   PickValue,
-  Pill,
-  Priority,
-  Status,
+  PriorityIcon,
+  StatusIcon,
 } from "../../../../components/ui/track-lite";
 import {
   type ActionError,
@@ -64,7 +54,6 @@ export type IssueChange =
 
 export type IssueActions = {
   updateIssue: (change: { id: string } & IssueChange) => Promise<ActionResult<Issue>>;
-  deleteIssue: (issue: { id: string }) => Promise<ActionResult<null>>;
   createLabel: (label: { key: string; name: string; color: LabelColor }) => Promise<ActionResult<Label>>;
 };
 
@@ -73,7 +62,6 @@ export type IssueViewProps = IssueActions & {
   project: ProjectSummary;
   labels: Label[];
   members: MemberSummary[];
-  me: { username: string; admin: boolean };
   comments: ReactNode;
 };
 
@@ -100,10 +88,9 @@ function useIssueSave(id: string, updateIssue: IssueActions["updateIssue"]): Sav
   };
 }
 
-export function IssueView({ issue, project, labels, members, me, comments, ...actions }: IssueViewProps) {
+export function IssueView({ issue, project, labels, members, comments, ...actions }: IssueViewProps) {
   const save = useIssueSave(issue.id, actions.updateIssue);
   const editable = !issue.archived;
-  const canDelete = editable && (me.admin || me.username === issue.createdBy.username);
   return (
     <IssueLayout
       title={
@@ -162,13 +149,6 @@ export function IssueView({ issue, project, labels, members, me, comments, ...ac
                 {formatDate(issue.createdAt)}
               </time>
             </FormStatus>
-            {canDelete && (
-              <DeleteIssue
-                issue={issue}
-                projectHref={`/project/${project.key}`}
-                deleteIssue={actions.deleteIssue}
-              />
-            )}
           </IssueSideFoot>
         </>
       }
@@ -228,7 +208,7 @@ function StatusField({ issue, editable, save }: FieldProps & { editable: boolean
   const value = (
     <>
       <Glyph>
-        <Status status={kind} />
+        <StatusIcon status={kind} />
       </Glyph>
       {name}
     </>
@@ -247,7 +227,7 @@ function StatusField({ issue, editable, save }: FieldProps & { editable: boolean
               id={key}
               textValue={statuses[key].name}>
               <Glyph>
-                <Status status={statuses[key].kind} />
+                <StatusIcon status={statuses[key].kind} />
               </Glyph>
               {statuses[key].name}
             </PickerItem>
@@ -265,7 +245,7 @@ function PriorityField({ issue, editable, save }: FieldProps & { editable: boole
   const value = (
     <>
       <Glyph>
-        <Priority priority={kind} />
+        <PriorityIcon priority={kind} />
       </Glyph>
       {name}
     </>
@@ -285,7 +265,7 @@ function PriorityField({ issue, editable, save }: FieldProps & { editable: boole
               id={key}
               textValue={priorities[key].name}>
               <Glyph>
-                <Priority priority={priorities[key].kind} />
+                <PriorityIcon priority={priorities[key].kind} />
               </Glyph>
               {priorities[key].name}
             </PickerItem>
@@ -449,11 +429,11 @@ function LabelsField({
   const value =
     issue.labels.length > 0
       ? issue.labels.map((label) => (
-          <Pill
+          <LabelTag
             key={label.id}
-            kind="label">
+            color={label.color}>
             {label.name}
-          </Pill>
+          </LabelTag>
         ))
       : "None";
 
@@ -517,75 +497,5 @@ function LabelsField({
       )}
       {error && <FieldError id={errorId}>{error}</FieldError>}
     </Meta>
-  );
-}
-
-type DeleteProps = { issue: Issue; projectHref: string; deleteIssue: IssueActions["deleteIssue"] };
-
-function DeleteIssue(props: DeleteProps) {
-  const [confirming, setConfirming] = useState(false);
-  return (
-    <div>
-      <Button
-        tone="danger"
-        size="sm"
-        aria-haspopup="dialog"
-        onClick={() => setConfirming(true)}>
-        <Trash2 size={14} />
-        Delete issue…
-      </Button>
-      {confirming && (
-        <DeleteDialog
-          {...props}
-          onCancel={() => setConfirming(false)}
-        />
-      )}
-    </div>
-  );
-}
-
-function DeleteDialog({ issue, projectHref, deleteIssue, onCancel }: DeleteProps & { onCancel: () => void }) {
-  const router = useRouter();
-  const toast = useToast();
-  const [deleting, setDeleting] = useState(false);
-  const cancel = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    cancel.current?.focus();
-  }, []);
-
-  async function confirm() {
-    setDeleting(true);
-    const result = await deleteIssue({ id: issue.id }).catch(() => undefined);
-    if (result?.ok) return startTransition(() => router.push(projectHref));
-
-    setDeleting(false);
-    toast(result ? result.error.message : couldNotSave);
-  }
-
-  return (
-    <Dialog
-      open
-      role="alertdialog"
-      title={`Delete ${issue.id}?`}
-      onClose={onCancel}
-      actions={
-        <>
-          <Button
-            ref={cancel}
-            onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            tone="danger"
-            busy={deleting ? "Deleting…" : undefined}
-            aria-busy={deleting || undefined}
-            onClick={confirm}>
-            Delete issue
-          </Button>
-        </>
-      }>
-      {`“${issue.title}” and its comments will be deleted permanently. You can’t undo this.`}
-    </Dialog>
   );
 }
