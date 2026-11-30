@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { startTransition, useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type {
@@ -13,7 +13,7 @@ import type {
 } from "../../../../contract";
 import { loadPage } from "../../../../lib/load-page";
 import { renderForm } from "../../../../test/forms";
-import { Board } from "./Board";
+import { Board, BoardLoading } from "./Board";
 import type { CreateIssue } from "./NewIssueDialog";
 
 const router = vi.hoisted(() => ({ refresh: vi.fn() }));
@@ -106,8 +106,10 @@ function renderBoard({
   columns = webBoard,
   move = (_move: BoardMove): MoveAnswer => columns,
   createIssue = vi.fn<CreateIssue>(async () => ({ ok: true, data: { id: "WEB-43" } })),
+  admin = false,
 }: {
   shown?: ProjectSummary;
+  admin?: boolean;
   columns?: BoardColumns;
   move?: (move: BoardMove) => MoveAnswer;
   createIssue?: CreateIssue;
@@ -125,6 +127,7 @@ function renderBoard({
     return (
       <Board
         project={shown}
+        admin={admin}
         columns={current}
         members={[sam, alex]}
         createIssue={createIssue}
@@ -145,6 +148,10 @@ function movesOf(moveIssue: ReturnType<typeof renderBoard>, id: string) {
 
 function column(name: string) {
   return screen.getByRole("region", { name });
+}
+
+function headingOf(name: string) {
+  return within(column(name)).getByRole("heading", { level: 2 }).textContent;
 }
 
 function cardIn(columnName: string, title: string) {
@@ -218,24 +225,27 @@ it("REQ-024.1, REQ-025.1, REQ-025.2: columns in order with counts; a card shows 
   await screen.findByRole("region", { name: "Backlog" });
   const names = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label"));
   expect(names).toEqual(["Backlog", "In Progress", "In Review", "Done", "Canceled"]);
-  const counts = ["Backlog", "In Progress", "In Review", "Done", "Canceled"].map(
-    (name) => column(name).querySelector(".tl-board-col__count")?.textContent,
-  );
-  expect(counts).toEqual(["3", "2", "0", "0", "0"]);
+  expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
+    "Backlog 3",
+    "In Progress 2",
+    "In Review 0",
+    "Done 0",
+    "Canceled 0",
+  ]);
 
   const web42Card = cardIn("Backlog", "Fix login button");
   expect(within(web42Card).getByRole("link", { name: "Fix login button" }).getAttribute("href")).toBe(
     "/issue/WEB-42",
   );
   expect(within(web42Card).getByText("WEB-42")).toBeTruthy();
-  expect(within(web42Card).getByRole("img", { name: "high" })).toBeTruthy();
+  expect(within(web42Card).getByRole("img", { name: "High" })).toBeTruthy();
   expect(within(web42Card).getByTitle("Sam Lee").textContent).toBe("SL");
   for (const name of ["backend", "bug", "Design"]) expect(within(web42Card).getByText(name)).toBeTruthy();
   for (const name of ["docs", "frontend"]) expect(within(web42Card).queryByText(name)).toBeNull();
   expect(within(web42Card).getByText("+2").getAttribute("title")).toBe("docs, frontend");
 
   const web12Card = cardIn("Backlog", "Tidy up footer links");
-  expect(within(web12Card).queryByRole("img", { name: /urgent|high|medium|med|low|none/ })).toBeNull();
+  expect(within(web12Card).queryByRole("img", { name: /urgent|high|medium|low|no priority/i })).toBeNull();
   expect(within(web12Card).queryByText(/^[A-Z]{2}$/)).toBeNull();
 });
 
@@ -379,8 +389,8 @@ it("NFR-005: a dropped card shows in its new place before the save finishes", as
     ]),
   );
   expect(titlesIn("Backlog")).toEqual(["Add password rules to the reset form", "Tidy up footer links"]);
-  expect(column("In Progress").querySelector(".tl-board-col__count")?.textContent).toBe("3");
-  expect(column("Backlog").querySelector(".tl-board-col__count")?.textContent).toBe("2");
+  expect(headingOf("In Progress")).toBe("In Progress 3");
+  expect(headingOf("Backlog")).toBe("Backlog 2");
 });
 
 it("NFR-005: a 300-card column renders only the cards in view", async () => {
@@ -396,7 +406,7 @@ it("NFR-005: a 300-card column renders only the cards in view", async () => {
     ]),
   );
   expect(titlesIn("Backlog").length).toBeLessThan(30);
-  expect(column("Backlog").querySelector(".tl-board-col__count")?.textContent).toBe("300");
+  expect(headingOf("Backlog")).toBe("Backlog 300");
 });
 
 it("NFR-005: moving a card in a 300-card column shows it in its new place before the save finishes", async () => {
@@ -520,28 +530,62 @@ it("Done and Canceled have no + button, and their cards are drawn closed", async
     "New issue in In Progress",
     "New issue in In Review",
   ]);
-  expect(cardIn("Done", "Fix login button").className).toContain("tl-board-card--closed");
-  expect(cardIn("Canceled", "Email digest sends twice on Mondays").className).toContain(
-    "tl-board-card--closed",
-  );
-  expect(cardIn("Backlog", "Add password rules to the reset form").className).not.toContain(
-    "tl-board-card--closed",
-  );
+  expect(cardIn("Done", "Fix login button").hasAttribute("data-closed")).toBe(true);
+  expect(cardIn("Canceled", "Email digest sends twice on Mondays").hasAttribute("data-closed")).toBe(true);
+  expect(cardIn("Backlog", "Add password rules to the reset form").hasAttribute("data-closed")).toBe(false);
 });
 
-it("REQ-024.2: an archived project's board has no + buttons, ⋯ menus or drag buttons, every empty column says No issues., and cards still open", async () => {
-  renderBoard({ shown: archivedWeb });
+it("REQ-024.2, REQ-013: an archived project's board says it's read-only, with Unarchive in settings for admins, has no + buttons, ⋯ menus or drag buttons, every empty column says No issues., and cards still open", async () => {
+  renderBoard({ shown: archivedWeb, admin: true });
 
   await screen.findByRole("region", { name: "Backlog" });
+  expect(screen.getByText("Website is archived. Everything is read-only.")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Unarchive in settings" }).getAttribute("href")).toBe(
+    "/project/WEB/settings",
+  );
   expect(screen.queryByRole("button", { name: /^New issue in/ })).toBeNull();
   expect(screen.queryByRole("button", { name: /^Actions for/ })).toBeNull();
   expect(screen.queryByRole("button", { name: /^Drag / })).toBeNull();
   for (const name of ["In Review", "Done", "Canceled"]) {
-    expect(column(name).querySelector(".tl-board-empty")?.textContent).toBe("No issues.");
+    expect(within(column(name)).getByText("No issues.")).toBeTruthy();
   }
   expect(
     within(cardIn("Backlog", "Fix login button"))
       .getByRole("link", { name: "Fix login button" })
       .getAttribute("href"),
   ).toBe("/issue/WEB-42");
+
+  cleanup();
+  renderBoard({ shown: archivedWeb });
+  await screen.findByRole("region", { name: "Backlog" });
+  expect(screen.getByText("Website is archived. Everything is read-only.")).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Unarchive in settings" })).toBeNull();
+});
+
+it("STD-7: while loading, the column names show at once and placeholder cards in a busy region after 300 ms", () => {
+  vi.useFakeTimers();
+  render(<BoardLoading />);
+
+  expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
+    "Backlog",
+    "In Progress",
+    "In Review",
+    "Done",
+    "Canceled",
+  ]);
+  expect(screen.queryByLabelText("Loading Backlog")).toBeNull();
+
+  act(() => vi.advanceTimersByTime(300));
+  expect(
+    screen.getAllByRole("region", { name: /^Loading / }).map((group) => group.getAttribute("aria-label")),
+  ).toEqual([
+    "Loading Backlog",
+    "Loading In Progress",
+    "Loading In Review",
+    "Loading Done",
+    "Loading Canceled",
+  ]);
+  expect(screen.getByLabelText("Loading Backlog").getAttribute("aria-busy")).toBe("true");
+  expect(screen.queryAllByRole("article")).toEqual([]);
+  vi.useRealTimers();
 });
