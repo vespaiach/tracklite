@@ -143,9 +143,15 @@ async function closeFilter() {
   await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
 }
 
+function withoutHiddenSelect(element: HTMLElement) {
+  const copy = element.cloneNode(true) as HTMLElement;
+  for (const select of copy.querySelectorAll("select")) select.remove();
+  return copy;
+}
+
 function ruleText(field: string) {
-  const rule = filterButton(field).closest(".tl-filter-rule");
-  return [...(rule?.querySelectorAll(".tl-filter-rule__seg") ?? [])].map((seg) => seg.textContent).join("");
+  return withoutHiddenSelect(within(filters()).getByRole("group", { name: `${field} filter`, hidden: true }))
+    .textContent;
 }
 
 function keysOf(listbox: HTMLElement) {
@@ -184,7 +190,7 @@ it("REQ-040.1: a shared link opens the same filtered, sorted list", () => {
   renderList({ at: "assignee=alex&sort=priority&dir=asc", list });
 
   expect(String(list.mock.calls[0][0])).toBe("assignee=alex&sort=priority&dir=asc");
-  expect(ruleText("Assignee")).toBe("AssigneeisAlex Kim×");
+  expect(ruleText("Assignee")).toBe("AssigneeisAlex Kim");
   expect(sortButtons()).toEqual(["ID", "Status", "Priority, sorted ascending", "Last updated"]);
 });
 
@@ -194,7 +200,7 @@ it("REQ-040.2, REQ-040.3: a deleted label and an unknown status in a link are ig
     projectLabels: [projectLabel("bug"), projectLabel("backend")],
   });
 
-  expect(ruleText("Status")).toBe("StatusisDone×");
+  expect(ruleText("Status")).toBe("StatusisDone");
   expect(rowIds()).toEqual(["WEB-42", "WEB-12", "WEB-7"]);
 
   const listbox = await openFilter("Label");
@@ -202,7 +208,7 @@ it("REQ-040.2, REQ-040.3: a deleted label and an unknown status in a link are ig
   expect(options.map((option) => option.textContent)).toEqual(["backend", "bug"]);
   for (const option of options) expect(option.getAttribute("aria-selected")).toBe("false");
   await closeFilter();
-  expect(filterButton("Label").classList.contains("tl-filter-add")).toBe(true);
+  expect(ruleText("Label")).toBe("Label");
 });
 
 it("REQ-040: filters and sort push the address as repeated parameters", async () => {
@@ -211,7 +217,7 @@ it("REQ-040: filters and sort push the address as repeated parameters", async ()
   const listbox = await openFilter("Status");
   fireEvent.click(within(listbox).getByRole("option", { name: "In Progress" }));
   fireEvent.click(within(listbox).getByRole("option", { name: "In Review" }));
-  await waitFor(() => expect(ruleText("Status")).toBe("Statusis any ofIn Progress, In Review×"));
+  await waitFor(() => expect(ruleText("Status")).toBe("Statusis any ofIn Progress, In Review"));
   await closeFilter();
 
   sortBy("Priority");
@@ -260,7 +266,7 @@ it("REQ-037.4: nothing matches → Clear filters, which clears the filters and t
   expect(addresses(router.push)).toEqual(["/project/WEB/list"]);
   expect((screen.getByRole("searchbox", { name: "Search issues" }) as HTMLInputElement).value).toBe("");
   await waitFor(() => expect(rowIds()).toEqual(["WEB-42", "WEB-12", "WEB-7"]));
-  expect(filterButton("Status").classList.contains("tl-filter-add")).toBe(true);
+  expect(ruleText("Status")).toBe("Status");
 });
 
 it("REQ-039, REQ-036.4, REQ-025.3: default columns and row cells; 5 assignees show 3 avatars and +2; newest-updated first; ID starts highest first, Status from Backlog", async () => {
@@ -355,7 +361,7 @@ it("REQ-037.2, REQ-037.5, REQ-037.6: the Assignee filter offers Unassigned, acti
   fireEvent.click(within(listbox).getByRole("option", { name: "Unassigned" }));
   fireEvent.click(within(listbox).getByRole("option", { name: "Jo Park (deactivated)" }));
   await waitFor(() =>
-    expect(ruleText("Assignee")).toBe("Assigneeis any ofUnassigned, Jo Park (deactivated)×"),
+    expect(ruleText("Assignee")).toBe("Assigneeis any ofUnassigned, Jo Park (deactivated)"),
   );
   fireEvent.click(within(listbox).getByRole("option", { name: "Alex Kim" }));
   expect(addresses(router.push)).toEqual([
