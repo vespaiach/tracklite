@@ -59,7 +59,7 @@ it("BoardColumn names its head as a heading and marks the column scrolled while 
   );
 
   const column = screen.getByRole("region", { name: "In Progress" });
-  expect(within(column).getByRole("heading", { level: 2, name: "In Progress" })).toBeTruthy();
+  expect(within(column).getByRole("heading", { level: 2, name: "In Progress 2" })).toBeTruthy();
   expect(column.hasAttribute("data-scrolled")).toBe(false);
 
   const cards = screen.getByTestId("cards");

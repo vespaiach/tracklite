@@ -1,6 +1,6 @@
 "use client";
 
-import { GripVertical, Ellipsis, Plus } from "lucide-react";
+import { Ellipsis, GripVertical, Lock, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { startTransition, useOptimistic, useState } from "react";
 import {
@@ -19,22 +19,27 @@ import {
 } from "react-aria-components";
 import { assignedTo } from "../../../../client/IssueCells";
 import { priorities, statuses } from "../../../../client/issue-fields";
+import { Link } from "../../../../components/leave-guard";
+import { DelayedFallback } from "../../../../components/region/DelayedFallback";
 import { useToast } from "../../../../components/toast";
 import {
   AvatarStack,
   BoardCard,
+  BoardCardSkeleton,
   BoardColumn,
   BoardDrop,
   BoardEmpty,
   Board as BoardLayout,
+  BoardNotice,
   Button,
   buttonClass,
+  LabelTag,
   Menu,
   MenuItem,
   MenuSubmenu,
-  Pill,
-  Priority,
-  Status,
+  PriorityIcon,
+  StatusIcon,
+  Tag,
 } from "../../../../components/ui/track-lite";
 import {
   type ActionResult,
@@ -45,6 +50,7 @@ import {
   type BoardStatusColumn,
   type IssueStatus,
   issueStatuses,
+  type ProjectSummary,
 } from "../../../../contract";
 import { loadPage } from "../../../../lib/load-page";
 import { NewIssueDialog, type NewIssueProps } from "./NewIssueDialog";
@@ -52,15 +58,19 @@ import { NewIssueDialog, type NewIssueProps } from "./NewIssueDialog";
 const labelsShown = 3;
 const closedStatuses: IssueStatus[] = ["done", "canceled"];
 const issueType = "application/x-tracklite-issue";
-const cardLayout: ListLayoutOptions = { estimatedRowSize: 80, gap: 8, padding: 4, dropIndicatorThickness: 8 };
+const cardLayout: ListLayoutOptions = { estimatedRowSize: 84, gap: 6, padding: 4, dropIndicatorThickness: 8 };
 
 export type MoveIssue = (move: BoardMove) => Promise<ActionResult<null>>;
 
-export type BoardProps = Omit<NewIssueProps, "onCreated"> & { columns: BoardColumns; moveIssue: MoveIssue };
+export type BoardProps = Omit<NewIssueProps, "onCreated"> & {
+  admin: boolean;
+  columns: BoardColumns;
+  moveIssue: MoveIssue;
+};
 
 type Move = (id: string, status: IssueStatus, place: BoardPlace) => void;
 
-export function Board({ project, columns, moveIssue, ...newIssue }: BoardProps) {
+export function Board({ project, admin, columns, moveIssue, ...newIssue }: BoardProps) {
   const [shown, showMoved] = useOptimistic(columns, placed);
   const [creatingIn, setCreatingIn] = useState<IssueStatus>();
   const toast = useToast();
@@ -80,6 +90,12 @@ export function Board({ project, columns, moveIssue, ...newIssue }: BoardProps) 
 
   return (
     <>
+      {archived && (
+        <ArchivedNotice
+          project={project}
+          admin={admin}
+        />
+      )}
       <BoardLayout>
         {shown.map((column) => (
           <StatusColumn
@@ -101,6 +117,58 @@ export function Board({ project, columns, moveIssue, ...newIssue }: BoardProps) 
         />
       )}
     </>
+  );
+}
+
+function ArchivedNotice({ project, admin }: { project: ProjectSummary; admin: boolean }) {
+  return (
+    <BoardNotice
+      icon={<Lock />}
+      action={admin && <Link href={`/project/${project.key}/settings`}>Unarchive in settings</Link>}>
+      {project.name} is archived. Everything is read-only.
+    </BoardNotice>
+  );
+}
+
+const placeholderCards: Record<IssueStatus, number[]> = {
+  backlog: [1, 2, 3],
+  in_progress: [1, 2, 3],
+  in_review: [1, 2],
+  done: [1, 2, 3],
+  canceled: [1],
+};
+
+export function BoardLoading() {
+  return (
+    <BoardLayout>
+      {issueStatuses.map((status) => (
+        <BoardColumn
+          key={status}
+          label={statuses[status].name}
+          icon={<ColumnIcon status={status} />}>
+          <DelayedFallback>
+            <section
+              aria-busy="true"
+              aria-label={`Loading ${statuses[status].name}`}
+              className="grid gap-1.5">
+              {placeholderCards[status].map((card) => (
+                <BoardCardSkeleton key={card} />
+              ))}
+            </section>
+          </DelayedFallback>
+        </BoardColumn>
+      ))}
+    </BoardLayout>
+  );
+}
+
+function ColumnIcon({ status }: { status: IssueStatus }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex">
+      <StatusIcon status={statuses[status].kind} />
+    </span>
   );
 }
 
@@ -140,7 +208,7 @@ function placeAt(cards: BoardIssue[], id: string, target: DropTarget): BoardPlac
 }
 
 function StatusColumn({ column, archived, onMove, onCreate }: StatusColumnProps) {
-  const { name, kind } = statuses[column.status];
+  const { name } = statuses[column.status];
   const closed = closedStatuses.includes(column.status);
   const move = (id: string, place: BoardPlace) => onMove(id, column.status, place);
   const { dragAndDropHooks } = useDragAndDrop({
@@ -159,7 +227,7 @@ function StatusColumn({ column, archived, onMove, onCreate }: StatusColumnProps)
     renderDropIndicator: (target) => (
       <DropIndicator
         target={target}
-        className="tl-board-col__slot">
+        className="h-full">
         {({ isDropTarget }) => isDropTarget && <BoardDrop />}
       </DropIndicator>
     ),
@@ -168,11 +236,7 @@ function StatusColumn({ column, archived, onMove, onCreate }: StatusColumnProps)
     <BoardColumn
       label={name}
       count={column.count}
-      icon={
-        <span aria-hidden="true">
-          <Status status={kind} />
-        </span>
-      }
+      icon={<ColumnIcon status={column.status} />}
       action={
         !archived &&
         !closed && (
@@ -182,7 +246,7 @@ function StatusColumn({ column, archived, onMove, onCreate }: StatusColumnProps)
             icon
             aria-label={`New issue in ${name}`}
             onClick={onCreate}>
-            <Plus size={12} />
+            <Plus className="size-4" />
           </Button>
         )
       }>
@@ -205,11 +269,12 @@ function StatusColumn({ column, archived, onMove, onCreate }: StatusColumnProps)
               />
             )
           }
-          className="tl-board-col__list">
+          className="relative -mx-1 min-h-0 flex-1 overflow-y-auto data-empty:[&_[role=gridcell]>*]:m-1">
           {(card) => (
             <GridListItem
               id={card.id}
-              textValue={card.title}>
+              textValue={card.title}
+              className="rounded-md outline-none data-focus-visible:shadow-focus">
               {({ isDragging }) => (
                 <IssueCard
                   card={card}
@@ -270,28 +335,26 @@ function IssueCard({ card, status, first, last, archived, dragging, onMove }: Is
           <AriaButton
             slot="drag"
             className={buttonClass({ tone: "ghost", size: "sm", icon: true })}>
-            <GripVertical size={13} />
+            <GripVertical className="size-3.5" />
           </AriaButton>
         )
       }
-      priority={card.priority !== "none" && <Priority priority={priorityKind} />}
+      status={<StatusIcon status={statuses[status].kind} />}
+      priority={card.priority !== "none" && <PriorityIcon priority={priorityKind} />}
       assignee={card.assignees.length > 0 && <AvatarStack members={card.assignees} />}
       foot={
         card.labels.length > 0 && (
           <>
             {card.labels.slice(0, labelsShown).map((label) => (
-              <Pill
+              <LabelTag
                 key={label.id}
-                kind="label">
+                color={label.color}>
                 {label.name}
-              </Pill>
+              </LabelTag>
             ))}
             {hiddenLabels.length > 0 && (
-              <Pill
-                kind="est"
-                title={hiddenLabels.map((label) => label.name).join(", ")}>
-                {`+${hiddenLabels.length}`}
-              </Pill>
+              <Tag
+                title={hiddenLabels.map((label) => label.name).join(", ")}>{`+${hiddenLabels.length}`}</Tag>
             )}
           </>
         )
@@ -323,7 +386,7 @@ function MoveMenu({ id, status, first, last, onMove }: MoveMenuProps) {
   return (
     <Menu
       label={`Actions for ${id}`}
-      icon={<Ellipsis size={15} />}
+      icon={<Ellipsis className="size-4" />}
       onAction={move}>
       <MenuSubmenu label="Move to">
         {issueStatuses.map((key) => (
@@ -332,7 +395,7 @@ function MoveMenu({ id, status, first, last, onMove }: MoveMenuProps) {
             id={key}
             icon={
               <span aria-hidden="true">
-                <Status status={statuses[key].kind} />
+                <StatusIcon status={statuses[key].kind} />
               </span>
             }
             checked={key === status}

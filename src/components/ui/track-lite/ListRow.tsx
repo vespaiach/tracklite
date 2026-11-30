@@ -259,7 +259,11 @@ export function ListNote({ children }: { children: ReactNode }) {
 }
 
 export function Board({ children }: { children: ReactNode }) {
-  return <div className="tl-board">{children}</div>;
+  return (
+    <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto bg-sidebar px-4 py-3">
+      {children}
+    </div>
+  );
 }
 
 export type BoardColumnProps = {
@@ -291,20 +295,25 @@ export function BoardColumn({ label, count, icon, action, children }: BoardColum
     <section
       aria-label={label}
       data-scrolled={scrolled || undefined}
-      className="tl-board-col">
-      <div className="tl-board-col__head">
+      className="group/column flex max-h-full min-h-0 w-column shrink-0 flex-col gap-1.5">
+      <div className="flex h-8 shrink-0 items-center gap-2 border-b border-transparent px-1 group-data-scrolled/column:border-line">
         {icon}
         <h2
           title={label}
-          className="tl-board-col__label">
-          {label}
+          className="m-0 flex min-w-0 items-center gap-2 font-sans text-ui font-medium tracking-normal text-ink">
+          <span className="truncate">{label}</span>
+          {count != null && (
+            <>
+              {" "}
+              <span className="font-normal text-ink-tertiary">{count}</span>
+            </>
+          )}
         </h2>
-        {count != null && <span className="tl-board-col__count">{count}</span>}
-        {action}
+        {action && <span className="ml-auto flex">{action}</span>}
       </div>
       <div
         ref={body}
-        className="tl-board-col__body">
+        className="flex min-h-0 flex-1 flex-col">
         {children}
       </div>
     </section>
@@ -315,19 +324,21 @@ export type BoardEmptyProps = { children: ReactNode; action?: string; onAction?:
 
 export function BoardEmpty({ children, action, onAction }: BoardEmptyProps) {
   return (
-    <p className="tl-board-empty">
-      {children}
-      {action && (
-        <>
-          {" "}
-          <button
-            type="button"
-            onClick={onAction}
-            className="tl-board-empty__action">
-            {action}
-          </button>
-        </>
-      )}
+    <p className="m-0 grid min-h-20 place-content-center rounded-md border border-dashed border-line-strong px-3 py-2 text-center font-sans text-caption text-ink-tertiary">
+      <span>
+        {children}
+        {action && (
+          <>
+            {" "}
+            <button
+              type="button"
+              onClick={onAction}
+              className="cursor-pointer border-0 bg-transparent p-0 font-sans text-caption font-medium text-link hover:underline focus-visible:rounded-xs focus-visible:shadow-focus focus-visible:outline-none">
+              {action}
+            </button>
+          </>
+        )}
+      </span>
     </p>
   );
 }
@@ -339,6 +350,7 @@ export type BoardCardProps = {
   href: string;
   onOpen?: (event: MouseEvent<HTMLAnchorElement>) => void;
   handle?: ReactNode;
+  status?: ReactNode;
   priority?: ReactNode;
   assignee?: ReactNode;
   menu?: ReactNode;
@@ -347,6 +359,11 @@ export type BoardCardProps = {
   dragging?: boolean;
 };
 
+const cardAction = cx(
+  "relative z-1 -my-0.5 flex opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100",
+  "group-data-dragging/card:opacity-100 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:opacity-100",
+);
+
 export function BoardCard({
   id,
   title,
@@ -354,6 +371,7 @@ export function BoardCard({
   href,
   onOpen,
   handle,
+  status,
   priority,
   assignee,
   menu,
@@ -366,34 +384,78 @@ export function BoardCard({
     <article
       aria-label={label}
       aria-labelledby={label ? undefined : titleId}
+      data-closed={closed || undefined}
+      data-dragging={dragging || undefined}
       className={cx(
-        "tl-board-card",
-        menu && "tl-board-card--menu",
-        assignee && "tl-board-card--assignee",
-        closed && "tl-board-card--closed",
-        dragging && "tl-board-card--dragging",
+        "group/card relative grid grid-cols-[1fr_auto_auto_auto] gap-y-1.5 rounded-md border border-line bg-raised px-3 py-2.5",
+        "font-sans text-ui text-ink shadow-subtle hover:border-line-strong has-[a:focus-visible]:shadow-focus",
+        dragging && "border-accent shadow-card hover:border-accent",
       )}>
-      <span className="tl-board-card__top">
-        {priority && <span className="tl-board-card__prio">{priority}</span>}
-        {id}
-        {assignee && <span className="tl-board-card__assignee">{assignee}</span>}
+      <span className="col-start-1 row-start-1 font-mono text-id text-ink-tertiary">{id}</span>
+      {handle && <span className={cx(cardAction, "col-start-2 row-start-1")}>{handle}</span>}
+      {assignee && <span className="col-start-4 row-start-1 ml-1 flex items-center">{assignee}</span>}
+      <span className="col-span-full row-start-2 flex gap-1.5">
+        {status && (
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex shrink-0">
+            {status}
+          </span>
+        )}
+        <a
+          id={titleId}
+          href={href}
+          onClick={onOpen}
+          className="line-clamp-2 font-medium text-ink no-underline outline-none after:absolute after:inset-0 hover:text-ink group-data-closed/card:text-ink-secondary">
+          {title}
+        </a>
       </span>
-      {handle && <span className="tl-board-card__act tl-board-card__handle">{handle}</span>}
-      <a
-        id={titleId}
-        href={href}
-        onClick={onOpen}
-        className="tl-board-card__title">
-        {title}
-      </a>
-      {foot && <span className="tl-board-card__foot">{foot}</span>}
-      {menu && <span className="tl-board-card__act tl-board-card__menu">{menu}</span>}
+      {(priority || foot) && (
+        <span className="col-span-full row-start-3 flex flex-wrap items-center gap-1">
+          {priority}
+          {foot}
+        </span>
+      )}
+      {menu && <span className={cx(cardAction, "col-start-3 row-start-1")}>{menu}</span>}
     </article>
   );
 }
 
+export function BoardCardSkeleton() {
+  return (
+    <div className="grid gap-2.5 rounded-md border border-line bg-raised p-3">
+      <div className="flex justify-between">
+        <Skeleton className="w-12" />
+        <Skeleton round />
+      </div>
+      <Skeleton className="w-full" />
+      <Skeleton className="w-2/3" />
+      <div className="flex gap-1">
+        <Skeleton className="w-10" />
+        <Skeleton className="w-14" />
+      </div>
+    </div>
+  );
+}
+
+export type BoardNoticeProps = { icon?: ReactNode; action?: ReactNode; children: ReactNode };
+
+export function BoardNotice({ icon, action, children }: BoardNoticeProps) {
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-subtle px-4 py-2 font-sans text-ui text-ink-secondary [&>svg]:size-4 [&>svg]:text-ink-tertiary">
+      {icon}
+      <p className="m-0">{children}</p>
+      {action && (
+        <span className="ml-auto [&_a]:font-medium [&_a]:text-link [&_a]:no-underline [&_a:hover]:underline">
+          {action}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function BoardDrop() {
-  return <div className="tl-board-drop" />;
+  return <div className="h-12 rounded-md bg-accent-soft ring-1 ring-accent" />;
 }
 
 export type ProjectCardProps = { icon?: ReactNode; title: string; note?: string; foot?: ReactNode };
