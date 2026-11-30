@@ -57,7 +57,7 @@ export function Members({ you, members, invitations, ...actions }: MembersProps)
           tone="primary"
           className="ml-auto"
           onClick={openInvite}>
-          <Plus aria-hidden="true" />
+          <Plus className="size-3.5" />
           Invite member
         </Button>
       </div>
@@ -86,7 +86,7 @@ export function Members({ you, members, invitations, ...actions }: MembersProps)
             invitations={invitations}
             resendInvitation={actions.resendInvitation}
             revokeInvitation={actions.revokeInvitation}
-            onResent={(email) => setNotice(`Invitation resent to ${email}.`)}
+            notify={setNotice}
             onInvite={openInvite}
           />
         </TabPanel>
@@ -137,7 +137,7 @@ function InviteDialog({ createInvitation, onClose, onSent }: InviteDialogProps) 
             form={formId}
             disabled={pending}
             aria-busy={pending || undefined}>
-            {!pending && <Mail aria-hidden="true" />}
+            {!pending && <Mail className="size-3.5" />}
             {pending ? "Sending…" : "Send invitation"}
           </Button>
         </>
@@ -177,7 +177,7 @@ const invitationStates = {
 
 type InvitationsTableProps = Pick<MembersActions, "resendInvitation" | "revokeInvitation"> & {
   invitations: Invitation[];
-  onResent: (email: string) => void;
+  notify: (message?: string) => void;
   onInvite: () => void;
 };
 
@@ -185,7 +185,7 @@ function InvitationsTable({
   invitations,
   resendInvitation,
   revokeInvitation,
-  onResent,
+  notify,
   onInvite,
 }: InvitationsTableProps) {
   const call = useActionCall();
@@ -193,10 +193,13 @@ function InvitationsTable({
   const [revoking, setRevoking] = useState(false);
 
   async function resend(invitation: Invitation) {
-    if (await call(() => resendInvitation({ id: invitation.id }))) onResent(invitation.email);
+    notify();
+    if (await call(() => resendInvitation({ id: invitation.id })))
+      notify(`Invitation resent to ${invitation.email}.`);
   }
 
   async function revoke(invitation: Invitation) {
+    notify();
     setRevoking(true);
     await call(() => revokeInvitation({ id: invitation.id }));
     setRevoking(false);
@@ -398,7 +401,7 @@ function MemberMenu({ member, onAction }: { member: MemberRow; onAction: (action
       {member.deactivated ? (
         <MenuItem
           id="reactivate"
-          icon={<LockOpen />}>
+          icon={<LockOpen size={16} />}>
           Reactivate
         </MenuItem>
       ) : (
@@ -406,20 +409,20 @@ function MemberMenu({ member, onAction }: { member: MemberRow; onAction: (action
           {member.role === "admin" ? (
             <MenuItem
               id="remove-admin"
-              icon={<UserCog />}>
+              icon={<UserCog size={16} />}>
               Remove admin
             </MenuItem>
           ) : (
             <MenuItem
               id="make-admin"
-              icon={<UserCog />}>
+              icon={<UserCog size={16} />}>
               Make admin
             </MenuItem>
           )}
           <MenuSep />
           <MenuItem
             id="deactivate"
-            icon={<Lock />}
+            icon={<Lock size={16} />}
             danger>
             Deactivate…
           </MenuItem>
