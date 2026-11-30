@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ListTodo, Search, SearchX, Tag, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   type ReactNode,
@@ -14,8 +14,8 @@ import {
 import type { Key } from "react-aria-components";
 import {
   Avatar,
-  BoardEmpty,
   Button,
+  EmptyState,
   FilterPicker,
   Filters,
   Input,
@@ -23,10 +23,10 @@ import {
   ListRowLink,
   ListSortButton,
   PickerItem,
-  Priority,
-  SettingsLayout,
-  Status,
+  PriorityIcon,
+  StatusIcon,
   type TableSort,
+  textButtonClass,
 } from "../../../../../components/ui/track-lite";
 import { formatExact } from "../../../../../client/dates";
 import { Assignees, assignedTo, LabelPills, memberName, UpdatedAt } from "../../../../../client/IssueCells";
@@ -53,8 +53,15 @@ const filterNames: Record<FilterParam, string> = {
   priority: "Priority",
   label: "Label",
 };
+const filterIcons: Record<FilterParam, ReactNode> = {
+  status: <StatusIcon status="progress" />,
+  assignee: <User />,
+  priority: <PriorityIcon priority="med" />,
+  label: <Tag />,
+};
 const firstDir: Record<SortColumn, SortDir> = { id: "desc", status: "asc", priority: "asc", updated: "desc" };
 const columns = "64px minmax(160px, 1fr) 96px 76px minmax(0, 160px) 72px 112px";
+const cell = "flex min-w-0 items-center gap-2";
 const unassigned = "-";
 const searchPause = 300;
 
@@ -98,11 +105,11 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
   const options: Record<FilterParam, FilterOption[]> = {
     status: issueStatuses.map((key) => {
       const { name, kind } = statuses[key];
-      return { key, name, icon: icon(<Status status={kind} />) };
+      return { key, name, icon: icon(<StatusIcon status={kind} />) };
     }),
     priority: issuePriorities.map((key) => {
       const { name, kind } = priorities[key];
-      return { key, name, icon: icon(<Priority priority={kind} />) };
+      return { key, name, icon: icon(<PriorityIcon priority={kind} />) };
     }),
     assignee: [
       {
@@ -198,33 +205,14 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
 
   return (
     <>
-      <Filters
-        label="Filter issues"
-        end={
-          filtering && (
-            <Button
-              tone="ghost"
-              size="sm"
-              onClick={clearAll}>
-              Clear filters
-            </Button>
-          )
-        }>
-        <Input
-          type="search"
-          icon={<Search size={13} />}
-          aria-label="Search issues"
-          placeholder="Search issues…"
-          value={search.text}
-          onChange={(event) => search.type(event.target.value)}
-          className="tl-filters__search"
-        />
+      <Filters label="Filter issues">
         {filterParams.map((param) => {
           const selected = chosen(param);
           return (
             <FilterPicker
               key={param}
               field={filterNames[param]}
+              icon={filterIcons[param]}
               values={selected.map((option) => option.name)}
               selectedKeys={selected.map((option) => option.key)}
               onToggle={(key: Key) => toggle(param, String(key))}
@@ -241,75 +229,102 @@ export function IssueList({ project, query, page, labels, moreIssues, ...newIssu
             </FilterPicker>
           );
         })}
+        {filtering && (
+          <Button
+            tone="ghost"
+            size="sm"
+            onClick={clearAll}>
+            Clear filters
+          </Button>
+        )}
+        <Input
+          type="search"
+          icon={<Search size={14} />}
+          aria-label="Search issues"
+          placeholder="Search issues…"
+          value={search.text}
+          onChange={(event) => search.type(event.target.value)}
+          className="w-full sm:ml-auto sm:w-[220px]"
+        />
       </Filters>
       {issues.length === 0 && !filtering ? (
-        <SettingsLayout>
-          {archived ? (
-            <BoardEmpty>No issues.</BoardEmpty>
-          ) : (
-            <BoardEmpty
-              action="Create one."
-              onAction={() => setCreating(true)}>
-              No issues yet.
-            </BoardEmpty>
-          )}
-        </SettingsLayout>
+        <main
+          aria-label="Issues"
+          className="grid flex-1 place-items-center">
+          <EmptyState
+            icon={<ListTodo />}
+            title={archived ? "No issues." : "No issues yet."}>
+            {!archived && (
+              <button
+                type="button"
+                onClick={() => setCreating(true)}
+                className={textButtonClass}>
+                Create one.
+              </button>
+            )}
+          </EmptyState>
+        </main>
       ) : (
-        <>
-          <ListRowHead
-            columns={columns}
-            label="Sort issues">
-            <ListSortButton
-              sort={sortOf("id")}
-              onSort={() => sortBy("id")}>
-              ID
-            </ListSortButton>
-            <span aria-hidden="true">Title</span>
-            <ListSortButton
-              sort={sortOf("status")}
-              onSort={() => sortBy("status")}>
-              Status
-            </ListSortButton>
-            <ListSortButton
-              sort={sortOf("priority")}
-              onSort={() => sortBy("priority")}>
-              Priority
-            </ListSortButton>
-            <span aria-hidden="true">Labels</span>
-            <span />
-            <ListSortButton
-              sort={sortOf("updated")}
-              onSort={() => sortBy("updated")}>
-              Last updated
-            </ListSortButton>
-          </ListRowHead>
-          <main
-            aria-label="Issues"
-            className="tl-table-scroll">
+        <main
+          aria-label="Issues"
+          className="min-h-0 flex-1 overflow-auto">
+          <div className="min-w-[720px]">
+            <div className="sticky top-0 z-1 bg-canvas">
+              <ListRowHead
+                columns={columns}
+                label="Sort issues">
+                <ListSortButton
+                  sort={sortOf("id")}
+                  onSort={() => sortBy("id")}>
+                  ID
+                </ListSortButton>
+                <span aria-hidden="true">Title</span>
+                <ListSortButton
+                  sort={sortOf("status")}
+                  onSort={() => sortBy("status")}>
+                  Status
+                </ListSortButton>
+                <ListSortButton
+                  sort={sortOf("priority")}
+                  onSort={() => sortBy("priority")}>
+                  Priority
+                </ListSortButton>
+                <span aria-hidden="true">Labels</span>
+                <span />
+                <ListSortButton
+                  sort={sortOf("updated")}
+                  onSort={() => sortBy("updated")}>
+                  Last updated
+                </ListSortButton>
+              </ListRowHead>
+            </div>
             {issues.map((issue) => (
               <IssueRow
                 key={issue.id}
                 issue={issue}
               />
             ))}
-            {issues.length === 0 && (
-              <div className="tl-list-message">
-                No issues match these filters
-                <Button
-                  size="sm"
-                  onClick={clearAll}>
-                  Clear filters
-                </Button>
-              </div>
-            )}
             {more.hasMore && (
               <MoreRows
                 loading={more.loading}
                 onVisible={more.load}
               />
             )}
-          </main>
-        </>
+          </div>
+          {issues.length === 0 && (
+            <EmptyState
+              icon={<SearchX />}
+              title="No issues match these filters"
+              actions={
+                <Button
+                  size="sm"
+                  onClick={clearAll}>
+                  Clear filters
+                </Button>
+              }
+            />
+          )}
+        </main>
       )}
       {creating && (
         <NewIssueDialog
@@ -379,29 +394,29 @@ function IssueRow({ issue }: { issue: ListIssue }) {
       columns={columns}
       href={href}
       label={`${issue.id}, ${issue.title}, ${statusName}, ${priorityName}, ${assignedTo(issue.assignees)}, updated ${formatExact(issue.updatedAt)}`}>
-      <span className="tl-list-row__id">{issue.id}</span>
+      <span className="font-mono text-id whitespace-nowrap text-ink-tertiary">{issue.id}</span>
       <span
-        className="tl-list-row__title"
+        className="truncate"
         title={issue.title}>
         {issue.title}
       </span>
-      <span className="tl-list-row__cell">
-        {icon(<Status status={statusKind} />)}
-        <span>{statusName}</span>
+      <span className={cell}>
+        {icon(<StatusIcon status={statusKind} />)}
+        <span className="truncate">{statusName}</span>
       </span>
-      <span className="tl-list-row__cell">
+      <span className={cell}>
         {issue.priority === "none" ? (
-          <span className="tl-list-row__muted">{priorityName}</span>
+          <span className="truncate text-caption text-ink-tertiary">{priorityName}</span>
         ) : (
           <>
-            {icon(<Priority priority={priorityKind} />)}
-            <span>{priorityName}</span>
+            {icon(<PriorityIcon priority={priorityKind} />)}
+            <span className="truncate">{priorityName}</span>
           </>
         )}
       </span>
       <LabelPills
         labels={issue.labels}
-        className="tl-list-row__labels"
+        className="flex min-w-0 items-center gap-1 overflow-hidden"
       />
       <Assignees assignees={issue.assignees} />
       <UpdatedAt at={issue.updatedAt} />
@@ -430,7 +445,7 @@ function MoreRows({ loading, onVisible }: { loading: boolean; onVisible: () => v
       {loading && (
         <p
           role="status"
-          className="tl-list-note">
+          className="m-0 p-4 font-sans text-caption text-ink-tertiary">
           Loading more…
         </p>
       )}
