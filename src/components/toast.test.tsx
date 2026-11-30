@@ -36,7 +36,7 @@ it("STD-9.1, STD-9.2: one error toast at a time with no dismiss button; a new on
 
   fireEvent.click(screen.getByRole("button", { name: "Couldn’t save. Try again." }));
   expect(toastTexts()).toEqual(["Couldn’t save. Try again."]);
-  expect(screen.getByRole("status").querySelector(".tl-toast__stripe--err")).not.toBeNull();
+  expect(screen.getByRole("status").querySelector("svg.text-danger")).not.toBeNull();
   expect(screen.getByRole("status").querySelector("button")).toBeNull();
 
   act(() => vi.advanceTimersByTime(3000));

@@ -1,20 +1,7 @@
 import { ArrowDown, ArrowUp, ChevronDown } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cx } from "./cx";
-import type { TableSort } from "./Table";
-
-export type ListGroupProps = { label: string; count?: number; icon?: ReactNode; action?: ReactNode };
-
-export function ListGroup({ label, count, icon, action }: ListGroupProps) {
-  return (
-    <div className="tl-list-group">
-      {icon}
-      {label}
-      {count != null && <span className="tl-list-group__count">{count}</span>}
-      {action && <span className="tl-list-group__action">{action}</span>}
-    </div>
-  );
-}
+import { sortClass, type TableSort } from "./Table";
 
 export type CollapsibleListGroupProps = {
   id: string;
@@ -38,20 +25,19 @@ export function CollapsibleListGroup({
   const [expanded, setExpanded] = useState(defaultExpanded);
   return (
     <>
-      <h2 className="tl-list-group tl-list-group--toggle">
+      <h2 className="sticky top-0 z-1 m-0 h-row border-b border-line-soft bg-subtle font-sans text-ui font-medium text-ink">
         <button
           type="button"
           id={id}
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className="tl-list-group__head">
+          className="m-0 flex size-full cursor-pointer items-center gap-2 border-0 bg-transparent px-4 text-left font-sans text-ui font-medium text-ink outline-none hover:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)]">
           <ChevronDown
             aria-hidden="true"
-            size={12}
-            className="tl-list-group__caret"
+            className={cx("size-3.5 shrink-0 text-ink-tertiary", !expanded && "-rotate-90")}
           />
           {icon}
-          {label} <span className="tl-list-group__count">{count}</span>
+          {label} <span className="font-normal text-ink-tertiary">{count}</span>
         </button>
       </h2>
       {expanded && skipTo && <SkipLink target={skipTo} />}
@@ -70,21 +56,27 @@ function SkipLink({ target }: { target: { id: string; label: string } }) {
     <a
       href={`#${target.id}`}
       onClick={focusTarget}
-      className="tl-list-group__skip">
+      className="sr-only focus:not-sr-only focus:block focus:border-b focus:border-line focus:px-4 focus:py-2 focus:text-caption focus:outline-none focus:shadow-[inset_0_0_0_2px_var(--color-accent)]">
       Skip to {target.label}
     </a>
   );
 }
 
+const rowGrid = "grid items-center gap-4 px-4 [&>:last-child]:justify-self-end";
+
 export type ListRowHeadProps = { columns: string; label?: string; children: ReactNode };
 
 export function ListRowHead({ columns, label, children }: ListRowHeadProps) {
   const style = { gridTemplateColumns: columns };
+  const className = cx(
+    rowGrid,
+    "m-0 h-control min-w-0 shrink-0 border-0 border-b border-line font-sans text-caption font-medium text-ink-tertiary",
+  );
   if (label) {
     return (
       <fieldset
         aria-label={label}
-        className="tl-list-head"
+        className={className}
         style={style}>
         {children}
       </fieldset>
@@ -94,7 +86,7 @@ export function ListRowHead({ columns, label, children }: ListRowHeadProps) {
   return (
     <div
       aria-hidden="true"
-      className="tl-list-head"
+      className={className}
       style={style}>
       {children}
     </div>
@@ -109,20 +101,25 @@ export function ListSortButton({ sort, onSort, children }: ListSortButtonProps) 
     <button
       type="button"
       onClick={onSort}
-      className={cx("tl-list-head__sort", sort !== "none" && "tl-list-head__sort--on")}>
+      className={sortClass(sort)}>
       {children}
       {sort !== "none" && (
         <>
           <span className="sr-only">, sorted {sort}</span>
           <Arrow
             aria-hidden="true"
-            size={11}
+            className="size-3.5"
           />
         </>
       )}
     </button>
   );
 }
+
+const rowLook = cx(
+  "h-row w-full border-0 border-b border-line-soft bg-transparent font-sans text-ui text-ink no-underline",
+  "cursor-pointer hover:bg-subtle focus-visible:outline-none focus-visible:shadow-[inset_2px_0_0_var(--color-accent)]",
+);
 
 export type ListRowLinkProps = {
   columns: string;
@@ -138,7 +135,7 @@ export function ListRowLink({ columns, href, label, onClick, children }: ListRow
       href={href}
       aria-label={label}
       onClick={onClick}
-      className="tl-list-row tl-list-row--link"
+      className={cx(rowGrid, rowLook, "hover:text-ink")}
       style={{ gridTemplateColumns: columns }}>
       {children}
     </a>
@@ -162,25 +159,28 @@ export function ListRow({ selected, checked, priority, id, status, title, end, o
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={cx("tl-list-row", selected && "tl-list-row--selected")}>
-      <span className={cx("tl-list-row__check", (selected || checked) && "tl-list-row__check--on")} />
+      className={cx(
+        rowLook,
+        "m-0 flex items-center gap-2 px-4 text-left",
+        selected && "bg-accent-soft hover:bg-accent-soft",
+      )}>
+      <span
+        className={cx(
+          "size-3.5 shrink-0 rounded-xs border",
+          selected || checked ? "border-accent bg-accent" : "border-control-border",
+        )}
+      />
       {priority}
-      <span className="tl-list-row__idwrap">
-        <span className="tl-list-row__id">{id}</span>
-        {status}
-      </span>
-      <span className="tl-list-row__title">{title}</span>
-      <span className="tl-list-row__end">{end}</span>
+      <span className="w-[52px] shrink-0 font-mono text-id whitespace-nowrap text-ink-tertiary">{id}</span>
+      {status}
+      <span className="min-w-0 flex-1 truncate">{title}</span>
+      <span className="flex items-center gap-2">{end}</span>
     </button>
   );
 }
 
 export function ListNote({ children }: { children: ReactNode }) {
-  return <p className="tl-list-note">{children}</p>;
-}
-
-export function ListDate({ children }: { children: ReactNode }) {
-  return <span className="tl-list-date">{children}</span>;
+  return <p className="m-0 p-4 font-sans text-caption text-ink-tertiary">{children}</p>;
 }
 
 export function Board({ children }: { children: ReactNode }) {

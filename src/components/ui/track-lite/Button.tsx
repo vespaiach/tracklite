@@ -43,6 +43,9 @@ export function buttonClass(
   );
 }
 
+export const textButtonClass =
+  "m-0 inline cursor-pointer border-0 bg-transparent p-0 [font:inherit] text-link hover:underline focus-visible:shadow-focus focus-visible:outline-none";
+
 export type ButtonProps = ComponentProps<"button"> & ButtonLook & { busy?: string };
 
 export function Button({
