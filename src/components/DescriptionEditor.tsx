@@ -4,7 +4,7 @@ import { type FormEvent, type KeyboardEvent, useId, useState } from "react";
 import type { ActionResult, MemberSummary } from "../contract";
 import { useLeaveGuard } from "./leave-guard";
 import { useToast } from "./toast";
-import { Button, Editor, EditorNotice, FieldError, SettingsActions } from "./ui/track-lite";
+import { Button, Editor, EditorNotice, FieldError, FieldHelp, SettingsActions } from "./ui/track-lite";
 import { useMentions } from "./useMentions";
 
 export type DescriptionDraft = { text: string; startedFrom: string; version: number };
@@ -105,7 +105,7 @@ export function DescriptionEditor({
             </Button>
             <Button
               size="sm"
-              variant="primary"
+              tone="primary"
               type="submit"
               disabled={conflict !== undefined}
               busy={saving ? "Saving…" : undefined}
@@ -118,11 +118,9 @@ export function DescriptionEditor({
       {error ? (
         <FieldError id={messageId}>{error}</FieldError>
       ) : (
-        <p
-          id={messageId}
-          className="tl-field__help">
+        <FieldHelp id={messageId}>
           Markdown. Up to <span className="tl-table__mono">20,000</span> characters.
-        </p>
+        </FieldHelp>
       )}
     </form>
   );

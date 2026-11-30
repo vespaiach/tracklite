@@ -88,7 +88,7 @@ function SecretStep({
       </SignedOutFields>
       {error && <SignedOutFormError>{error.fields?.secret ?? error.message}</SignedOutFormError>}
       <Button
-        variant="primary"
+        tone="primary"
         type="submit"
         block
         disabled={pending}
@@ -220,7 +220,7 @@ function ProfileStep({ secret, createFirstAdmin }: { secret: string; createFirst
       </SignedOutFields>
       {error && !error.fields && !mismatch && <SignedOutFormError>{error.message}</SignedOutFormError>}
       <Button
-        variant="primary"
+        tone="primary"
         type="submit"
         block
         disabled={pending}

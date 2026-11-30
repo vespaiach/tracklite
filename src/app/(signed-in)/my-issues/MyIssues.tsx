@@ -30,7 +30,7 @@ function groupId(status: IssueStatus) {
   return `my-issues-${status}`;
 }
 
-export function MyIssues({ groups, me }: { groups: MyIssueGroup[]; me: string }) {
+export function MyIssues({ groups }: { groups: MyIssueGroup[] }) {
   const total = groups.reduce((sum, group) => sum + group.count, 0);
 
   return (
@@ -49,16 +49,13 @@ export function MyIssues({ groups, me }: { groups: MyIssueGroup[]; me: string })
           <FormStatus>Nothing assigned to you. Open a project to find or create issues.</FormStatus>
         </SettingsLayout>
       ) : (
-        <IssueGroups
-          groups={groups}
-          me={me}
-        />
+        <IssueGroups groups={groups} />
       )}
     </>
   );
 }
 
-function IssueGroups({ groups, me }: { groups: MyIssueGroup[]; me: string }) {
+function IssueGroups({ groups }: { groups: MyIssueGroup[] }) {
   return (
     <>
       <ListRowHead columns={columns}>
@@ -78,7 +75,6 @@ function IssueGroups({ groups, me }: { groups: MyIssueGroup[]; me: string }) {
             key={group.status}
             group={group}
             next={groups[index + 1]?.status}
-            me={me}
           />
         ))}
         <ListNote>Sorted by priority, then most recently updated.</ListNote>
@@ -87,7 +83,7 @@ function IssueGroups({ groups, me }: { groups: MyIssueGroup[]; me: string }) {
   );
 }
 
-function IssueGroup({ group, next, me }: { group: MyIssueGroup; next?: IssueStatus; me: string }) {
+function IssueGroup({ group, next }: { group: MyIssueGroup; next?: IssueStatus }) {
   const { name, kind } = statuses[group.status];
   return (
     <section aria-label={`${name}, ${issueCount(group.count)}`}>
@@ -106,7 +102,6 @@ function IssueGroup({ group, next, me }: { group: MyIssueGroup; next?: IssueStat
           <IssueRow
             key={issue.id}
             issue={issue}
-            me={me}
           />
         ))}
       </CollapsibleListGroup>
@@ -114,7 +109,7 @@ function IssueGroup({ group, next, me }: { group: MyIssueGroup; next?: IssueStat
   );
 }
 
-function IssueRow({ issue, me }: { issue: MyIssue; me: string }) {
+function IssueRow({ issue }: { issue: MyIssue }) {
   const href = `/issue/${issue.id}`;
   const { name: priorityName, kind: priorityKind } = priorities[issue.priority];
   return (
@@ -142,10 +137,7 @@ function IssueRow({ issue, me }: { issue: MyIssue; me: string }) {
         labels={issue.labels}
         className="tl-list-row__labels"
       />
-      <Assignees
-        assignees={issue.assignees}
-        me={me}
-      />
+      <Assignees assignees={issue.assignees} />
       <UpdatedAt at={issue.updatedAt} />
     </ListRowLink>
   );

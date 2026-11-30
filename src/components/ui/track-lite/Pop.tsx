@@ -27,7 +27,8 @@ import {
   useFilter,
 } from "react-aria-components";
 import { cx } from "./cx";
-import { Avatar } from "./Pill";
+import { Avatar } from "./Avatar";
+import { buttonClass } from "./Button";
 
 export function Pop({ className, ...rest }: ComponentProps<"div">) {
   return (
@@ -96,7 +97,7 @@ export type MenuProps = {
   label: string;
   icon?: ReactNode;
   text?: ReactNode;
-  variant?: "quiet" | "secondary" | "rail";
+  variant?: "ghost" | "secondary" | "rail";
   selectedKey?: Key;
   onAction: (key: Key) => void;
   children: ReactNode;
@@ -111,7 +112,7 @@ export function Menu({
   label,
   icon,
   text,
-  variant = "quiet",
+  variant = "ghost",
   selectedKey,
   onAction,
   children,
@@ -129,9 +130,7 @@ export function Menu({
           aria-label={label}
           aria-describedby={describedBy}
           className={
-            rail
-              ? "tl-rail-item"
-              : cx("tl-btn tl-btn--sm", `tl-btn--${variant}`, text === undefined && "tl-btn--icon")
+            rail ? "tl-rail-item" : buttonClass({ tone: variant, size: "sm", icon: text === undefined })
           }>
           {text ?? icon}
           {rail && (
@@ -390,7 +389,7 @@ export function MultiPicker({
         }
       }}>
       {variant === "secondary" ? (
-        <AriaButton className="tl-btn tl-btn--secondary tl-btn--sm">{value}</AriaButton>
+        <AriaButton className={buttonClass({ size: "sm" })}>{value}</AriaButton>
       ) : (
         <AriaButton className={cx("tl-pick tl-pick--multi", empty && "tl-pick--empty")}>
           <span className="tl-pick__values">{value}</span>
@@ -460,11 +459,7 @@ export function MentionList({ id, members, active, empty, onChoose, style }: Men
           aria-selected={index === active}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onChoose(member.username)}>
-          <Avatar
-            size="sm"
-            tone="neutral"
-            initials={member.initials}
-          />
+          <Avatar member={member} />
           {member.fullName}
           <span className="tl-mention-list__user">{member.username}</span>
         </PopItem>

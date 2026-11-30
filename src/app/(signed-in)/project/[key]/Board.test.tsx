@@ -127,7 +127,6 @@ function renderBoard({
         project={shown}
         columns={current}
         members={[sam, alex]}
-        me="sam"
         createIssue={createIssue}
         moveIssue={moveIssue}
       />
@@ -213,7 +212,7 @@ async function dragByKeyboard(title: string, columnName: string, target: string)
   throw new Error(`No drop target "${target}" in ${columnName}`);
 }
 
-it("REQ-024.1, REQ-025.1, REQ-025.2: columns in order with counts; a card shows ID, title, priority, initials (accent for yourself), 3 labels and +2 titled with the rest; an unassigned card with No priority shows neither", async () => {
+it("REQ-024.1, REQ-025.1, REQ-025.2: columns in order with counts; a card shows ID, title, priority, initials, 3 labels and +2 titled with the rest; an unassigned card with No priority shows neither", async () => {
   renderBoard();
 
   await screen.findByRole("region", { name: "Backlog" });
@@ -230,17 +229,14 @@ it("REQ-024.1, REQ-025.1, REQ-025.2: columns in order with counts; a card shows 
   );
   expect(within(web42Card).getByText("WEB-42")).toBeTruthy();
   expect(within(web42Card).getByRole("img", { name: "high" })).toBeTruthy();
-  expect(within(web42Card).getByText("SL").className).toBe("tl-avatar tl-avatar--md tl-avatar--accent");
-  expect(within(cardIn("Backlog", "Add password rules to the reset form")).getByText("AK").className).toBe(
-    "tl-avatar tl-avatar--md tl-avatar--neutral",
-  );
+  expect(within(web42Card).getByTitle("Sam Lee").textContent).toBe("SL");
   for (const name of ["backend", "bug", "Design"]) expect(within(web42Card).getByText(name)).toBeTruthy();
   for (const name of ["docs", "frontend"]) expect(within(web42Card).queryByText(name)).toBeNull();
   expect(within(web42Card).getByText("+2").getAttribute("title")).toBe("docs, frontend");
 
   const web12Card = cardIn("Backlog", "Tidy up footer links");
   expect(within(web12Card).queryByRole("img", { name: /urgent|high|medium|med|low|none/ })).toBeNull();
-  expect(web12Card.querySelector(".tl-avatar")).toBeNull();
+  expect(within(web12Card).queryByText(/^[A-Z]{2}$/)).toBeNull();
 });
 
 const fiveAssignees = [
@@ -258,9 +254,8 @@ it("REQ-025.3, REQ-025.2: a card with 5 assignees shows 3 avatars and +2 and its
   const web33Card = await screen.findByRole("article", {
     name: "Rework the sign-up flow, assigned to Alex Kim, Jo Park (deactivated), Max Ito, Nina Shah, Sam Lee",
   });
-  const avatars = [...web33Card.querySelectorAll(".tl-avatar")].map((avatar) => avatar.textContent);
-  expect(avatars).toEqual(["AK", "JP", "MI"]);
-  expect(within(web33Card).getByText("+2")).toBeTruthy();
+  const stack = within(web33Card).getByTitle("Alex Kim, Jo Park (deactivated), Max Ito, Nina Shah, Sam Lee");
+  expect([...stack.children].map((avatar) => avatar.textContent)).toEqual(["AK", "JP", "MI", "+2"]);
   expect(screen.getByRole("article", { name: "Tidy up footer links, unassigned" })).toBeTruthy();
 });
 

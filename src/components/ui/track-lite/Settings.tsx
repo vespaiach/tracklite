@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { cx } from "./cx";
 import { FieldError } from "./Field";
-import { Avatar } from "./Pill";
+import { Avatar, type AvatarMember } from "./Avatar";
 
 export function SettingsLayout({
   children,
@@ -119,12 +119,12 @@ export function SettingsRowActions({ children }: { children: ReactNode }) {
   return <span className="tl-settings__row-actions">{children}</span>;
 }
 
-export function SettingsIdentity({ initials, name }: { initials: string; name: string }) {
+export function SettingsIdentity({ member, name }: { member: AvatarMember; name: string }) {
   return (
     <div className="tl-settings__identity">
       <Avatar
-        initials={initials}
-        size="lg"
+        member={member}
+        size={28}
       />
       <span className="tl-settings__name">{name}</span>
     </div>

@@ -46,11 +46,11 @@ it("Tooltip shows its shortcut keys as keycaps after the text", () => {
   render(
     <Tooltip
       tip="New project"
-      keys={["⌘", "P"]}
-      open>
+      keys={["⌘", "P"]}>
       <button type="button">+</button>
     </Tooltip>,
   );
+  fireEvent.mouseEnter(screen.getByRole("button"));
   const tip = screen.getByRole("tooltip");
   expect(tip.textContent).toBe("New project⌘P");
   expect([...tip.querySelectorAll("kbd")].map((key) => key.textContent)).toEqual(["⌘", "P"]);

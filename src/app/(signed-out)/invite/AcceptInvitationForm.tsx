@@ -121,7 +121,7 @@ export function AcceptInvitationForm({
           </Field>
         </SignedOutFields>
         <Button
-          variant="primary"
+          tone="primary"
           type="submit"
           block
           disabled={pending}

@@ -31,7 +31,7 @@ export function CrashScreen({ error, report, reload = reloadPage }: CrashScreenP
       <p>{autoReload ? `Reloading in ${seconds} s.` : "Reload to try again."}</p>
       <p>
         <Button
-          variant="primary"
+          tone="primary"
           onClick={reload}>
           Reload
         </Button>

@@ -18,20 +18,6 @@ export function Radio({ label, className, ...rest }: ChoiceProps & { label: Reac
   );
 }
 
-export function Checkbox({ label, className, ...rest }: ChoiceProps) {
-  return (
-    <label className={cx("tl-check", className)}>
-      <input
-        type="checkbox"
-        className="sr-only"
-        {...rest}
-      />
-      <span className="tl-check__box" />
-      {label}
-    </label>
-  );
-}
-
 export type SegmentedProps<T extends string> = {
   name: string;
   options: { value: T; label: ReactNode }[];

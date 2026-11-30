@@ -110,7 +110,6 @@ function renderList({
         page={list(new URLSearchParams(query))}
         labels={projectLabels}
         members={[sam, alex, jo, kim]}
-        me="sam"
         createIssue={createIssue}
         moreIssues={moreIssues}
       />
@@ -294,12 +293,7 @@ it("REQ-039, REQ-036.4, REQ-025.3: default columns and row cells; 5 assignees sh
   const everyone = "Alex Kim, Jo Park (deactivated), Kim Wu (deactivated), Nina Shah, Sam Lee";
   expect(r7.getAttribute("aria-label")).toContain(`, assigned to ${everyone}, `);
   const stack = within(r7).getByTitle(everyone);
-  expect([...stack.querySelectorAll(".tl-avatar")].map((avatar) => avatar.textContent)).toEqual([
-    "AK",
-    "JP",
-    "KW",
-  ]);
-  expect(within(stack).getByText("+2")).toBeTruthy();
+  expect([...stack.children].map((avatar) => avatar.textContent)).toEqual(["AK", "JP", "KW", "+2"]);
 
   sortBy("ID");
   await waitFor(() => expect(sortButtons()[0]).toBe("ID, sorted descending"));

@@ -22,7 +22,6 @@ function renderHeader(project: ProjectSummary, admin: boolean, issue?: { id: str
       issue={issue}
       admin={admin}
       members={[]}
-      me="sam"
       createIssue={vi.fn()}
     />,
   );
@@ -89,7 +88,6 @@ it("design §6.2: the settings page has no project header", () => {
       project={web}
       admin
       members={[]}
-      me="sam"
       createIssue={vi.fn()}
     />,
   );

@@ -18,7 +18,7 @@ import {
   RailItem,
   RailLabel,
   RailNote,
-  TipTrigger,
+  Tooltip,
 } from "../../components/ui/track-lite";
 import type { FormAction, Me, ProjectSummary } from "../../contract";
 import { loadPage } from "../../lib/load-page";
@@ -113,9 +113,9 @@ function Sidebar({ me, projects, archivedProjectOpen, signOut }: SidebarProps) {
         <RailLabel
           action={
             admin && (
-              <TipTrigger tip="New project">
+              <Tooltip tip="New project">
                 <Button
-                  variant="quiet"
+                  tone="ghost"
                   size="sm"
                   icon
                   aria-label="New project"
@@ -123,7 +123,7 @@ function Sidebar({ me, projects, archivedProjectOpen, signOut }: SidebarProps) {
                   onClick={openNewProject}>
                   <Plus {...iconProps} />
                 </Button>
-              </TipTrigger>
+              </Tooltip>
             )
           }>
           Projects
@@ -165,7 +165,7 @@ export function ProjectLinks({
   return (
     <>
       {projects.map((project) => (
-        <TipTrigger
+        <Tooltip
           key={project.key}
           block
           tip={`${project.name} · ${project.key}`}>
@@ -183,14 +183,14 @@ export function ProjectLinks({
             aria-label={`${project.name} · ${project.key}`}
             current={isInProject(current, project.key)}
           />
-        </TipTrigger>
+        </Tooltip>
       ))}
       {projects.length === 0 && (
         <RailNote>
           No projects yet.{" "}
           {admin && (
             <Button
-              variant="ghost"
+              tone="ghost"
               size="sm"
               aria-haspopup="dialog"
               onClick={openNewProject}>
@@ -230,10 +230,7 @@ function MemberMenu({ me, signOut }: { me: Me; signOut: FormAction }) {
       variant="rail"
       text={
         <>
-          <Avatar
-            size="md"
-            initials={me.initials}
-          />
+          <Avatar member={me} />
           <Lbl>{me.fullName}</Lbl>
         </>
       }

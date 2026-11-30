@@ -67,7 +67,7 @@ export function SignInForm({ next, signIn }: { next: string | null; signIn: Form
         </SignedOutFields>
         {error && !error.fields && <SignedOutFormError>{error.message}</SignedOutFormError>}
         <Button
-          variant="primary"
+          tone="primary"
           type="submit"
           block
           disabled={pending}
