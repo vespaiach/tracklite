@@ -133,7 +133,7 @@ Next.js App Router with React Server Components (D-10). A page renders on the se
 - **List paging (REQ-036.1).** The list page renders the first 100 rows. Scrolling to the end calls `moreIssues` (`list/actions.ts`) with the query and an `offset`; it reads the next rows through `listIssues` after `actionMember()`, and the list keeps them in state until the query changes. It is a read, so it isn't wrapped in `action()`: it calls no `refresh()`, which would read the first page again on every scroll. A failed call reaches the list's `Region`.
 - **Description saves (STD-8).** The details page's `saveDescription` action returns a `conflict` refusal for a stale version; the editor shows it, and **Reload** calls `router.refresh()` and restarts the draft from the saved text once the page brings a newer version. The details page and the issue page share the props-only `DescriptionEditor` and `CommentThread` (`src/components/`), and the comment edit and delete actions (`issue/[id]/actions.ts`).
 
-**Loading states (STD-7).** Each `Region`'s Suspense fallback is `DelayedFallback` (`src/components/region/`), which renders nothing for 300 ms and then "Loading…" (D-65). Navigations between pages show the same fallback from a `loading.tsx` under each layout: `src/app/`, `(signed-in)/` (inside the shell) and `project/[key]/` (under the project header).
+**Loading states (STD-7).** Each `Region`'s Suspense fallback is `DelayedFallback` (`src/components/region/`), which renders nothing for 300 ms and then "Loading…" (D-65). A `Region` can take its own `fallback`: My issues passes one that shows its view header at once and, through `DelayedFallback`, placeholder rows after 300 ms, so the phone menu button is there while it loads. Navigations between pages show the same fallback from a `loading.tsx` under each layout: `src/app/`, `(signed-in)/` (inside the shell) and `project/[key]/` (under the project header).
 
 **Regions (STD-11).** `Region` (`src/components/region/`) wraps a data region in Suspense and an error boundary made with `catchError` from `next/error` (D-66). The failed view reads "Couldn’t load {what}." with **Try again**, which calls the boundary's `retry()`: it re-fetches the route's server data, like `router.refresh()`, and re-renders the region. A render crash in the region shows the same view and reports `zone-crashed` with the first component name of React's `componentStack` (4.8). Since `catchError`'s fallback gets no `componentStack`, an inner class boundary reports the crash in `componentDidCatch` and then rethrows it to the `catchError` boundary. A server component's failure reaches the browser with a `digest` and is already logged by the server (OPS-007), so it shows the failed view without a report. `redirect()` and `notFound()` pass through both boundaries. A region that showed data and fails on a later render (after an action's `refresh()`) shows the failed view, since a server-rendered region keeps no copy of its old data (STD-11.4). Regions: sidebar projects, board, list, My issues, issue fields, project details, comments, labels, archived projects, profile, members (members and invitations together), notification status. Empty states stay in each region's component, since each has its own copy.
 
@@ -719,22 +719,22 @@ The pages are API-004's addresses, one `page.tsx` each under `src/app/(signed-ou
 Every signed-in screen sits in the same shell.
 
 **Sidebar**, top to bottom:
+- The logo.
 - **My issues**.
 - **Projects:** the active projects, as "Name · KEY", sorted as in REQ-015. Admins also get a **+** that opens the New project dialog (name and key).
 - **Archived projects**.
-- **Members** (admins only).
-- **Notifications** (admins only), the status page (REQ-053).
-- At the bottom, the member's initials and name, opening a menu with **Profile** and **Sign out**.
+- **Admin** (admins only): **Members** and **Notification status** (REQ-053), each current on its own page.
+- At the bottom, the member's avatar and name, opening a menu with **Profile** and **Sign out**. The logo and the member button stay put while the items between them scroll.
 
 **Project header**, shown on the board, list, details and labels screens:
-- "Name · KEY", with a details link next to it (REQ-046).
-- Tabs: **Board | List**, and a **Labels** link.
+- "Name · KEY", with a details link (a folder icon) before it (REQ-046).
+- A segmented control: **Board | List | Labels**.
 - A settings gear (admins only).
 - **New issue**, hidden when the project is archived.
 
 An archived project's header shows an "Archived" badge, and no create or edit controls appear anywhere inside it (REQ-013).
 
-**Phones (C44):** below the `md` breakpoint the sidebar becomes a drawer, opened by a menu button at the start of the view header and closed by Escape, a link or a tap outside. Header buttons keep their accessible names but show icons only.
+**Phones (C44):** below the `md` breakpoint the sidebar becomes a drawer (a React Aria modal dialog named "Menu"), opened by **Open menu** at the start of every view header and closed by **Close menu**, Escape, a tap outside, a link, or a button that opens a dialog (such as **New project**). Below `sm`, the project views and **New issue** keep their accessible names but show icons only.
 
 ### 6.3 Pages the spec doesn't describe
 

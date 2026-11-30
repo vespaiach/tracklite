@@ -2,13 +2,15 @@ import { Region } from "../../../components/region/Region";
 import type { Member } from "../../../infrastructure/identity/tables";
 import { getMyIssues } from "../../../queries";
 import { signedInPageMember } from "../../_server/session";
-import { MyIssues } from "./MyIssues";
+import { MyIssues, MyIssuesLoading } from "./MyIssues";
 
 export default async function MyIssuesPage() {
   const member = await signedInPageMember();
 
   return (
-    <Region what="your issues">
+    <Region
+      what="your issues"
+      fallback={<MyIssuesLoading />}>
       <AssignedIssues member={member} />
     </Region>
   );

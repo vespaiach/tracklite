@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { FormStatus } from "../ui/track-lite";
 
-export function DelayedFallback() {
+export function DelayedFallback({ children }: { children?: ReactNode }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -11,5 +11,5 @@ export function DelayedFallback() {
     return () => clearTimeout(timer);
   }, []);
 
-  return show && <FormStatus>Loading…</FormStatus>;
+  return show && (children ?? <FormStatus>Loading…</FormStatus>);
 }

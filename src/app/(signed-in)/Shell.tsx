@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, CircleUser, Folder, Inbox, LogOut, Plus, Users } from "lucide-react";
+import { Activity, Archive, Folder, Inbox, LogOut, Plus, User, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { confirmLeave } from "../../components/leave-guard";
@@ -14,10 +14,10 @@ import {
   Menu,
   MenuItem,
   Rail,
-  RailGroup,
   RailItem,
   RailLabel,
   RailNote,
+  textButtonClass,
   Tooltip,
 } from "../../components/ui/track-lite";
 import type { FormAction, Me, ProjectSummary } from "../../contract";
@@ -45,8 +45,6 @@ const SidebarContext = createContext<SidebarState>({
   openNewProject: () => {},
   showArchived: () => {},
 });
-
-const iconProps = { size: 15 } as const;
 
 export function Shell({ me, projects, createProject, signOut, children }: ShellProps) {
   const [creating, setCreating] = useState(false);
@@ -101,50 +99,53 @@ function Sidebar({ me, projects, archivedProjectOpen, signOut }: SidebarProps) {
           signOut={signOut}
         />
       }>
-      <RailGroup>
-        <RailItem
-          href="/my-issues"
-          icon={<Inbox {...iconProps} />}
-          label="My issues"
-          current={current === "/my-issues"}
-        />
-      </RailGroup>
-      <RailGroup>
-        <RailLabel
-          action={
-            admin && (
-              <Tooltip tip="New project">
-                <Button
-                  tone="ghost"
-                  size="sm"
-                  icon
-                  aria-label="New project"
-                  aria-haspopup="dialog"
-                  onClick={openNewProject}>
-                  <Plus {...iconProps} />
-                </Button>
-              </Tooltip>
-            )
-          }>
-          Projects
-        </RailLabel>
-        {projects}
-        <RailItem
-          href="/projects/archived"
-          icon={<Archive {...iconProps} />}
-          label="Archived projects"
-          current={current === "/projects/archived" || archivedProjectOpen}
-        />
-      </RailGroup>
+      <RailItem
+        href="/my-issues"
+        icon={<Inbox />}
+        label="My issues"
+        current={current === "/my-issues"}
+      />
+      <RailLabel
+        action={
+          admin && (
+            <Tooltip tip="New project">
+              <Button
+                tone="ghost"
+                size="sm"
+                icon
+                aria-label="New project"
+                aria-haspopup="dialog"
+                onClick={openNewProject}>
+                <Plus className="size-3.5" />
+              </Button>
+            </Tooltip>
+          )
+        }>
+        Projects
+      </RailLabel>
+      {projects}
+      <RailItem
+        href="/projects/archived"
+        icon={<Archive />}
+        label="Archived projects"
+        current={current === "/projects/archived" || archivedProjectOpen}
+      />
       {admin && (
-        <RailGroup>
+        <>
+          <RailLabel>Admin</RailLabel>
           <RailItem
             href="/settings/members"
-            icon={<Users {...iconProps} />}
+            icon={<Users />}
             label="Members"
-            current={current === "/settings/members" || current === "/settings/notifications"}
+            current={current === "/settings/members"}
           />
-        </RailGroup>
+          <RailItem
+            href="/settings/notifications"
+            icon={<Activity />}
+            label="Notification status"
+            current={current === "/settings/notifications"}
+          />
+        </>
       )}
     </Rail>
   );
@@ -171,12 +172,7 @@ export function ProjectLinks({
           tip={`${project.name} · ${project.key}`}>
           <RailItem
             href={`/project/${project.key}`}
-            icon={
-              <Folder
-                size={14}
-                className="tl-rail-item__folder"
-              />
-            }
+            icon={<Folder />}
             label={project.name}
             suffix={` · ${project.key}`}
             title=""
@@ -189,13 +185,13 @@ export function ProjectLinks({
         <RailNote>
           No projects yet.{" "}
           {admin && (
-            <Button
-              tone="ghost"
-              size="sm"
+            <button
+              type="button"
               aria-haspopup="dialog"
-              onClick={openNewProject}>
+              onClick={openNewProject}
+              className={textButtonClass}>
               Create one.
-            </Button>
+            </button>
           )}
         </RailNote>
       )}
@@ -237,12 +233,12 @@ function MemberMenu({ me, signOut }: { me: Me; signOut: FormAction }) {
       onAction={(key) => (key === "profile" ? openProfile() : signOutAndLeave())}>
       <MenuItem
         id="profile"
-        icon={<CircleUser size={14} />}>
+        icon={<User size={16} />}>
         Profile
       </MenuItem>
       <MenuItem
         id="sign-out"
-        icon={<LogOut size={14} />}>
+        icon={<LogOut size={16} />}>
         Sign out
       </MenuItem>
     </Menu>

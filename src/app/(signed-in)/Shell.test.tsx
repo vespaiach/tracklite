@@ -121,19 +121,25 @@ it("REQ-015.3: shows the page beside active projects as “Name · KEY” links 
   expect(sidebar.getByRole("link", { name: "My issues" }).hasAttribute("aria-current")).toBe(false);
 });
 
-it("STD-2, REQ-053, REQ-053.10: only admins see the New project button and the Members link, which is current on the notification status page; there is no Notifications link", () => {
+it("STD-2, REQ-053: only admins see the New project button and the Admin group, whose Members and Notification status links are each current on their own page", () => {
   let sidebar = renderShell({ me: sam });
   expect(screen.queryByRole("button", { name: "New project" })).toBeNull();
+  expect(sidebar.queryByText("Admin")).toBeNull();
   expect(sidebar.queryByRole("link", { name: "Members" })).toBeNull();
+  expect(sidebar.queryByRole("link", { name: "Notification status" })).toBeNull();
   expect(sidebar.getByRole("link", { name: "My issues" }).getAttribute("aria-current")).toBe("page");
   cleanup();
 
   navigation.pathname = "/settings/notifications";
   sidebar = renderShell({ me: admin });
+  const members = sidebar.getByRole("link", { name: "Members" });
+  const status = sidebar.getByRole("link", { name: "Notification status" });
   expect(screen.getByRole("button", { name: "New project" })).toBeTruthy();
-  expect(sidebar.getByRole("link", { name: "Members" }).getAttribute("href")).toBe("/settings/members");
-  expect(sidebar.getByRole("link", { name: "Members" }).getAttribute("aria-current")).toBe("page");
-  expect(sidebar.queryByRole("link", { name: "Notifications" })).toBeNull();
+  expect(sidebar.getByText("Admin")).toBeTruthy();
+  expect(members.getAttribute("href")).toBe("/settings/members");
+  expect(members.hasAttribute("aria-current")).toBe(false);
+  expect(status.getAttribute("href")).toBe("/settings/notifications");
+  expect(status.getAttribute("aria-current")).toBe("page");
 });
 
 it("REQ-013.1: Archived projects is current while viewing an archived project or one of its issues", async () => {

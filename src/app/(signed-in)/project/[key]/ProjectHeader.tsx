@@ -1,10 +1,16 @@
 "use client";
 
-import { BookOpen, List as ListIcon, Settings, SquareKanban, Tag as TagIcon } from "lucide-react";
+import { Folder, List as ListIcon, Settings, SquareKanban, Tag as TagIcon } from "lucide-react";
 import { useSelectedLayoutSegment } from "next/navigation";
-import type { ReactNode } from "react";
 import { Link } from "../../../../components/leave-guard";
-import { AppBar, AppBarTitle, buttonClass, LinkTabs, Tag } from "../../../../components/ui/track-lite";
+import {
+  AppBar,
+  AppBarTitle,
+  buttonClass,
+  Crumbs,
+  LinkTabs,
+  Tag,
+} from "../../../../components/ui/track-lite";
 import type { Issue } from "../../../../contract";
 import { loadPage } from "../../../../lib/load-page";
 import { NewIssueButton, type NewIssueProps } from "./NewIssueDialog";
@@ -25,7 +31,7 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
       title="Project details"
       aria-current={view === "detail" ? "page" : undefined}
       className={buttonClass({ tone: "ghost", size: "sm", icon: true })}>
-      <BookOpen size={16} />
+      <Folder className="size-4" />
     </Link>
   );
 
@@ -40,7 +46,7 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
               href={`${base}/settings`}
               aria-label="Project settings"
               className={buttonClass({ tone: "ghost", size: "sm", icon: true })}>
-              <Settings size={15} />
+              <Settings className="size-4" />
             </Link>
           )}
           {!project.archivedAt && (
@@ -53,14 +59,15 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
         </>
       }>
       {issue ? (
-        <IssueCrumbs
-          details={details}
-          projectTitle={title}
-          projectHref={base}
-          issue={issue}
+        <Crumbs
+          lead={details}
+          items={[
+            { label: title, href: base },
+            { label: issue.id, title: issue.title, mono: true },
+          ]}
         />
       ) : (
-        <div className="tl-appbar__lead">
+        <div className="flex min-w-0 items-center gap-0.5">
           {details}
           <AppBarTitle>{title}</AppBarTitle>
         </div>
@@ -68,50 +75,13 @@ export function ProjectHeader({ project, admin, issue, ...newIssue }: ProjectHea
       {project.archivedAt && <Tag tone="neutral">Archived</Tag>}
       <LinkTabs
         label="Project views"
-        className="tl-appbar__views"
+        className="ml-1 shrink-0 md:ml-2"
         options={[
-          { href: base, label: "Board", icon: <SquareKanban size={14} />, current: view === "board" },
-          { href: `${base}/list`, label: "List", icon: <ListIcon size={14} />, current: view === "list" },
-          {
-            href: `${base}/labels`,
-            label: "Labels",
-            icon: <TagIcon size={14} />,
-            current: view === "labels",
-          },
+          { href: base, label: "Board", icon: <SquareKanban />, current: view === "board" },
+          { href: `${base}/list`, label: "List", icon: <ListIcon />, current: view === "list" },
+          { href: `${base}/labels`, label: "Labels", icon: <TagIcon />, current: view === "labels" },
         ]}
       />
     </AppBar>
-  );
-}
-
-type IssueCrumbsProps = { details: ReactNode; projectTitle: string; projectHref: string; issue: IssueCrumb };
-
-function IssueCrumbs({ details, projectTitle, projectHref, issue }: IssueCrumbsProps) {
-  return (
-    <nav
-      aria-label="Breadcrumb"
-      className="tl-crumbs">
-      <span className="tl-crumbs__item tl-appbar__lead">
-        {details}
-        <Link
-          href={projectHref}
-          className="tl-appbar__title">
-          {projectTitle}
-        </Link>
-      </span>
-      <span className="tl-crumbs__item">
-        <span
-          className="tl-crumbs__sep"
-          aria-hidden="true">
-          /
-        </span>
-        <span
-          aria-current="page"
-          title={issue.title}
-          className="tl-crumbs__id">
-          {issue.id}
-        </span>
-      </span>
-    </nav>
   );
 }

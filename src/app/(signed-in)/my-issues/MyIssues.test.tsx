@@ -1,11 +1,14 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
 import { formatExact } from "../../../client/dates";
 import type { IssueLabel, MyIssue, MyIssueGroup } from "../../../contract";
 import { alex, memberOf, sam } from "../../../test/client-app";
-import { MyIssues } from "./MyIssues";
+import { MyIssues, MyIssuesLoading } from "./MyIssues";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function minutesAgo(minutes: number) {
   return new Date(Date.now() - minutes * 60_000).toISOString();
@@ -41,7 +44,9 @@ function groups() {
 }
 
 function rowIds(region: HTMLElement) {
-  return Array.from(region.querySelectorAll(".tl-list-row__id")).map((id) => id.textContent);
+  return within(region)
+    .getAllByRole("link", { name: /^[A-Z]+-\d+, / })
+    .map((link) => link.getAttribute("aria-label")?.split(",")[0]);
 }
 
 const updatedAt = minutesAgo(5);
@@ -114,6 +119,22 @@ it("My issues: Done and Canceled start collapsed and expand from their group hea
 it('REQ-041.4: nothing assigned → "Nothing assigned to you. Open a project to find or create issues."', async () => {
   renderMyIssues([]);
 
-  expect(screen.getByText("Nothing assigned to you. Open a project to find or create issues.")).toBeTruthy();
+  expect(
+    screen.getByRole("heading", {
+      name: "Nothing assigned to you. Open a project to find or create issues.",
+    }),
+  ).toBeTruthy();
   expect(groups()).toEqual([]);
+});
+
+it("STD-7: while loading, the header shows My issues at once and placeholder rows in a busy region after 300 ms", () => {
+  vi.useFakeTimers();
+  render(<MyIssuesLoading />);
+
+  expect(screen.getByRole("heading", { level: 1, name: "My issues" })).toBeTruthy();
+  expect(screen.queryByLabelText("Loading issues")).toBeNull();
+
+  act(() => vi.advanceTimersByTime(300));
+  expect(screen.getByLabelText("Loading issues").getAttribute("aria-busy")).toBe("true");
+  expect(screen.queryAllByRole("link")).toEqual([]);
 });

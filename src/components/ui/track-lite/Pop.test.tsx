@@ -86,7 +86,7 @@ it("Picker and MultiPicker: the trigger ends in a hidden caret and the open list
   }
 });
 
-it("Menu: the rail variant is a rail item whose menu opens upward", async () => {
+it("Menu: the rail variant's menu opens upward", async () => {
   render(
     <Menu
       label="Sam Lee"
@@ -98,7 +98,6 @@ it("Menu: the rail variant is a rail item whose menu opens upward", async () => 
     </Menu>,
   );
   const trigger = screen.getByRole("button", { name: "Sam Lee" });
-  expect(trigger.classList.contains("tl-rail-item")).toBe(true);
   trigger.getBoundingClientRect = () => new DOMRect(0, 700, 220, 32);
 
   fireEvent.click(trigger);

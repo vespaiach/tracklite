@@ -7,12 +7,14 @@ import { ErrorReporterContext, type ReportError } from "../../client/error-repor
 import { FailedState } from "../ui/track-lite";
 import { DelayedFallback } from "./DelayedFallback";
 
-export function Region({ what, children }: { what: string; children: ReactNode }) {
+type RegionProps = { what: string; fallback?: ReactNode; children: ReactNode };
+
+export function Region({ what, fallback = <DelayedFallback />, children }: RegionProps) {
   const report = useContext(ErrorReporterContext);
   return (
     <RegionBoundary what={what}>
       <CrashReporter report={report}>
-        <Suspense fallback={<DelayedFallback />}>{children}</Suspense>
+        <Suspense fallback={fallback}>{children}</Suspense>
       </CrashReporter>
     </RegionBoundary>
   );
