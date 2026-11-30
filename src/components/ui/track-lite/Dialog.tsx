@@ -55,12 +55,11 @@ export type DialogProps = {
 export function Dialog({ open, onClose, title, children, actions, role = "dialog" }: DialogProps) {
   const titleId = useId();
   if (!open) return null;
+  const semantics = { role, "aria-modal": true, "aria-labelledby": titleId };
   return (
     <DialogBackdrop onClose={onClose}>
       <div
-        role={role}
-        aria-modal="true"
-        aria-labelledby={titleId}
+        {...semantics}
         className={cx(panel, "max-w-[440px]")}>
         <div className="grid gap-1.5 p-5">
           <h2
@@ -103,7 +102,9 @@ export function AppDialog({ open, onClose, head, children, foot: footer, label }
         )}
         <div className="grid gap-3 px-5 py-4">{children}</div>
         {footer && (
-          <div className={cx(foot, "[&>.react-aria-Select]:mr-auto [&>.react-aria-Select]:min-w-0")}>{footer}</div>
+          <div className={cx(foot, "[&>.react-aria-Select]:mr-auto [&>.react-aria-Select]:min-w-0")}>
+            {footer}
+          </div>
         )}
       </div>
     </DialogBackdrop>

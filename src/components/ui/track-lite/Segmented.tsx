@@ -27,7 +27,13 @@ export type SegmentedProps<T extends string> = {
   className?: string;
 };
 
-export function Segmented<T extends string>({ name, options, value, onChange, className }: SegmentedProps<T>) {
+export function Segmented<T extends string>({
+  name,
+  options,
+  value,
+  onChange,
+  className,
+}: SegmentedProps<T>) {
   return (
     <div
       role="radiogroup"

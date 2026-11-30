@@ -47,7 +47,9 @@ export function SettingsSection({
           id={titleId}
           className={sectionTitle}>
           {title}
-          {count != null && <span className="font-mono text-caption font-normal text-ink-tertiary">{count}</span>}
+          {count != null && (
+            <span className="font-mono text-caption font-normal text-ink-tertiary">{count}</span>
+          )}
         </h2>
         {status}
         {action && <div className="ml-auto">{action}</div>}
@@ -157,7 +159,8 @@ export function SettingsActions({ children }: { children: ReactNode }) {
 }
 
 const factLists = {
-  table: "border-t border-line [&>div]:grid [&>div]:h-row [&>div]:grid-cols-[120px_1fr] [&>div]:items-center [&>div]:border-b [&>div]:border-line-soft",
+  table:
+    "border-t border-line [&>div]:grid [&>div]:h-row [&>div]:grid-cols-[120px_1fr] [&>div]:items-center [&>div]:border-b [&>div]:border-line-soft",
   split:
     "border-t border-line [&>div]:grid [&>div]:h-row [&>div]:grid-cols-[minmax(0,1fr)_auto] [&>div]:items-center [&>div]:gap-4 [&>div]:border-b [&>div]:border-line-soft",
   stacked:

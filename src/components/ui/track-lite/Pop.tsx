@@ -466,7 +466,9 @@ export function MentionList({ id, members, active, empty, onChoose, style }: Men
           className={cx(itemClass(), "aria-selected:bg-hover")}>
           <Avatar member={member} />
           {member.fullName}
-          <span className="ml-auto font-mono text-micro font-normal text-ink-tertiary">{member.username}</span>
+          <span className="ml-auto font-mono text-micro font-normal text-ink-tertiary">
+            {member.username}
+          </span>
         </button>
       ))}
       {members.length === 0 && (

@@ -1,7 +1,8 @@
 import { type MouseEvent, type ReactNode, useId } from "react";
 import { Link } from "../../leave-guard";
 
-export const pageColumn = "mx-auto grid w-full content-start gap-8 px-4 py-6 font-sans text-ui text-ink md:px-8 md:py-8";
+export const pageColumn =
+  "mx-auto grid w-full content-start gap-8 px-4 py-6 font-sans text-ui text-ink md:px-8 md:py-8";
 
 export function DetailsLayout({ children }: { children: ReactNode }) {
   return <main className={`${pageColumn} max-w-[760px]`}>{children}</main>;

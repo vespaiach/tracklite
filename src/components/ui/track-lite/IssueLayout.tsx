@@ -22,7 +22,9 @@ export function IssueLayout({ title, main, side }: { title: ReactNode; main: Rea
 
 export function IssueSideFoot({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-3 flex flex-col items-start gap-6 border-t border-line pt-4 [&_time]:font-mono">{children}</div>
+    <div className="mt-3 flex flex-col items-start gap-6 border-t border-line pt-4 [&_time]:font-mono">
+      {children}
+    </div>
   );
 }
 
