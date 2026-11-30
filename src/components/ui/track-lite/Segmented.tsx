@@ -19,44 +19,6 @@ function itemClass(on?: boolean) {
   );
 }
 
-export type SegmentedProps<T extends string> = {
-  name: string;
-  options: { value: T; label: ReactNode }[];
-  value: T;
-  onChange: (value: T) => void;
-  className?: string;
-};
-
-export function Segmented<T extends string>({
-  name,
-  options,
-  value,
-  onChange,
-  className,
-}: SegmentedProps<T>) {
-  return (
-    <div
-      role="radiogroup"
-      className={cx(track, className)}>
-      {options.map((option) => (
-        <label
-          key={option.value}
-          className={cx(itemClass(value === option.value), "has-focus-visible:shadow-focus")}>
-          <input
-            type="radio"
-            name={name}
-            value={option.value}
-            checked={value === option.value}
-            onChange={() => onChange(option.value)}
-            className="sr-only"
-          />
-          {option.label}
-        </label>
-      ))}
-    </div>
-  );
-}
-
 export type LinkTabsProps = {
   label: string;
   options: {

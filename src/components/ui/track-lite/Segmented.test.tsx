@@ -1,28 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
-import { LinkTabs, Segmented, Tab, TabList, TabPanel, Tabs } from "./Segmented";
+import { afterEach, expect, it } from "vitest";
+import { LinkTabs, Tab, TabList, TabPanel, Tabs } from "./Segmented";
 
 afterEach(cleanup);
-
-it("Segmented checks the option matching the value and reports the chosen one", () => {
-  const onChange = vi.fn();
-  render(
-    <Segmented
-      name="view"
-      options={[
-        { value: "list", label: "List" },
-        { value: "board", label: "Board" },
-      ]}
-      value="list"
-      onChange={onChange}
-    />,
-  );
-  expect((screen.getByLabelText("List") as HTMLInputElement).checked).toBe(true);
-  expect((screen.getByLabelText("Board") as HTMLInputElement).checked).toBe(false);
-
-  fireEvent.click(screen.getByLabelText("Board"));
-  expect(onChange).toHaveBeenCalledWith("board");
-});
 
 it("LinkTabs marks the current tab with aria-current and shows each tab's icon hidden from screen readers", () => {
   render(

@@ -1,5 +1,4 @@
-import { ArrowDown, ArrowUp } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { cx } from "./cx";
 
 export type TableProps = ComponentProps<"table"> & {
@@ -38,36 +37,6 @@ export function Table({ className, sticky, columns, minWidth, children, ...rest 
 }
 
 export type TableSort = "none" | "ascending" | "descending";
-
-export type TableSortHeadProps = {
-  sort: TableSort;
-  onSort: () => void;
-  className?: string;
-  children: ReactNode;
-};
-
-export function TableSortHead({ sort, onSort, className, children }: TableSortHeadProps) {
-  const Arrow = sort === "ascending" ? ArrowUp : ArrowDown;
-  return (
-    <th
-      scope="col"
-      aria-sort={sort}
-      className={className}>
-      <button
-        type="button"
-        onClick={onSort}
-        className={sortClass(sort)}>
-        {children}
-        {sort !== "none" && (
-          <Arrow
-            aria-hidden="true"
-            className="size-3.5"
-          />
-        )}
-      </button>
-    </th>
-  );
-}
 
 export function sortClass(sort: TableSort) {
   return cx(

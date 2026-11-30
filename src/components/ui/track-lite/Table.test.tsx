@@ -1,39 +1,24 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
-import { Table, TableSortHead, type TableSort } from "./Table";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, it } from "vitest";
+import { Table } from "./Table";
 
 afterEach(cleanup);
 
-function head(sort: TableSort, onSort: () => void) {
-  return (
-    <Table>
-      <thead>
+it("Table with columns fixes its layout and gives each column its width, in order", () => {
+  render(
+    <Table
+      aria-label="Members"
+      columns={{ name: "40%", joined: "120px" }}>
+      <tbody>
         <tr>
-          <TableSortHead
-            sort={sort}
-            onSort={onSort}>
-            Priority
-          </TableSortHead>
+          <td>Sam Lee</td>
+          <td>Jan 12</td>
         </tr>
-      </thead>
-    </Table>
+      </tbody>
+    </Table>,
   );
-}
 
-it("a sortable heading is a button in a column header that calls onSort; only the sorted heading shows an arrow, with aria-sort giving the direction", () => {
-  const onSort = vi.fn();
-  const { rerender } = render(head("none", onSort));
-  const column = () => screen.getByRole("columnheader", { name: "Priority" });
-  expect(column().getAttribute("aria-sort")).toBe("none");
-  expect(column().querySelector("svg")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Priority" }));
-  expect(onSort).toHaveBeenCalledOnce();
-
-  rerender(head("ascending", onSort));
-  expect(column().getAttribute("aria-sort")).toBe("ascending");
-  expect(column().querySelector("svg")).not.toBeNull();
-
-  rerender(head("descending", onSort));
-  expect(column().getAttribute("aria-sort")).toBe("descending");
-  expect(column().querySelector("svg")).not.toBeNull();
+  const table = screen.getByRole("table", { name: "Members" });
+  expect(table.className).toContain("table-fixed");
+  expect([...table.querySelectorAll("col")].map((col) => col.style.width)).toEqual(["40%", "120px"]);
 });

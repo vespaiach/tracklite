@@ -165,14 +165,6 @@ export function SettingsGrid({ children }: { children: ReactNode }) {
   return <div className="grid gap-8 sm:grid-cols-2">{children}</div>;
 }
 
-export function SettingsInline({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-start gap-2.5 [&>:first-child]:w-[340px] [&>:first-child]:max-w-full [&>:last-child]:pt-5.5">
-      {children}
-    </div>
-  );
-}
-
 export function SettingsEmpty({
   children,
   action,

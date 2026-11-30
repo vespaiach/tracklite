@@ -4,13 +4,7 @@ import { formatExact, formatUpdated } from "./dates";
 
 const labelsShown = 2;
 
-export function LabelPills({
-  labels,
-  className = "tl-table__cell",
-}: {
-  labels: IssueLabel[];
-  className?: string;
-}) {
+export function LabelPills({ labels, className }: { labels: IssueLabel[]; className: string }) {
   const hidden = labels.slice(labelsShown);
   return (
     <span className={className}>
@@ -32,7 +26,7 @@ export function UpdatedAt({ at }: { at: string }) {
   return (
     <time
       dateTime={at}
-      className="tl-list-date"
+      className="font-mono text-id whitespace-nowrap text-ink-tertiary"
       title={`Updated ${formatExact(at)}`}>
       {formatUpdated(at)}
     </time>
@@ -49,7 +43,7 @@ export function assignedTo(assignees: MemberSummary[]) {
 
 export function Assignees({ assignees }: { assignees: MemberSummary[] }) {
   return (
-    <span className="tl-list-row__end">
+    <span className="flex items-center gap-2 justify-self-end">
       {assignees.length > 0 ? <AvatarStack members={assignees} /> : <Avatar title="Unassigned" />}
     </span>
   );

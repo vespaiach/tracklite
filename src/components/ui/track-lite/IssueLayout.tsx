@@ -164,16 +164,6 @@ export function Mention({ children, title }: { children: ReactNode; title?: stri
   );
 }
 
-export function IssueLink({ children, href = "#" }: { children: ReactNode; href?: string }) {
-  return (
-    <a
-      href={href}
-      className="tl-issue-link">
-      {children}
-    </a>
-  );
-}
-
 export type EditorProps = {
   value: string;
   mono?: boolean;
@@ -235,48 +225,6 @@ export function EditorNotice({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
-}
-
-export function EditorTool({
-  label,
-  children,
-  onClick,
-}: {
-  label: string;
-  children: ReactNode;
-  onClick?: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className="tl-editor-tool">
-      {children}
-    </button>
-  );
-}
-
-export function Feed({ children }: { children: ReactNode }) {
-  return <div className="tl-feed">{children}</div>;
-}
-
-export function FeedItem({ mark, children }: { mark?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="tl-feed-item">
-      <span className="tl-feed-item__mark">{mark ?? <span className="tl-feed-item__dot" />}</span>
-      {children}
-    </div>
-  );
-}
-
-export function FeedLine({ children }: { children: ReactNode }) {
-  return <div className="tl-feed-line">{children}</div>;
-}
-
-export function FeedTime({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx("tl-feed-time", className)}>{children}</span>;
 }
 
 export type CommentProps = {

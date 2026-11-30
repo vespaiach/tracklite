@@ -105,5 +105,5 @@ export function Swatches({ name, value, onChange, ...rest }: SwatchesProps) {
 }
 
 export function Mono({ children }: { children: ReactNode }) {
-  return <span className="tl-mono">{children}</span>;
+  return <span className="font-mono">{children}</span>;
 }

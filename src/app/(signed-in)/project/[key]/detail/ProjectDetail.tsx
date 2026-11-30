@@ -15,7 +15,7 @@ import {
   IssueEmpty,
   StatTile,
   StatTiles,
-  Status,
+  StatusIcon,
 } from "../../../../../components/ui/track-lite";
 import {
   type ActionResult,
@@ -163,7 +163,7 @@ function StatusTile({
     <StatTile
       href={`/project/${projectKey}/list?status=${status}`}
       label={`${name}, ${count} ${count === 1 ? "issue" : "issues"}. Open list view`}
-      icon={<Status status={kind} />}
+      icon={<StatusIcon status={kind} />}
       name={name}
       count={count}
     />

@@ -1,58 +1,12 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-html,
-body {
-  margin: 0;
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: var(--font-text);
-  font-size: var(--body-size);
-  line-height: var(--body-lh);
-  letter-spacing: var(--body-ls);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-::selection {
-  background: var(--primary-tint);
-}
 @layer base {
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.4px;
-    line-height: 1.2;
+  body {
+    @apply bg-canvas text-ink antialiased;
   }
-  a {
-    color: var(--text-link);
-    text-decoration: none;
-  }
-  a:hover {
-    color: var(--ink);
-  }
-  :focus {
-    outline: none;
+  ::selection {
+    @apply bg-accent-soft;
   }
   :focus-visible {
-    outline: 2px solid var(--primary-ring);
+    outline: 2px solid var(--color-accent);
     outline-offset: 1px;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 }
