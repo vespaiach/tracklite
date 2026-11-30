@@ -751,6 +751,7 @@ The spec gives the copy for these pages; these are the layout choices it leaves 
 - **Archived projects:** each one opens its board, read-only.
 - **Not found, no permission and empty pages:** one block of an outline icon, a heading, a line of body and up to two buttons, centred in the page (C42). The words are the spec's (STD-2, STD-4, REQ-041.4).
 - **List and My issues rows:** up to 2 labels, then "+N" (a board card shows 3, REQ-025).
+- **List view:** the filter bar (Status, Assignee, Priority and Label pickers, **Clear filters**, then the search box), then a table whose ID, Status, Priority and Last updated headings sort (REQ-039). The artboard's grouped list is not built (C1). Below 720px the table scrolls sideways rather than dropping columns.
 - **New issue:** a dialog with a title and an **Assignees** button (the same multi-select as the issue page, sent with the create; REQ-016.6), opened from **New issue** or a column's **+** (REQ-029). On success it goes to the new issue's page (D-37).
 
 ### 6.4 Issue page
