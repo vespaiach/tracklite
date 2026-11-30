@@ -8,10 +8,9 @@ import type { Member } from "../../../../infrastructure/identity/tables";
 import { findIssueById, findProject, listIssueComments, listLabels } from "../../../../queries";
 import { requestPathHeader } from "../../../../proxy";
 import { signedInPageMember } from "../../../_server/session";
-import { createIssue } from "../../project/[key]/actions";
 import { assignableMembers } from "../../project/[key]/project";
-import { ProjectHeader } from "../../project/[key]/ProjectHeader";
 import { createLabel, deleteComment, deleteIssue, editComment, postComment, updateIssue } from "./actions";
+import { IssueHeader } from "./IssueHeader";
 import { IssueView } from "./IssueView";
 
 export default async function IssuePage({ params }: PageProps<"/issue/[id]">) {
@@ -26,12 +25,11 @@ export default async function IssuePage({ params }: PageProps<"/issue/[id]">) {
 
   return (
     <>
-      <ProjectHeader
+      <IssueHeader
         project={project}
-        issue={{ id: issue.id, title: issue.title }}
-        admin={member.role === "admin"}
-        members={await assignableMembers()}
-        createIssue={createIssue}
+        issue={issue}
+        me={{ username: member.username, admin: member.role === "admin" }}
+        deleteIssue={deleteIssue}
       />
       <Region what="this issue">
         <IssueDetails
@@ -65,9 +63,7 @@ async function IssueDetails({ member, issue, project }: IssueDetailsProps) {
       project={project}
       labels={labels}
       members={members}
-      me={{ username: member.username, admin: member.role === "admin" }}
       updateIssue={updateIssue}
-      deleteIssue={deleteIssue}
       createLabel={createLabel}
       comments={
         <Region what="comments">

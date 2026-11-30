@@ -26,10 +26,9 @@ it("Comment shows the name, time, the edited mark and its actions in the head; I
   );
 
   const comment = screen.getByRole("article");
-  const head = comment.querySelector(".tl-comment__head") as HTMLElement;
+  const head = comment.firstElementChild as HTMLElement;
   expect(head.textContent).toBe("SLSam Lee2 days ago(edited)Comment options");
-  expect(head.lastElementChild?.classList.contains("tl-comment__actions")).toBe(true);
-  expect(comment.querySelector(".tl-prose")).toBeNull();
+  expect(head.lastElementChild?.textContent).toBe("Comment options");
   expect(screen.getByText("Console output").tagName).toBe("P");
 
   const title = screen.getByRole("textbox", { name: "Title" });

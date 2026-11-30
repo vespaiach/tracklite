@@ -133,10 +133,22 @@ export function Meta({ label, children }: { label: string; children: ReactNode }
   );
 }
 
+const proseClass = cx(
+  "min-w-0 font-sans text-body text-ink-body",
+  "[&>*]:m-0 [&>*+*]:mt-2 [&_a]:text-link [&_strong]:font-semibold [&_strong]:text-ink",
+  "[&_:is(h1,h2,h3,h4,h5,h6)]:mt-3 [&_:is(h1,h2,h3,h4,h5,h6)]:mb-1 [&_:is(h1,h2,h3,h4,h5,h6)]:text-heading [&_:is(h1,h2,h3,h4,h5,h6)]:text-ink",
+  "[&_:is(ul,ol)]:pl-5 [&_ul]:list-disc [&_ol]:list-decimal [&_li+li]:mt-0.5",
+  "[&_.contains-task-list]:list-none [&_.contains-task-list]:pl-0 [&_.task-list-item_input]:my-0 [&_.task-list-item_input]:mr-2 [&_.task-list-item_input]:ml-0 [&_.task-list-item_input]:accent-accent",
+  "[&_code]:rounded-xs [&_code]:bg-hover [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-ink",
+  "[&_pre]:rounded-md [&_pre]:border [&_pre]:border-line [&_pre]:bg-subtle [&_pre]:px-4 [&_pre]:py-3 [&_pre]:font-mono [&_pre]:text-[12.5px] [&_pre]:leading-normal [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere",
+  "[&_pre_code]:bg-transparent [&_pre_code]:p-0",
+  "[&_blockquote]:mx-0 [&_blockquote]:border-l-2 [&_blockquote]:border-line-strong [&_blockquote]:pl-3 [&_blockquote]:text-ink-secondary",
+);
+
 export function Prose({ className, ...rest }: ComponentProps<"div">) {
   return (
     <div
-      className={cx("tl-prose", className)}
+      className={cx(proseClass, className)}
       {...rest}
     />
   );
@@ -145,7 +157,7 @@ export function Prose({ className, ...rest }: ComponentProps<"div">) {
 export function Mention({ children, title }: { children: ReactNode; title?: string }) {
   return (
     <span
-      className="tl-mention"
+      className="rounded-xs bg-accent-soft px-[3px] font-medium whitespace-nowrap text-accent-text"
       title={title}>
       {children}
     </span>
@@ -186,20 +198,30 @@ export function Editor({
   textarea,
 }: EditorProps) {
   return (
-    <div className={cx("tl-editor", mono && "tl-editor--mono", invalid && "tl-editor--invalid")}>
-      <div className="tl-editor__field">
+    <div
+      className={cx(
+        "rounded-md border bg-raised font-sans focus-within:ring-1",
+        invalid
+          ? "border-danger focus-within:ring-danger"
+          : "border-line-strong focus-within:border-accent focus-within:ring-accent",
+      )}>
+      <div className="relative">
         <textarea
           rows={3}
           {...textarea}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
+          className={cx(
+            "m-0 box-border block min-h-16 w-full resize-none rounded-md border-0 bg-transparent p-3 text-ink-body outline-none placeholder:text-ink-faint",
+            mono ? "font-mono text-[12.5px] leading-[1.7]" : "font-sans text-body",
+          )}
         />
         {overlay}
       </div>
-      <div className="tl-editor__bar">
-        <div className="tl-editor__tools">{tools}</div>
-        <div className="tl-editor__submit">{submit}</div>
+      <div className="flex flex-wrap items-center gap-2 px-2 pt-1 pb-2">
+        <div className="flex min-w-0 items-center gap-2">{tools}</div>
+        <div className="ml-auto">{submit}</div>
       </div>
     </div>
   );
@@ -209,7 +231,7 @@ export function EditorNotice({ children }: { children: ReactNode }) {
   return (
     <div
       role="alert"
-      className="tl-editor__notice">
+      className="flex flex-wrap items-center gap-2">
       {children}
     </div>
   );
@@ -272,13 +294,14 @@ export function Comment({ id, highlighted, avatar, author, time, edited, actions
   return (
     <article
       id={id}
-      className={cx("tl-comment", highlighted && "tl-comment--highlighted")}>
-      <div className="tl-comment__head">
+      data-highlighted={highlighted || undefined}
+      className="grid min-w-0 gap-1.5 rounded-md border border-line bg-raised p-3 font-sans data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-accent">
+      <div className="flex min-h-6 min-w-0 items-center gap-2">
         {avatar}
-        <b>{author}</b>
-        <FeedTime>{time}</FeedTime>
-        {edited && <span className="tl-comment__edited">{edited}</span>}
-        {actions && <span className="tl-comment__actions">{actions}</span>}
+        <span className="min-w-0 truncate text-ui font-semibold text-ink">{author}</span>
+        <span className="shrink-0 text-caption text-ink-tertiary">{time}</span>
+        {edited && <span className="shrink-0 text-caption text-ink-tertiary">{edited}</span>}
+        {actions && <div className="ml-auto flex shrink-0 items-center gap-0.5">{actions}</div>}
       </div>
       {children}
     </article>
@@ -286,5 +309,5 @@ export function Comment({ id, highlighted, avatar, author, time, edited, actions
 }
 
 export function CommentList({ children }: { children: ReactNode }) {
-  return <div className="tl-comments">{children}</div>;
+  return <div className="grid gap-3">{children}</div>;
 }

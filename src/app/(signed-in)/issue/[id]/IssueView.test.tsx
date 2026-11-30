@@ -2,16 +2,15 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ActionResult, Issue, IssueLabel, Label, Me, ProjectSummary } from "../../../../contract";
-import { admin, alex, issue, memberOf, sam } from "../../../../test/client-app";
-import { done, refused, renderForm } from "../../../../test/forms";
+import { alex, issue, memberOf, sam } from "../../../../test/client-app";
+import { refused, renderForm } from "../../../../test/forms";
 import { type IssueChange, IssueView } from "./IssueView";
 
-const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
+const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 afterEach(() => {
   cleanup();
-  router.push.mockReset();
   router.refresh.mockReset();
 });
 
@@ -56,18 +55,14 @@ function applied(current: Issue, labels: Label[], { id: _id, ...change }: Change
 }
 
 function renderIssue({
-  me = sam,
   shown = issue(),
   labels = webLabels,
   update,
-  remove = () => done,
   onRefresh = () => {},
 }: {
-  me?: Me;
   shown?: Issue;
   labels?: Label[];
   update?: (change: Change) => Answer<Issue | null>;
-  remove?: () => Answer<null>;
   onRefresh?: (server: { issue: Issue; labels: Label[] }) => void;
 } = {}) {
   const server = { issue: shown, labels: [...labels] };
@@ -93,7 +88,6 @@ function renderIssue({
     server.labels.push(made);
     return answered<Label>({ ok: true, data: made });
   });
-  const deleteIssue = vi.fn(async (_issue: { id: string }) => answered(remove()));
   router.refresh.mockImplementation(() => {
     onRefresh(server);
     page.refresh();
@@ -108,29 +102,19 @@ function renderIssue({
         project={web}
         labels={server.labels}
         members={team}
-        me={{ username: me.username, admin: me.role === "admin" }}
         comments="The comment thread"
         updateIssue={updateIssue}
-        deleteIssue={deleteIssue}
         createLabel={createLabel}
       />
     );
   }
 
   renderForm(<RefreshingPage />);
-  return { updateIssue, createLabel, deleteIssue, server };
+  return { updateIssue, createLabel, server };
 }
 
 function changes(updateIssue: ReturnType<typeof renderIssue>["updateIssue"]) {
   return updateIssue.mock.calls.map(([{ id: _id, ...change }]) => change);
-}
-
-function deferredResult<Data>() {
-  let settle!: (result: ActionResult<Data>) => void;
-  const result = new Promise<ActionResult<Data>>((resolve) => {
-    settle = resolve;
-  });
-  return { answer: () => result, settle };
 }
 
 async function titleField() {
@@ -304,47 +288,7 @@ it("STD-9: a failed picker save shows the toast and keeps the old value", async 
   expect(screen.getByRole("button", { name: /^Priority/ }).textContent).toContain("High");
 });
 
-it("REQ-023, REQ-023.1: Cancel closes without deleting; confirming shows Deleting…, deletes and lands on the board", async () => {
-  const deletion = deferredResult<null>();
-  const { deleteIssue } = renderIssue({ remove: deletion.answer });
-
-  fireEvent.click(await screen.findByRole("button", { name: "Delete issue…" }));
-  fireEvent.click(
-    within(screen.getByRole("alertdialog", { name: "Delete WEB-42?" })).getByRole("button", {
-      name: "Cancel",
-    }),
-  );
-  expect(screen.queryByRole("alertdialog")).toBeNull();
-  expect(deleteIssue).not.toHaveBeenCalled();
-
-  fireEvent.click(screen.getByRole("button", { name: "Delete issue…" }));
-  const dialog = screen.getByRole("alertdialog", { name: "Delete WEB-42?" });
-  expect(
-    within(dialog).getByText(
-      "“Fix login button” and its comments will be deleted permanently. You can’t undo this.",
-    ),
-  ).toBeTruthy();
-  fireEvent.click(within(dialog).getByRole("button", { name: "Delete issue" }));
-
-  const busy = await within(dialog).findByRole("button", { name: "Deleting…" });
-  expect((busy as HTMLButtonElement).disabled).toBe(true);
-  deletion.settle(done);
-
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/project/WEB"));
-  expect(deleteIssue.mock.calls).toEqual([[{ id: "WEB-42" }]]);
-});
-
-it("REQ-023.2: a member who didn't create the issue sees no Delete option, while an admin does", async () => {
-  renderIssue({ me: alex });
-  await titleField();
-  expect(screen.queryByRole("button", { name: "Delete issue…" })).toBeNull();
-  cleanup();
-
-  renderIssue({ me: { ...admin, username: "jordan", fullName: "Jordan Diaz", initials: "JD" } });
-  expect(await screen.findByRole("button", { name: "Delete issue…" })).toBeTruthy();
-});
-
-it("REQ-013: an archived issue is read-only: title, pickers, labels, description and Delete", async () => {
+it("REQ-013: an archived issue is read-only: title, pickers, labels and description", async () => {
   renderIssue({
     shown: issue({ archived: true, labels: labelled("bug"), description: "Old text" }),
   });
@@ -353,7 +297,6 @@ it("REQ-013: an archived issue is read-only: title, pickers, labels, description
   expect(screen.getByText("In Progress")).toBeTruthy();
   expect(screen.queryByRole("textbox", { name: "Title" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^(Status|Priority|Assignee)/ })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Delete issue…" })).toBeNull();
 
   expect(screen.getByText("bug")).toBeTruthy();
   expect(screen.queryByRole("button", { name: /^Labels/ })).toBeNull();

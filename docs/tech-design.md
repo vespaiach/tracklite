@@ -732,7 +732,7 @@ Every signed-in screen sits in the same shell.
 - A settings gear (admins only).
 - **New issue**, hidden when the project is archived.
 
-An archived project's header shows an "Archived" badge, and no create or edit controls appear anywhere inside it (REQ-013).
+An archived project's header shows an "Archived" badge, and no create or edit controls appear anywhere inside it (REQ-013). Its board also shows a notice under the header, "{Name} is archived. Everything is read-only.", with an **Unarchive in settings** link for admins (T07; the artboard's archive date and archiver are left out, C30).
 
 **Phones (C44):** below the `md` breakpoint the sidebar becomes a drawer (a React Aria modal dialog named "Menu"), opened by **Open menu** at the start of every view header and closed by **Close menu**, Escape, a tap outside, a link, or a button that opens a dialog (such as **New project**). Below `sm`, the project views and **New issue** keep their accessible names but show icons only.
 
@@ -752,7 +752,7 @@ The spec gives the copy for these pages; these are the layout choices it leaves 
 - **Not found, no permission and empty pages:** one block of an outline icon, a heading, a line of body and up to two buttons, centred in the page (C42). The words are the spec's (STD-2, STD-4, REQ-041.4).
 - **List and My issues rows:** up to 2 labels, then "+N" (a board card shows 3, REQ-025).
 - **List view:** the filter bar (Status, Assignee, Priority and Label pickers, **Clear filters**, then the search box), then a table whose ID, Status, Priority and Last updated headings sort (REQ-039). The artboard's grouped list is not built (C1). Below 720px the table scrolls sideways rather than dropping columns.
-- **New issue:** a dialog with a title and an **Assignees** button (the same multi-select as the issue page, sent with the create; REQ-016.6), opened from **New issue** or a column's **+** (REQ-029). On success it goes to the new issue's page (D-37).
+- **New issue:** a dialog with a title and an **Assignees** button (the same multi-select as the issue page, sent with the create; REQ-016.6), opened from **New issue** or a column's **+** (REQ-029); from a **+**, "It starts in {status}." sits under the title. On success it goes to the new issue's page (D-37).
 
 ### 6.4 Issue page
 
@@ -760,15 +760,16 @@ The spec gives the copy for these pages; these are the layout choices it leaves 
 - **Main column:**
   - the description, shown formatted, with an **Edit** button that switches to a Markdown text area with **Save** and **Cancel** (STD-8 conflicts appear here);
   - the comments below it (REQ-032), then the comment box.
-- **Side panel:** Status, Priority, Assignees and Labels pickers (Assignees is a multi-select listing active members, filtered by name or username, where Enter adds the first match and each toggle saves the whole set; deactivated assignees are shown but not offered), each saving as soon as a value is chosen. A picker shows the new value once the server accepts it; on a failure it keeps the old value. Then "Created by {name}, {date}". **Delete issue** is in the header's **⋯** menu; after a delete, the app goes to the project's board. Below the `lg` breakpoint the panel moves above the title (C34). A comment's author sees pencil (edit) and trash (delete) icon buttons in its head instead of a **⋯** menu.
+- **Side panel:** Status, Priority, Assignees and Labels pickers (Assignees is a multi-select listing active members, filtered by name or username, where Enter adds the first match and each toggle saves the whole set; deactivated assignees are shown but not offered), each saving as soon as a value is chosen. A picker shows the new value once the server accepts it; on a failure it keeps the old value. Then "Created by {name}, {date}". **Delete issue** is in the header's **⋯** menu; after a delete, the app goes to the project's board. Below the `lg` breakpoint the panel moves above the title (C34). A comment's author sees pencil (**Edit comment**) and trash (**Delete comment**) icon buttons in its head instead of a **⋯** menu, and an admin sees the trash on anyone's comment. **Delete comment** asks "Delete this comment?" with "It’s removed for everyone. This can’t be undone." and the comment's text quoted.
 - **Mention suggestions (DATA-001):** typing `@` in the description editor or comment box opens a list of active members, filtered by username or name as the member types. Choosing one inserts `@username`.
-- **Server rendering (H17):** the project header (with the issue breadcrumb, whose project link is the leave-guard `Link`) renders above a `Region` for the issue; the comments are a `Region` of their own inside it, so a failed comment read leaves the fields editable (STD-11.1). `IssueView` and the shared `CommentThread` and `DescriptionEditor` (`src/components/`) get their data and actions as props; every successful action redraws the page through `refresh()`. A label save refused as `notFound` (REQ-020.4) and the description editor's **Reload** (STD-8) call `router.refresh()`; Reload takes the description once a newer version arrives. After a delete the page goes to the board with `router.push`, so the deleted issue's Not found never shows. `#comment-{id}` is read from `location.hash` once the thread mounts.
+- **Server rendering (H17):** the issue header (`IssueHeader`, client: the breadcrumb, whose links are the leave-guard `Link`, and the **⋯** menu with **Delete issue…**, which gets `deleteIssue` and works out from the issue and the member whether to show the menu) renders above a `Region` for the issue, so the header and **Open menu** stay when the region fails; the comments are a `Region` of their own inside it, so a failed comment read leaves the fields editable (STD-11.1). `IssueView` and the shared `CommentThread` and `DescriptionEditor` (`src/components/`) get their data and actions as props; every successful action redraws the page through `refresh()`. A label save refused as `notFound` (REQ-020.4) and the description editor's **Reload** (STD-8) call `router.refresh()`; Reload takes the description once a newer version arrives. After a delete the page goes to the board with `router.push`, so the deleted issue's Not found never shows. `#comment-{id}` is read from `location.hash` once the thread mounts.
 - **Unsaved text (REQ-035):** a comment box holding text, or a description editor (issue or project) with unsaved changes, asks before in-app links with `useLeaveGuard` and its REQ-035 message, and before closing or reloading the tab with `beforeunload` (1.7).
 
 ### 6.5 Board details
 
 - **Drag and drop:** React Aria Components' `GridList` with `useDragAndDrop`, one list per column, which allows reordering within a column and dropping into another. It comes with keyboard and screen-reader support for free, on top of the **⋯** menu that REQ-030 requires. The M5.1 spike confirmed it, including automatic scrolling near a column's edges (REQ-024); D-40 lists what the board must do to get there.
 - **Each column scrolls on its own** (REQ-024.3), with the header and counts fixed.
+- **Loading (STD-7):** the board's `Region` falls back to `BoardLoading`: the five column heads at once, then placeholder cards in a busy region after 300 ms.
 
 ### 6.6 Label colours
 
