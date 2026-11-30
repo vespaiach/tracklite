@@ -1,4 +1,4 @@
-import { Avatar, AvatarStack, PickerItem, Pill } from "../components/ui/track-lite";
+import { Avatar, AvatarStack, LabelTag, PickerItem, Tag } from "../components/ui/track-lite";
 import type { IssueLabel, MemberSummary } from "../contract";
 import { formatExact, formatUpdated } from "./dates";
 
@@ -15,18 +15,14 @@ export function LabelPills({
   return (
     <span className={className}>
       {labels.slice(0, labelsShown).map((label) => (
-        <Pill
+        <LabelTag
           key={label.id}
-          kind="label">
+          color={label.color}>
           {label.name}
-        </Pill>
+        </LabelTag>
       ))}
       {hidden.length > 0 && (
-        <Pill
-          kind="est"
-          title={hidden.map((label) => label.name).join(", ")}>
-          {`+${hidden.length}`}
-        </Pill>
+        <Tag title={hidden.map((label) => label.name).join(", ")}>{`+${hidden.length}`}</Tag>
       )}
     </span>
   );

@@ -3,55 +3,54 @@ import { cx } from "./cx";
 
 export type LogoProps = ComponentProps<"span"> & { size: "rail" | "signed-out" };
 
+const sizes = {
+  rail: { logo: "gap-2", mark: "size-5", word: "text-ui" },
+  "signed-out": { logo: "gap-2.5", mark: "size-9", word: "text-title-lg tracking-tight" },
+};
+
 export function Logo({ size, className, ...rest }: LogoProps) {
+  const look = sizes[size];
   return (
     <span
-      className={cx("tl-logo", `tl-logo--${size}`, className)}
+      className={cx("inline-flex items-center font-sans text-ink", look.logo, className)}
       {...rest}>
-      <LogoMark />
-      <span className="tl-logo__word">Tracklite</span>
+      <LogoMark className={look.mark} />
+      <span className={cx("font-semibold", look.word)}>Tracklite</span>
     </span>
   );
 }
 
-function LogoMark() {
+function LogoMark({ className }: { className: string }) {
   return (
     <svg
-      className="tl-logo__mark"
-      viewBox="0 0 48 48"
-      aria-hidden="true">
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={cx("shrink-0", className)}>
       <rect
-        className="tl-logo__shadow"
-        x="6"
-        y="15"
-        width="28"
+        width="24"
         height="24"
-        rx="1.5"
+        rx="6"
+        className="fill-accent"
       />
-      <g transform="rotate(-9 28 23)">
-        <rect
-          className="tl-logo__card"
-          x="14"
-          y="10"
-          width="28"
-          height="24"
-          rx="1.5"
-        />
-        <rect
-          className="tl-logo__line"
-          x="19"
-          y="16"
-          width="15"
-          height="4"
-        />
-        <rect
-          className="tl-logo__line tl-logo__line--faint"
-          x="19"
-          y="23"
-          width="9"
-          height="4"
-        />
-      </g>
+      <path
+        d="M6.5 9h11"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        className="stroke-on-accent"
+      />
+      <path
+        d="M6.5 15h6"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity=".7"
+        className="stroke-on-accent"
+      />
+      <circle
+        cx="16.5"
+        cy="15"
+        r="1.9"
+        className="fill-on-accent"
+      />
     </svg>
   );
 }

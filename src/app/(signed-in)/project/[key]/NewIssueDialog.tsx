@@ -43,8 +43,8 @@ export function NewIssueButton(props: NewIssueProps) {
         size="sm"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}>
-        <Plus size={12} />
-        New issue
+        <Plus className="size-3.5" />
+        <span className="max-sm:sr-only">New issue</span>
       </Button>
       {open && (
         <NewIssueDialog

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Button, Dialog, Field, Input, SettingsForm } from "../../components/ui/track-lite";
+import { Button, Dialog, Field, Input, Mono, SettingsForm } from "../../components/ui/track-lite";
 import { useFormAction } from "../../components/useFormAction";
 import type { FormAction } from "../../contract";
 import { loadPage } from "../../lib/load-page";
@@ -30,7 +30,11 @@ export function NewProjectDialog({ createProject, onClose }: NewProjectDialogPro
       onClose={onClose}
       actions={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            tone="ghost"
+            onClick={onClose}>
+            Cancel
+          </Button>
           <Button
             tone="primary"
             type="submit"
@@ -61,8 +65,7 @@ export function NewProjectDialog({ createProject, onClose }: NewProjectDialogPro
           error={error?.fields?.key}
           help={
             <>
-              2 to 5 letters. Issue IDs start with it, such as <span className="tl-table__mono">WEB-42</span>.
-              It can’t be changed later.
+              2 to 5 letters. Issue IDs start with it, such as <Mono>WEB-42</Mono>. It can’t be changed later.
             </>
           }>
           {(props) => (

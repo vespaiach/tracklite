@@ -9,5 +9,5 @@ it("SignedOutLayout shows the signed-out Logo in its banner", () => {
 
   const banner = screen.getByRole("banner");
   expect(banner.textContent).toBe("Tracklite");
-  expect(banner.querySelector(".tl-logo--signed-out")).toBeTruthy();
+  expect(banner.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
 });

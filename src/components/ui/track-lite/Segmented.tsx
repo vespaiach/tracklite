@@ -88,7 +88,7 @@ export function LinkTabs({ label, options, className }: LinkTabsProps) {
               {option.icon}
             </span>
           )}
-          {option.label}
+          <span className={option.icon ? "max-sm:sr-only" : undefined}>{option.label}</span>
         </Link>
       ))}
     </nav>

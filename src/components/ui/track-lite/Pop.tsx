@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, ChevronUp, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronsUpDown, Plus } from "lucide-react";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -81,6 +81,11 @@ function Check() {
   );
 }
 
+const railTriggerClass = cx(
+  "m-0 flex h-control-lg w-full min-w-0 cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-2",
+  "text-left font-sans text-ui font-medium text-ink outline-none hover:bg-hover aria-expanded:bg-hover focus-visible:shadow-focus",
+);
+
 export type MenuProps = {
   label: string;
   icon?: ReactNode;
@@ -118,15 +123,14 @@ export function Menu({
           aria-label={label}
           aria-describedby={describedBy}
           className={
-            rail ? "tl-rail-item" : buttonClass({ tone: variant, size: "sm", icon: text === undefined })
+            rail ? railTriggerClass : buttonClass({ tone: variant, size: "sm", icon: text === undefined })
           }>
           {text ?? icon}
           {rail && (
-            <span
+            <ChevronsUpDown
               aria-hidden="true"
-              className="tl-rail-item__end tl-rail-item__caret">
-              <ChevronUp size={12} />
-            </span>
+              className="ml-auto size-3.5 shrink-0 text-ink-tertiary"
+            />
           )}
         </AriaButton>
         <Popover

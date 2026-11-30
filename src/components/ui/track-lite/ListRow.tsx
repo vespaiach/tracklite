@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ChevronDown } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cx } from "./cx";
+import { Skeleton } from "./Skeleton";
 import { sortClass, type TableSort } from "./Table";
 
 export type CollapsibleListGroupProps = {
@@ -139,6 +140,80 @@ export function ListRowLink({ columns, href, label, onClick, children }: ListRow
       style={{ gridTemplateColumns: columns }}>
       {children}
     </a>
+  );
+}
+
+export type IssueRowLinkProps = {
+  href: string;
+  label: string;
+  priority: ReactNode;
+  id: string;
+  status: ReactNode;
+  title: string;
+  project?: string;
+  labels?: ReactNode;
+  assignees: ReactNode;
+  updated: ReactNode;
+};
+
+export function IssueRowLink({
+  href,
+  label,
+  priority,
+  id,
+  status,
+  title,
+  project,
+  labels,
+  assignees,
+  updated,
+}: IssueRowLinkProps) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      className={cx(rowLook, "flex items-center gap-2 px-4 hover:text-ink")}>
+      <span
+        aria-hidden="true"
+        className="flex shrink-0">
+        {priority}
+      </span>
+      <span className="min-w-13 shrink-0 font-mono text-id whitespace-nowrap text-ink-tertiary">{id}</span>
+      <span
+        aria-hidden="true"
+        className="flex shrink-0">
+        {status}
+      </span>
+      <span
+        title={title}
+        className="min-w-0 flex-1 truncate">
+        {title}
+      </span>
+      {project && (
+        <span
+          title={project}
+          className="hidden w-36 shrink-0 truncate text-caption text-ink-secondary sm:block">
+          {project}
+        </span>
+      )}
+      {labels && <span className="hidden shrink-0 items-center gap-1 sm:flex">{labels}</span>}
+      <span className="flex shrink-0">{assignees}</span>
+      <span className="shrink-0 text-right">{updated}</span>
+    </a>
+  );
+}
+
+export function ListRowSkeleton() {
+  return (
+    <div className="flex h-row items-center gap-2 border-b border-line-soft px-4">
+      <Skeleton className="w-4" />
+      <Skeleton className="w-12" />
+      <Skeleton className="w-full max-w-80" />
+      <Skeleton
+        round
+        className="ml-auto"
+      />
+    </div>
   );
 }
 

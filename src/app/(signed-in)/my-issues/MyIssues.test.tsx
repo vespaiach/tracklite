@@ -120,7 +120,9 @@ it('REQ-041.4: nothing assigned → "Nothing assigned to you. Open a project to 
   renderMyIssues([]);
 
   expect(
-    screen.getByRole("heading", { name: "Nothing assigned to you. Open a project to find or create issues." }),
+    screen.getByRole("heading", {
+      name: "Nothing assigned to you. Open a project to find or create issues.",
+    }),
   ).toBeTruthy();
   expect(groups()).toEqual([]);
 });
