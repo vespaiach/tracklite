@@ -1,14 +1,13 @@
 "use client";
 
-import { Ellipsis } from "lucide-react";
-import { useState } from "react";
-import { formatDate } from "../../../../client/dates";
-import { Link } from "../../../../components/leave-guard";
+import { Ellipsis, Lock, LockOpen, Mail, Plus, UserCog } from "lucide-react";
+import { useId, useState } from "react";
+import { formatDate, formatDay } from "../../../../client/dates";
 import {
   Avatar,
   Button,
-  buttonClass,
   Dialog,
+  EmptyState,
   Field,
   FormStatus,
   Input,
@@ -16,18 +15,19 @@ import {
   MenuItem,
   MenuSep,
   Mono,
-  SettingsActions,
-  SettingsEmpty,
   SettingsForm,
-  SettingsInline,
   SettingsLayout,
-  SettingsSection,
+  Tab,
   Table,
+  TabList,
+  TabPanel,
+  Tabs,
   Tag,
 } from "../../../../components/ui/track-lite";
 import { useActionCall } from "../../../../components/useActionCall";
 import { useFormAction } from "../../../../components/useFormAction";
-import type { ActionResult, Invitation, Me } from "../../../../contract";
+import type { ActionResult, Invitation, Me, MemberRow } from "../../../../contract";
+import { TableFrame } from "../SettingsTitle";
 
 type MemberChange = { username: string; role?: Me["role"]; deactivated?: boolean };
 
@@ -38,44 +38,113 @@ export type MembersActions = {
   updateMember: (change: MemberChange) => Promise<ActionResult<null>>;
 };
 
-type MembersProps = MembersActions & { you: string; members: Me[]; invitations: Invitation[] };
+type MembersProps = MembersActions & { you: string; members: MemberRow[]; invitations: Invitation[] };
 
 export function Members({ you, members, invitations, ...actions }: MembersProps) {
+  const [inviting, setInviting] = useState(false);
+  const [notice, setNotice] = useState<string>();
+
+  function openInvite() {
+    setNotice(undefined);
+    setInviting(true);
+  }
+
   return (
     <SettingsLayout wide>
-      <MembersSection
-        members={members}
-        you={you}
-        updateMember={actions.updateMember}
-      />
-      <InvitationsSection
-        invitations={invitations}
-        {...actions}
-      />
+      <div className="flex flex-wrap items-center gap-3">
+        {notice && <FormStatus>{notice}</FormStatus>}
+        <Button
+          tone="primary"
+          className="ml-auto"
+          onClick={openInvite}>
+          <Plus aria-hidden="true" />
+          Invite member
+        </Button>
+      </div>
+      <Tabs defaultSelectedKey="members">
+        <TabList label="Members">
+          <Tab
+            id="members"
+            count={members.length}>
+            Members
+          </Tab>
+          <Tab
+            id="invitations"
+            count={invitations.length}>
+            Invitations
+          </Tab>
+        </TabList>
+        <TabPanel id="members">
+          <MembersTable
+            members={members}
+            you={you}
+            updateMember={actions.updateMember}
+          />
+        </TabPanel>
+        <TabPanel id="invitations">
+          <InvitationsTable
+            invitations={invitations}
+            resendInvitation={actions.resendInvitation}
+            revokeInvitation={actions.revokeInvitation}
+            onResent={(email) => setNotice(`Invitation resent to ${email}.`)}
+            onInvite={openInvite}
+          />
+        </TabPanel>
+      </Tabs>
+      {inviting && (
+        <InviteDialog
+          createInvitation={actions.createInvitation}
+          onClose={() => setInviting(false)}
+          onSent={(email) => setNotice(`Invitation sent to ${email}.`)}
+        />
+      )}
     </SettingsLayout>
   );
 }
 
-function InviteForm({ createInvitation }: Pick<MembersActions, "createInvitation">) {
+type InviteDialogProps = Pick<MembersActions, "createInvitation"> & {
+  onClose: () => void;
+  onSent: (email: string) => void;
+};
+
+function InviteDialog({ createInvitation, onClose, onSent }: InviteDialogProps) {
+  const formId = useId();
   const [email, setEmail] = useState("");
-  const [sentTo, setSentTo] = useState<string>();
   const { error, submit, pending } = useFormAction(
     createInvitation,
     (invitation) => {
-      setEmail("");
-      setSentTo(invitation.email);
+      onClose();
+      onSent(invitation.email);
     },
     ["invalid"],
   );
 
   return (
-    <SettingsForm
-      aria-label="Invite by email"
-      onSubmit={(event) => {
-        setSentTo(undefined);
-        submit(event);
-      }}>
-      <SettingsInline>
+    <Dialog
+      open
+      title="Invite member"
+      onClose={onClose}
+      actions={
+        <>
+          <Button
+            tone="ghost"
+            onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            tone="primary"
+            type="submit"
+            form={formId}
+            disabled={pending}
+            aria-busy={pending || undefined}>
+            {!pending && <Mail aria-hidden="true" />}
+            {pending ? "Sending…" : "Send invitation"}
+          </Button>
+        </>
+      }>
+      <SettingsForm
+        id={formId}
+        onSubmit={submit}>
         <Field
           label="Email"
           help={
@@ -95,43 +164,36 @@ function InviteForm({ createInvitation }: Pick<MembersActions, "createInvitation
             />
           )}
         </Field>
-        <SettingsActions>
-          <Button
-            tone="primary"
-            type="submit"
-            disabled={pending}
-            aria-busy={pending || undefined}>
-            {pending ? "Sending…" : "Send invitation"}
-          </Button>
-          {sentTo && <FormStatus>Invitation sent to {sentTo}.</FormStatus>}
-        </SettingsActions>
-      </SettingsInline>
-    </SettingsForm>
+      </SettingsForm>
+    </Dialog>
   );
 }
 
 const invitationStates = {
-  pending: { label: "Pending", tag: "neutral", when: "Expires" },
-  bounced: { label: "Bounced", tag: "warning", when: "Expires" },
-  expired: { label: "Expired", tag: "neutral", when: "Expired" },
+  pending: { label: "Pending", tag: "warning", when: "Expires" },
+  bounced: { label: "Bounced", tag: "danger", when: "Expires" },
+  expired: { label: "Expired", tag: "danger", when: "Expired" },
 } as const;
 
-type InvitationsSectionProps = Omit<MembersActions, "updateMember"> & { invitations: Invitation[] };
+type InvitationsTableProps = Pick<MembersActions, "resendInvitation" | "revokeInvitation"> & {
+  invitations: Invitation[];
+  onResent: (email: string) => void;
+  onInvite: () => void;
+};
 
-function InvitationsSection({
+function InvitationsTable({
   invitations,
-  createInvitation,
   resendInvitation,
   revokeInvitation,
-}: InvitationsSectionProps) {
+  onResent,
+  onInvite,
+}: InvitationsTableProps) {
   const call = useActionCall();
-  const [resentTo, setResentTo] = useState<string>();
   const [pendingRevoke, setPendingRevoke] = useState<Invitation>();
   const [revoking, setRevoking] = useState(false);
 
   async function resend(invitation: Invitation) {
-    setResentTo(undefined);
-    if (await call(() => resendInvitation({ id: invitation.id }))) setResentTo(invitation.email);
+    if (await call(() => resendInvitation({ id: invitation.id }))) onResent(invitation.email);
   }
 
   async function revoke(invitation: Invitation) {
@@ -141,23 +203,22 @@ function InvitationsSection({
     setPendingRevoke(undefined);
   }
 
+  if (invitations.length === 0) {
+    return (
+      <EmptyState
+        icon={<Mail />}
+        title="No open invitations"
+        actions={<Button onClick={onInvite}>Invite member</Button>}
+      />
+    );
+  }
+
   return (
-    <SettingsSection
-      title="Invitations"
-      count={invitations.length}
-      status={resentTo && <FormStatus>Invitation resent to {resentTo}.</FormStatus>}
-      action={
-        <Link
-          href="/settings/notifications"
-          className={buttonClass({ size: "sm" })}>
-          Notification status
-        </Link>
-      }>
-      <InviteForm createInvitation={createInvitation} />
-      {invitations.length === 0 ? (
-        <SettingsEmpty>No open invitations. Invite someone by email above.</SettingsEmpty>
-      ) : (
-        <Table aria-label="Invitations">
+    <>
+      <TableFrame>
+        <Table
+          aria-label="Invitations"
+          minWidth="640px">
           <thead>
             <tr>
               <th scope="col">Email</th>
@@ -173,20 +234,28 @@ function InvitationsSection({
               const state = invitationStates[invitation.state];
               return (
                 <tr key={invitation.id}>
-                  <td>{invitation.email}</td>
-                  <td>{invitation.invitedBy.fullName}</td>
+                  <td className="font-medium">{invitation.email}</td>
                   <td>
-                    <div className="tl-table__who">
+                    <span className="inline-flex items-center gap-1.5 text-ink-secondary">
+                      <Avatar
+                        member={invitation.invitedBy}
+                        size={16}
+                      />
+                      {invitation.invitedBy.fullName}
+                    </span>
+                  </td>
+                  <td>
+                    <span className="flex items-center gap-2">
                       <Tag tone={state.tag}>{state.label}</Tag>
                       <time
-                        className="tl-table__note"
+                        className="text-caption text-ink-tertiary"
                         dateTime={invitation.expiresAt}>
                         {`${state.when} ${formatDate(invitation.expiresAt)}`}
                       </time>
-                    </div>
+                    </span>
                   </td>
-                  <td className="tl-table__end">
-                    {invitation.state !== "pending" && (
+                  <td>
+                    <span className="flex justify-end gap-1">
                       <Button
                         size="sm"
                         tone="ghost"
@@ -194,27 +263,21 @@ function InvitationsSection({
                         onClick={() => resend(invitation)}>
                         Resend
                       </Button>
-                    )}
-                    <Menu
-                      label={`Actions for ${invitation.email}`}
-                      icon={<ActionsIcon />}
-                      onAction={(key) =>
-                        key === "resend" ? resend(invitation) : setPendingRevoke(invitation)
-                      }>
-                      {invitation.state === "pending" && <MenuItem id="resend">Resend</MenuItem>}
-                      <MenuItem
-                        id="revoke"
-                        danger>
-                        Revoke…
-                      </MenuItem>
-                    </Menu>
+                      <Button
+                        size="sm"
+                        tone="danger"
+                        aria-label={`Revoke invitation to ${invitation.email}`}
+                        onClick={() => setPendingRevoke(invitation)}>
+                        Revoke
+                      </Button>
+                    </span>
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </Table>
-      )}
+      </TableFrame>
       {pendingRevoke && (
         <Confirmation
           title="Revoke invitation?"
@@ -225,28 +288,24 @@ function InvitationsSection({
           onConfirm={() => revoke(pendingRevoke)}
         />
       )}
-    </SettingsSection>
+    </>
   );
 }
 
-function ActionsIcon() {
-  return <Ellipsis size={15} />;
-}
+type MembersTableProps = Pick<MembersActions, "updateMember"> & { members: MemberRow[]; you: string };
 
-type MembersSectionProps = Pick<MembersActions, "updateMember"> & { members: Me[]; you: string };
-
-function MembersSection({ members, you, updateMember }: MembersSectionProps) {
+function MembersTable({ members, you, updateMember }: MembersTableProps) {
   const call = useActionCall();
-  const [deactivating, setDeactivating] = useState<Me>();
+  const [deactivating, setDeactivating] = useState<MemberRow>();
   const [updating, setUpdating] = useState(false);
 
-  async function update(member: Me, change: Omit<MemberChange, "username">) {
+  async function update(member: MemberRow, change: Omit<MemberChange, "username">) {
     setUpdating(true);
     await call(() => updateMember({ username: member.username, ...change }));
     setUpdating(false);
   }
 
-  function act(member: Me, action: string) {
+  function act(member: MemberRow, action: string) {
     if (action === "deactivate") setDeactivating(member);
     if (action === "reactivate") update(member, { deactivated: false });
     if (action === "make-admin") update(member, { role: "admin" });
@@ -254,73 +313,53 @@ function MembersSection({ members, you, updateMember }: MembersSectionProps) {
   }
 
   return (
-    <SettingsSection
-      title="Members"
-      count={members.length}>
-      <Table
-        aria-label="Members"
-        columns={{ name: "auto", username: "110px", email: "auto", role: "90px", actions: "100px" }}>
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Username</th>
-            <th scope="col">Email</th>
-            <th scope="col">Role</th>
-            <th scope="col">
-              <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {members.map((member) => (
-            <tr
-              key={member.username}
-              className={member.deactivated ? "tl-table__muted" : undefined}>
-              <td>
-                <div className="tl-table__who">
-                  <Avatar member={member} />
-                  <span>
-                    {member.fullName}
-                    {member.deactivated && " (deactivated)"}
-                    {member.username === you && <span className="tl-table__muted"> (you)</span>}
-                  </span>
-                </div>
-              </td>
-              <td className="tl-table__mono">{member.username}</td>
-              <td>{member.email}</td>
-              <td>
-                <Tag tone={member.role === "admin" ? "accent" : "neutral"}>
-                  {member.role === "admin" ? "Admin" : "Member"}
-                </Tag>
-              </td>
-              <td className="tl-table__end">
-                <Menu
-                  label={`Actions for ${member.fullName}`}
-                  icon={<ActionsIcon />}
-                  onAction={(key) => act(member, String(key))}>
-                  {member.deactivated ? (
-                    <MenuItem id="reactivate">Reactivate</MenuItem>
-                  ) : (
-                    <>
-                      {member.role === "admin" ? (
-                        <MenuItem id="remove-admin">Remove admin</MenuItem>
-                      ) : (
-                        <MenuItem id="make-admin">Make admin</MenuItem>
-                      )}
-                      <MenuSep />
-                      <MenuItem
-                        id="deactivate"
-                        danger>
-                        Deactivate
-                      </MenuItem>
-                    </>
-                  )}
-                </Menu>
-              </td>
+    <>
+      <TableFrame>
+        <Table
+          aria-label="Members"
+          minWidth="720px">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Joined</th>
+              <th scope="col">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {members.map((member) => (
+              <tr
+                key={member.username}
+                className={member.deactivated ? "text-ink-tertiary" : undefined}>
+                <td>
+                  <MemberName
+                    member={member}
+                    you={member.username === you}
+                  />
+                </td>
+                <td className="text-ink-secondary">{member.email}</td>
+                <td>
+                  <Tag tone={member.role === "admin" ? "accent" : "neutral"}>
+                    {member.role === "admin" ? "Admin" : "Member"}
+                  </Tag>
+                </td>
+                <td className="text-ink-secondary">
+                  <time dateTime={member.joinedAt}>{formatDay(member.joinedAt)}</time>
+                </td>
+                <td className="text-right">
+                  <MemberMenu
+                    member={member}
+                    onAction={(action) => act(member, action)}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableFrame>
       {deactivating && (
         <Confirmation
           title={`Deactivate ${deactivating.fullName}?`}
@@ -334,7 +373,59 @@ function MembersSection({ members, you, updateMember }: MembersSectionProps) {
           }}
         />
       )}
-    </SettingsSection>
+    </>
+  );
+}
+
+function MemberName({ member, you }: { member: MemberRow; you: boolean }) {
+  return (
+    <span className="flex items-center gap-2">
+      <Avatar member={member} />
+      <span className="font-medium">{member.fullName}</span>
+      {member.deactivated && <span className="text-ink-tertiary">(deactivated)</span>}
+      <span className="text-ink-tertiary">@{member.username}</span>
+      {you && <Tag>You</Tag>}
+    </span>
+  );
+}
+
+function MemberMenu({ member, onAction }: { member: MemberRow; onAction: (action: string) => void }) {
+  return (
+    <Menu
+      label={`Actions for ${member.fullName}`}
+      icon={<Ellipsis size={15} />}
+      onAction={(key) => onAction(String(key))}>
+      {member.deactivated ? (
+        <MenuItem
+          id="reactivate"
+          icon={<LockOpen />}>
+          Reactivate
+        </MenuItem>
+      ) : (
+        <>
+          {member.role === "admin" ? (
+            <MenuItem
+              id="remove-admin"
+              icon={<UserCog />}>
+              Remove admin
+            </MenuItem>
+          ) : (
+            <MenuItem
+              id="make-admin"
+              icon={<UserCog />}>
+              Make admin
+            </MenuItem>
+          )}
+          <MenuSep />
+          <MenuItem
+            id="deactivate"
+            icon={<Lock />}
+            danger>
+            Deactivate…
+          </MenuItem>
+        </>
+      )}
+    </Menu>
   );
 }
 

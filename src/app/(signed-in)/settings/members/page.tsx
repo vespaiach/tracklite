@@ -1,5 +1,5 @@
 import { Region } from "../../../../components/region/Region";
-import type { Me } from "../../../../contract";
+import type { MemberRow } from "../../../../contract";
 import type { Member } from "../../../../infrastructure/identity/tables";
 import { listInvitations, listMembers } from "../../../../queries";
 import { signedInPageMember } from "../../../_server/session";
@@ -30,7 +30,7 @@ async function MembersAndInvitations({ member }: { member: Member }) {
   return (
     <Members
       you={member.username}
-      members={members as Me[]}
+      members={members as MemberRow[]}
       invitations={invitations}
       createInvitation={createInvitation}
       resendInvitation={resendInvitation}
