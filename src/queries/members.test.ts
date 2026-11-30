@@ -37,18 +37,23 @@ it("REQ-007.2, REQ-008.2: members get every member, a deactivated one marked and
   expect(rowFor(list, reactivated.username)).toMatchObject({ deactivated: false });
 });
 
-it("REQ-051: admins get every member with email and role", async () => {
-  const sam = await createMember({ fullName: "Sam Lee", role: "admin" });
+it("REQ-051, REQ-051.4: admins get every member with email, role and the day they joined", async () => {
+  const nina = await createMember({
+    fullName: "Nina Ross",
+    role: "admin",
+    createdAt: new Date("2026-01-12T15:00:00.000Z"),
+  });
 
   const list = await listAs("admin");
 
-  expect(rowFor(list, sam.username)).toEqual({
-    username: sam.username,
-    fullName: "Sam Lee",
-    initials: "SL",
+  expect(rowFor(list, nina.username)).toEqual({
+    username: nina.username,
+    fullName: "Nina Ross",
+    initials: "NR",
     deactivated: false,
-    email: sam.email,
+    email: nina.email,
     role: "admin",
+    joinedAt: "2026-01-12T15:00:00.000Z",
   });
 });
 

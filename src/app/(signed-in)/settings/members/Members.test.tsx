@@ -1,20 +1,22 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { ActionResult, Invitation, Me } from "../../../../contract";
+import type { ActionResult, Invitation, MemberRow } from "../../../../contract";
 import { alex, sam } from "../../../../test/client-app";
 import { refused, renderForm, sentFields } from "../../../../test/forms";
 import { Members, type MembersActions } from "./Members";
 
 afterEach(cleanup);
 
-const admin: Me = { ...sam, role: "admin" };
-const jo: Me = {
+const admin: MemberRow = { ...sam, role: "admin", joinedAt: "2026-01-12T15:00:00.000Z" };
+const alexRow: MemberRow = { ...alex, joinedAt: "2026-03-30T15:00:00.000Z" };
+const jo: MemberRow = {
   username: "jo",
   fullName: "Jo Park",
   initials: "JP",
   deactivated: true,
   email: "jo@acme.com",
   role: "member",
+  joinedAt: "2026-02-08T15:00:00.000Z",
 };
 const samSummary = { username: "sam", fullName: "Sam Lee", initials: "SL", deactivated: false };
 
@@ -53,9 +55,9 @@ function stubActions(overrides: Partial<MembersActions> = {}) {
 
 function renderMembers({
   invitations = [priya, dev, lee],
-  members = [alex, jo, admin],
+  members = [alexRow, jo, admin],
   ...overrides
-}: Partial<MembersActions> & { invitations?: Invitation[]; members?: Me[] } = {}) {
+}: Partial<MembersActions> & { invitations?: Invitation[]; members?: MemberRow[] } = {}) {
   const actions = stubActions(overrides);
   const view = renderForm(
     <Members
@@ -79,13 +81,22 @@ function row(tableName: string, text: string | RegExp) {
   return found;
 }
 
+function showInvitations() {
+  fireEvent.click(screen.getByRole("tab", { name: /^Invitations/ }));
+}
+
+function inviteDialog() {
+  return screen.getByRole("dialog", { name: "Invite member" });
+}
+
 function emailField() {
-  return screen.getByLabelText("Email") as HTMLInputElement;
+  return within(inviteDialog()).getByLabelText("Email") as HTMLInputElement;
 }
 
 function invite(email: string) {
+  if (!screen.queryByRole("dialog")) fireEvent.click(screen.getByRole("button", { name: "Invite member" }));
   fireEvent.change(emailField(), { target: { value: email } });
-  fireEvent.click(screen.getByRole("button", { name: "Send invitation" }));
+  fireEvent.click(within(inviteDialog()).getByRole("button", { name: "Send invitation" }));
 }
 
 async function openMenu(name: string) {
@@ -98,77 +109,81 @@ async function choose(name: string, action: string) {
   fireEvent.click(within(menu).getByRole("menuitem", { name: action }));
 }
 
-function section(name: string) {
-  return screen.getByRole("region", { name: new RegExp(`^${name}`) });
-}
-
 function menuItems(menu: HTMLElement) {
   return within(menu)
     .getAllByRole("menuitem")
     .map((item) => item.textContent);
 }
 
-it('REQ-051.1, REQ-051: an admin sees Members then Invitations with counts, every member with their role, "(you)" and "(deactivated)" in the name, a Pending invitation with Resend and Revoke… in its menu, and Expired and Bounced ones with Resend beside the menu', async () => {
+it("REQ-051.1, REQ-051, C40: an admin sees Members and Invitations tabs with counts, every member with username, email and role, You and (deactivated) by the name, and each open invitation with its state, sender, expiry, Resend and Revoke", () => {
   renderMembers();
 
+  expect(screen.getByRole("tab", { name: "Members 3" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "Invitations 3" })).toBeTruthy();
   const samRow = row("Members", /Sam Lee/);
-  const [membersHead, invitationsHead] = screen.getAllByRole("heading", { level: 2 });
-  expect(membersHead.textContent).toBe("Members3");
-  expect(invitationsHead.textContent).toBe("Invitations3");
-  expect(within(section("Invitations")).getByLabelText("Email")).toBeTruthy();
-  expect(within(table("Members")).queryByRole("columnheader", { name: "Status" })).toBeNull();
-
-  expect(within(samRow).getByText("(you)")).toBeTruthy();
-  expect(within(samRow).getByText("sam")).toBeTruthy();
+  expect(within(samRow).getByText("You")).toBeTruthy();
+  expect(within(samRow).getByText("@sam")).toBeTruthy();
   expect(within(samRow).getByText("sam@acme.com")).toBeTruthy();
   expect(within(samRow).getByText("Admin")).toBeTruthy();
-  const alexRow = row("Members", "Alex Kim");
-  expect(within(alexRow).getByText("Member")).toBeTruthy();
-  expect(within(alexRow).queryByText("(you)")).toBeNull();
+  const alexKim = row("Members", "Alex Kim");
+  expect(within(alexKim).getByText("Member")).toBeTruthy();
+  expect(within(alexKim).queryByText("You")).toBeNull();
   const joRow = row("Members", /Jo Park/);
-  expect(within(joRow).getByText("Member")).toBeTruthy();
   expect(within(joRow).getByText(/\(deactivated\)/)).toBeTruthy();
-  expect(within(joRow).queryByText("Deactivated")).toBeNull();
 
-  const priyaRow = row("Invitations", "priya@acme.com");
-  expect(within(priyaRow).getByText("Pending")).toBeTruthy();
-  expect(within(priyaRow).getByText("Sam Lee")).toBeTruthy();
-  expect(within(priyaRow).queryByRole("button", { name: "Resend invitation to priya@acme.com" })).toBeNull();
-  expect(menuItems(await openMenu("priya@acme.com"))).toEqual(["Resend", "Revoke…"]);
-  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  showInvitations();
 
-  const devRow = row("Invitations", "dev@acme.com");
-  expect(within(devRow).getByText("Bounced")).toBeTruthy();
-  expect(within(devRow).getByRole("button", { name: "Resend invitation to dev@acme.com" })).toBeTruthy();
-  const leeRow = row("Invitations", "lee@acme.com");
-  expect(within(leeRow).getByText("Expired")).toBeTruthy();
-  expect(within(leeRow).getByRole("button", { name: "Resend invitation to lee@acme.com" })).toBeTruthy();
-  expect(menuItems(await openMenu("lee@acme.com"))).toEqual(["Revoke…"]);
+  for (const [email, state, expiry] of [
+    ["priya@acme.com", "Pending", "Expires Oct 12"],
+    ["dev@acme.com", "Bounced", "Expires Oct 10"],
+    ["lee@acme.com", "Expired", "Expired Sep 30"],
+  ]) {
+    const open = row("Invitations", email);
+    expect(within(open).getByText(state)).toBeTruthy();
+    expect(within(open).getByText("Sam Lee")).toBeTruthy();
+    expect(within(open).getByText(new RegExp(`^${expiry}`))).toBeTruthy();
+    expect(within(open).getByRole("button", { name: `Resend invitation to ${email}` })).toBeTruthy();
+    expect(within(open).getByRole("button", { name: `Revoke invitation to ${email}` })).toBeTruthy();
+  }
 });
 
-it("REQ-053: the Invitations section links to Notification status", () => {
-  renderMembers();
+it("REQ-051.4: Nina, who joined on Jan 12, 2026, shows Joined Jan 12, 2026", () => {
+  const nina: MemberRow = {
+    username: "nina",
+    fullName: "Nina Ross",
+    initials: "NR",
+    deactivated: false,
+    email: "nina@acme.com",
+    role: "member",
+    joinedAt: "2026-01-12T15:00:00.000Z",
+  };
+  renderMembers({ members: [nina, admin] });
 
-  const link = within(section("Invitations")).getByRole("link", { name: "Notification status" });
-  expect(link.getAttribute("href")).toBe("/settings/notifications");
+  const headers = within(table("Members"))
+    .getAllByRole("columnheader")
+    .map((header) => header.textContent);
+  const joined = headers.indexOf("Joined");
+  expect(joined).toBeGreaterThan(-1);
+  const cells = within(row("Members", "Nina Ross")).getAllByRole("cell");
+  expect(cells[joined].textContent).toBe("Jan 12, 2026");
 });
 
-it("REQ-051.3, REQ-001: resending an expired invitation confirms it; a Pending one resends from its menu", async () => {
+it("REQ-051.3, REQ-001: Resend renews an expired or a pending invitation and confirms it", async () => {
   const { resendInvitation } = renderMembers();
+  showInvitations();
 
   fireEvent.click(screen.getByRole("button", { name: "Resend invitation to lee@acme.com" }));
 
   expect(await screen.findByText("Invitation resent to lee@acme.com.")).toBeTruthy();
   expect(resendInvitation).toHaveBeenLastCalledWith({ id: "inv-lee" });
 
-  await choose("priya@acme.com", "Resend");
+  fireEvent.click(screen.getByRole("button", { name: "Resend invitation to priya@acme.com" }));
 
   expect(await screen.findByText("Invitation resent to priya@acme.com.")).toBeTruthy();
   expect(resendInvitation).toHaveBeenLastCalledWith({ id: "inv-priya" });
 });
 
-it("REQ-001.1, STD-5: Send invitation is disabled while sending, then sends the email, clears the field and confirms", async () => {
+it("REQ-001.1, STD-5, C40: Invite member opens a dialog whose Send invitation is disabled while sending, then sends the email, closes and confirms", async () => {
   let settle!: (result: ActionResult<Invitation>) => void;
   const createInvitation = vi.fn(
     (_form: FormData) =>
@@ -180,7 +195,7 @@ it("REQ-001.1, STD-5: Send invitation is disabled while sending, then sends the 
 
   invite("nina@acme.com");
 
-  const sending = await screen.findByRole("button", { name: "Sending…" });
+  const sending = await within(inviteDialog()).findByRole("button", { name: "Sending…" });
   expect((sending as HTMLButtonElement).disabled).toBe(true);
 
   await act(async () =>
@@ -188,7 +203,7 @@ it("REQ-001.1, STD-5: Send invitation is disabled while sending, then sends the 
   );
 
   expect(await screen.findByText("Invitation sent to nina@acme.com.")).toBeTruthy();
-  expect(emailField().value).toBe("");
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(sentFields(createInvitation)).toEqual({ email: "nina@acme.com" });
 });
 
@@ -219,7 +234,7 @@ it("REQ-001, REQ-001.2, REQ-001.6: a refused email shows beside the field and ke
   expect(emailField().getAttribute("aria-invalid")).toBe("true");
 });
 
-it("REQ-001.7: a failed send shows the STD-6 toast and keeps the address", async () => {
+it("REQ-001.7: a failed send shows the STD-6 toast and keeps the dialog and the address", async () => {
   renderMembers({
     createInvitation: vi.fn(async () => refused("unavailable", sendFailed) as ActionResult<Invitation>),
   });
@@ -233,8 +248,11 @@ it("REQ-001.7: a failed send shows the STD-6 toast and keeps the address", async
 
 it("REQ-001.4: Revoke asks first; Cancel sends nothing; confirming revokes and closes the dialog", async () => {
   const { revokeInvitation } = renderMembers();
+  showInvitations();
+  const revokePriya = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Revoke invitation to priya@acme.com" }));
 
-  await choose("priya@acme.com", "Revoke…");
+  revokePriya();
 
   const cancelled = await screen.findByRole("dialog", { name: "Revoke invitation?" });
   expect(within(cancelled).getByText("The link sent to priya@acme.com will stop working.")).toBeTruthy();
@@ -243,7 +261,7 @@ it("REQ-001.4: Revoke asks first; Cancel sends nothing; confirming revokes and c
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(revokeInvitation).not.toHaveBeenCalled();
 
-  await choose("priya@acme.com", "Revoke…");
+  revokePriya();
   const dialog = await screen.findByRole("dialog", { name: "Revoke invitation?" });
   fireEvent.click(within(dialog).getByRole("button", { name: "Revoke invitation" }));
 
@@ -251,10 +269,10 @@ it("REQ-001.4: Revoke asks first; Cancel sends nothing; confirming revokes and c
   expect(revokeInvitation).toHaveBeenCalledExactlyOnceWith({ id: "inv-priya" });
 });
 
-it('REQ-007: Deactivate asks "Alex Kim will be signed out and can\'t sign in until reactivated."; Cancel sends nothing; confirming deactivates them', async () => {
+it('REQ-007: Deactivate… asks "Alex Kim will be signed out and can\'t sign in until reactivated."; Cancel sends nothing; confirming deactivates them', async () => {
   const { updateMember } = renderMembers();
 
-  await choose("Alex Kim", "Deactivate");
+  await choose("Alex Kim", "Deactivate…");
 
   const cancelled = await screen.findByRole("dialog", { name: "Deactivate Alex Kim?" });
   expect(
@@ -265,7 +283,7 @@ it('REQ-007: Deactivate asks "Alex Kim will be signed out and can\'t sign in unt
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(updateMember).not.toHaveBeenCalled();
 
-  await choose("Alex Kim", "Deactivate");
+  await choose("Alex Kim", "Deactivate…");
   const dialog = await screen.findByRole("dialog", { name: "Deactivate Alex Kim?" });
   fireEvent.click(within(dialog).getByRole("button", { name: "Deactivate" }));
 
@@ -285,7 +303,9 @@ it("REQ-008: Reactivate needs no confirmation and is a deactivated member's only
 });
 
 it("REQ-052: Make admin and Remove admin send the new role", async () => {
-  const { updateMember } = renderMembers({ members: [alex, { ...jo, deactivated: false, role: "admin" }] });
+  const { updateMember } = renderMembers({
+    members: [alexRow, { ...jo, deactivated: false, role: "admin" }],
+  });
 
   await choose("Alex Kim", "Make admin");
   await waitFor(() => expect(updateMember).toHaveBeenLastCalledWith({ username: "alex", role: "admin" }));
@@ -311,9 +331,15 @@ it('REQ-007.3, STD-9.3: the last-admin refusal shows "There must be at least one
   expect(await screen.findByText("Couldn’t save. Try again.")).toBeTruthy();
 });
 
-it("STD-7: with no open invitations, the empty state names the next action", () => {
+it("STD-7, C42: with no open invitations, the Invitations tab shows the empty block, whose Invite member opens the dialog", () => {
   renderMembers({ invitations: [] });
+  showInvitations();
 
-  expect(screen.getByText("No open invitations. Invite someone by email above.")).toBeTruthy();
+  const panel = screen.getByRole("tabpanel");
+  expect(within(panel).getByRole("heading", { name: "No open invitations" })).toBeTruthy();
   expect(screen.queryByRole("table", { name: "Invitations" })).toBeNull();
+
+  fireEvent.click(within(panel).getByRole("button", { name: "Invite member" }));
+
+  expect(inviteDialog()).toBeTruthy();
 });

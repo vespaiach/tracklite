@@ -13,6 +13,8 @@ export type Me = {
 
 export type MemberSummary = Pick<Me, "username" | "fullName" | "initials" | "deactivated">;
 
+export type MemberRow = Me & { joinedAt: string };
+
 export type Invitation = {
   id: string;
   email: string;
