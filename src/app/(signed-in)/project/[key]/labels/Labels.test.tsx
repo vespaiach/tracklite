@@ -61,10 +61,16 @@ function labelList() {
   return screen.getByRole("list", { name: "Labels" });
 }
 
+function labelNames() {
+  return within(labelList())
+    .getAllByRole("listitem")
+    .map((item) => item.firstElementChild?.textContent);
+}
+
 function row(name: string) {
   const found = within(labelList())
     .getAllByRole("listitem")
-    .find((item) => within(item).queryByText(name, { selector: ".tl-pill" }));
+    .find((item) => item.firstElementChild?.textContent === name);
   if (!found) throw new Error(`No row for ${name}`);
   return found;
 }
@@ -74,42 +80,31 @@ function openCreate() {
   return screen.getByRole("form", { name: "New label" });
 }
 
-async function openActions(name: string) {
-  fireEvent.click(screen.getByRole("button", { name: `Actions for ${name}` }));
-  return screen.findByRole("menu");
+function openEdit(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: `Edit ${name}` }));
+  return screen.getByRole("form", { name: `Edit ${name}` });
 }
 
-async function chooseAction(name: string, action: string) {
-  fireEvent.click(within(await openActions(name)).getByRole("menuitem", { name: action }));
-}
-
-async function openRename(name: string) {
-  await chooseAction(name, "Rename");
-  return screen.findByRole("form", { name: `Rename ${name}` });
-}
-
-async function openColors(name: string) {
-  const changeColor = within(await openActions(name)).getByRole("menuitem", { name: "Change color…" });
-  changeColor.focus();
-  fireEvent.keyDown(changeColor, { key: "ArrowRight" });
-  return (await screen.findAllByRole("menu"))[1];
+function openDelete(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: `Delete ${name}` }));
+  return screen.getByRole("dialog", { name: `Delete ${name}?` });
 }
 
 function renamed(name: string) {
   return typical.map((label) => (label.id === "id-bug" ? { ...label, name } : label));
 }
 
-it("REQ-021: lists each label with its colour name and issue count", () => {
+it("REQ-021, C36: lists each label in its colour with its issue count, linking to the list filtered by it", () => {
   renderLabels();
 
-  const names = within(labelList())
-    .getAllByRole("listitem")
-    .map((item) => item.querySelector(".tl-pill")?.textContent);
-  expect(names).toEqual(["backend", "bug", "docs", "frontend", "Safari"]);
-  expect(row("backend").textContent).toContain("Blue");
-  expect(row("backend").textContent).toContain("7 issues");
-  expect(row("Safari").textContent).toContain("1 issue");
-  expect(row("Safari").textContent).not.toContain("1 issues");
+  expect(labelNames()).toEqual(["backend", "bug", "docs", "frontend", "Safari"]);
+  expect(within(row("bug")).getByText("bug").className).toContain("bg-label-red-bg");
+  expect(within(row("backend")).getByRole("link", { name: "7 issues" }).getAttribute("href")).toBe(
+    "/project/WEB/list?label=backend",
+  );
+  expect(within(row("Safari")).getByRole("link", { name: "1 issue" })).toBeTruthy();
+  expect(row("docs").textContent).toContain("No issues");
+  expect(within(row("docs")).queryByRole("link")).toBeNull();
 });
 
 it("STD-7: an empty project names the next action, and Create one. opens the new label form", () => {
@@ -130,8 +125,8 @@ it("REQ-021, STD-5: creating a label is disabled while saving, then sends its pr
   const name = within(form).getByLabelText("Name");
   await waitFor(() => expect(document.activeElement).toBe(name));
   fireEvent.change(name, { target: { value: "performance" } });
-  fireEvent.click(within(form).getByRole("button", { name: "Color: Gray" }));
-  fireEvent.click(within(await screen.findByRole("menu")).getByRole("menuitemradio", { name: /Blue/ }));
+  expect((within(form).getByRole("radio", { name: "Gray" }) as HTMLInputElement).checked).toBe(true);
+  fireEvent.click(within(form).getByRole("radio", { name: "Blue" }));
   fireEvent.click(within(form).getByRole("button", { name: "Create label" }));
 
   const saving = (await within(form).findByRole("button", { name: "Creating…" })) as HTMLButtonElement;
@@ -143,7 +138,7 @@ it("REQ-021, STD-5: creating a label is disabled while saving, then sends its pr
   await waitFor(() => expect(screen.queryByRole("form", { name: "New label" })).toBeNull());
 });
 
-it("REQ-021, REQ-021.2: create field errors show under Name and Color and keep what was typed", async () => {
+it("REQ-021, REQ-021.2: create field errors show under Name and the colours and keep what was typed", async () => {
   renderLabels({
     createLabel: vi.fn(async () =>
       refused("invalid", "Check the highlighted fields", {
@@ -163,53 +158,44 @@ it("REQ-021, REQ-021.2: create field errors show under Name and Color and keep w
   expect(name.getAttribute("aria-invalid")).toBe("true");
 
   const error = within(form).getByText("Choose a color");
-  const color = within(form).getByRole("button", { name: "Color: Gray" });
+  const color = within(form).getByRole("radiogroup", { name: "Color" });
   expect(color.getAttribute("aria-describedby")).toBe(error.closest("[id]")?.id);
 });
 
-it("REQ-021.1: renaming bug to defect is read-only while saving, then sends the label and its new name and closes", async () => {
+it("REQ-021.1, C36: editing bug starts from its name and colour, is read-only while saving, then sends the new name and colour and closes", async () => {
   const save = pendingAction();
-  renderLabels({ updateLabel: save.act as LabelsActions["updateLabel"] });
-  const form = await openRename("bug");
+  renderLabels({ updateLabel: save.act });
+  const form = openEdit("bug");
 
   const name = within(form).getByLabelText("Name") as HTMLInputElement;
   expect(name.value).toBe("bug");
+  expect((within(form).getByRole("radio", { name: "Red" }) as HTMLInputElement).checked).toBe(true);
   fireEvent.change(name, { target: { value: "defect" } });
+  fireEvent.click(within(form).getByRole("radio", { name: "Purple" }));
   fireEvent.click(within(form).getByRole("button", { name: "Save" }));
 
   await waitFor(() => expect(name.readOnly).toBe(true));
   expect((within(form).getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
-  expect(sentFields(save.act)).toEqual({ id: "id-bug", name: "defect" });
+  expect(sentFields(save.act)).toEqual({ id: "id-bug", name: "defect", color: "purple" });
 
   save.settle(done);
 
-  await waitFor(() => expect(screen.queryByRole("form", { name: "Rename bug" })).toBeNull());
+  await waitFor(() => expect(screen.queryByRole("form", { name: "Edit bug" })).toBeNull());
 });
 
-it("STD-3: a rename field error shows beside the name and keeps what was typed", async () => {
+it("STD-3: an edit field error shows under the name and keeps what was typed", async () => {
   renderLabels({
     updateLabel: vi.fn(async () =>
       refused("invalid", "Check the highlighted fields", { name: "Name required" }),
     ),
   });
-  const form = await openRename("bug");
+  const form = openEdit("bug");
 
   fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "  " } });
   fireEvent.click(within(form).getByRole("button", { name: "Save" }));
 
   expect(await within(form).findByText("Name required")).toBeTruthy();
   expect((within(form).getByLabelText("Name") as HTMLInputElement).value).toBe("  ");
-});
-
-it("REQ-021: recolouring marks the current colour and saves the chosen one", async () => {
-  const { updateLabel } = renderLabels();
-
-  const colors = await openColors("frontend");
-  expect(within(colors).getByRole("menuitem", { name: /Green/ }).textContent).toContain("✓");
-  expect(within(colors).getByRole("menuitem", { name: /Blue/ }).textContent).not.toContain("✓");
-  fireEvent.click(within(colors).getByRole("menuitem", { name: /Blue/ }));
-
-  await waitFor(() => expect(updateLabel).toHaveBeenCalledWith({ id: "id-frontend", color: "blue" }));
 });
 
 it("REQ-021.5: deleting asks with the issue count; cancelling keeps the label, confirming shows Deleting… then deletes it", async () => {
@@ -222,17 +208,15 @@ it("REQ-021.5: deleting asks with the issue count; cancelling keeps the label, c
   );
   renderLabels({ deleteLabel });
 
-  await chooseAction("frontend", "Delete…");
-  const cancelled = screen.getByRole("dialog", { name: "Delete frontend?" });
+  const cancelled = openDelete("frontend");
   expect(cancelled.textContent).toContain("It will be removed from 12 issues.");
   fireEvent.click(within(cancelled).getByRole("button", { name: "Cancel" }));
 
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(deleteLabel).not.toHaveBeenCalled();
 
-  await chooseAction("frontend", "Delete…");
-  const dialog = screen.getByRole("dialog", { name: "Delete frontend?" });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  const dialog = openDelete("frontend");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete label" }));
 
   const deleting = (await within(dialog).findByRole("button", { name: "Deleting…" })) as HTMLButtonElement;
   expect(deleting.disabled).toBe(true);
@@ -246,16 +230,16 @@ it("REQ-013.5: an archived project lists labels with no edit controls", () => {
 
   expect(row("bug")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "New label" })).toBeNull();
-  expect(screen.queryByRole("button", { name: /^Actions for / })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^(Edit|Delete) / })).toBeNull();
 });
 
-it("REQ-013.6, STD-9: a refused rename toasts the server's message and keeps the typed name; a label gone meanwhile also refreshes the page", async () => {
+it("REQ-013.6, STD-9: a refused edit toasts the server's message and keeps the typed name; a label gone meanwhile also refreshes the page", async () => {
   const refusals = [
     refused("forbidden", "This project is archived"),
     refused("notFound", "That label no longer exists"),
   ];
   renderLabels({ updateLabel: vi.fn(async () => refusals.shift() ?? done) });
-  const form = await openRename("bug");
+  const form = openEdit("bug");
 
   fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "defect" } });
   fireEvent.click(within(form).getByRole("button", { name: "Save" }));
@@ -264,7 +248,9 @@ it("REQ-013.6, STD-9: a refused rename toasts the server's message and keeps the
   expect((within(form).getByLabelText("Name") as HTMLInputElement).value).toBe("defect");
   expect(router.refresh).not.toHaveBeenCalled();
 
-  fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+  const save = within(form).getByRole("button", { name: "Save" }) as HTMLButtonElement;
+  await waitFor(() => expect(save.disabled).toBe(false));
+  fireEvent.click(save);
 
   expect(await screen.findByText("That label no longer exists")).toBeTruthy();
   expect(router.refresh).toHaveBeenCalledOnce();
@@ -284,23 +270,21 @@ it("NFR-007: New label moves focus into the form; Escape and Create label return
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "New label" })));
 });
 
-it("NFR-007: Rename moves focus into the form; Escape and Save return it to the label's actions", async () => {
+it("NFR-007: Edit moves focus into the form; Escape and Save return it to the label's Edit button", async () => {
   const { show } = renderLabels();
 
-  const escaping = await openRename("bug");
+  const escaping = openEdit("bug");
   await waitFor(() => expect(document.activeElement).toBe(within(escaping).getByLabelText("Name")));
   fireEvent.keyDown(within(escaping).getByLabelText("Name"), { key: "Escape" });
-  await waitFor(() =>
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Actions for bug" })),
-  );
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit bug" })));
 
-  const saving = await openRename("bug");
+  const saving = openEdit("bug");
   fireEvent.change(within(saving).getByLabelText("Name"), { target: { value: "defect" } });
   fireEvent.click(within(saving).getByRole("button", { name: "Save" }));
-  await waitFor(() => expect(screen.queryByRole("form", { name: "Rename bug" })).toBeNull());
+  await waitFor(() => expect(screen.queryByRole("form", { name: "Edit bug" })).toBeNull());
   show(renamed("defect"));
 
   await waitFor(() =>
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Actions for defect" })),
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit defect" })),
   );
 });
