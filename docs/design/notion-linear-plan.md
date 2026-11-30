@@ -7,7 +7,7 @@ Two Claude Design artifacts (2026-11-30) redraw every R1 screen on a new design 
 | [Notion-Linear-Tailwind](https://claude.ai/artifact/GzAfweMKL6E8btKg9U594X) | The design system. `tokens.json` (53 colours in 8 themes, type, spacing, sizes, radii, shadows), `tailwind.css` (a Tailwind v4 `@theme` generated from the tokens), 30 component pages written as Tailwind class recipes, and `components/bundle.js` (16px icons plus the custom status and priority SVGs). |
 | [Tracklite R1 screens](https://claude.ai/artifact/QJBNZuugqUEh8evascWtGX) | 57 artboards: 4 boards of UI pieces and widgets, then every screen and state (signed out, signed in, dialogs, states, emails, phone). `tracklite.css` is the compiled Tailwind output. The phone artboards are the same responsive pages drawn at 390px. |
 
-This plan compares them with `main` at `f7d4e78`. The work is the **T** batch in `docs/execution-plan.md`. As before (C1–C21 in `implementation-plan.md`), **the spec wins**: where the design contradicts the spec, the owner decides below, and anything marked **Design** changes the spec first, with a changelog line.
+This plan compares them with `main` at `f7d4e78`. The work is the **T** batch in `docs/execution-plan.md`. As before (C1–C21, below), **the spec wins**: where the design contradicts the spec, the owner decides below, and anything marked **Design** changes the spec first, with a changelog line.
 
 ## What changes
 
@@ -32,6 +32,32 @@ The owner accepted every row as proposed on 2026-11-30.
 | C26 | A design sandbox | CLAUDE.md asks for one, but none exists. None. Each kit component is checked by its tests and by the first screen that uses it. |
 
 ### Conflicts already decided (C1–C21)
+
+These came from the two earlier Claude Design exports, "Tracklite project setup" (2026-10-22, decided by the owner that day) and its Docket redraw (2026-10-25, C19–C21). T12 deleted both exports and their plan (`implementation-plan.md`); they are in git history. **Spec** means keep the spec and ignore that part of the design; **Design** means change the spec first, with a changelog line, then build it.
+
+| # | Design | Spec | Decision |
+|---|---|---|---|
+| C1 | The List view becomes a My-issues-style grouped list: no filters, search, sort or paging; Done and Canceled cut to 14 days. | REQ-036–040, REQ-028 | **Spec.** Restyle the rows only. |
+| C2 | Project details has no comments. It gains per-status counts and "Created … by …". | REQ-046, REQ-032.2 | **Spec** for comments. Add the counts and created line if the API has them (it needs an endpoint change; see M17.11). |
+| C3 | Labels move inside the admin-only Project settings. The header's "Labels" link is gone. | REQ-021, REQ-013.5/.6 | **Spec.** Keep the members' Labels page; give it the design's ⋯-menu row style. |
+| C4 | Delete project is a plain confirm, with no "type the key" step. | REQ-014 | **Spec** |
+| C5 | Board drops land only at the top of a column. | REQ-027.1/.2 | **Spec** |
+| C6 | My issues has no Project column. | REQ-042 | **Spec** |
+| C7 | Comment edit, delete, "(edited)" and the highlighted comment are missing. | REQ-033, REQ-034 | **Spec.** This is an omission in the design; keep today's behaviour, restyled. |
+| C8 | The comment button says "Comment"; the comment time has no "·". | REQ-031.1/.2 | **Spec.** Keep "Post" and "Sam Lee · just now": a wording change isn't worth the spec and test churn. |
+| C9 | The delete-issue dialog says "its 3 comments". | REQ-023 | **Spec.** Keep "and its comments": a count adds singular, plural and zero cases for little gain. |
+| C10 | Description checklists can be ticked. | DEC-001 | **Spec** |
+| C11 | Failed saves show the toast **and** a note beside the control until the next edit (everywhere). | STD-9 (toast only) | **Spec.** The toast already says it; a second copy beside the control is a cross-cutting change for little gain. |
+| C12 | Success toasts: "WEB-42 moved to Done", "Invitation sent to …", "Deleted WEB-42", "Created Website · WEB", and others. | Not covered | **Spec.** Keep today's feedback (inline notes such as "Invitation sent to …" and navigation after creates). No success toasts. |
+| C13 | After a password reset the member goes to Sign in; the forgot-password email failure is inline; the sign-in network toast says "Couldn't sign in". | REQ-050.3, STD-6/9 | **Spec** |
+| C14 | Members copy: "Alex Kim is already a member", the deactivate wording, the invitation "Sent" column, no menu on your own row, a role item for deactivated members. | REQ-001, REQ-007, REQ-051 | **Spec** for copy and actions; take the layout. |
+| C15 | Rename and project name limit of 60. | REQ-009 (50) | **Spec.** Server copy is unchanged. |
+| C16 | The notification-status warning shows after 5 min. | OPS-005 (2 min), REQ-053 (no warning) | **Design, with 2 min.** Add both warnings to REQ-053, using OPS-005's 2 min threshold rather than the design's 5. |
+| C17 | The empty My issues copy is "Nothing assigned to you. Open a project to find or create issues." | REQ-041.4 | **Design.** STD-7 favours naming the next action. |
+| C18 | Curly apostrophes in "Couldn’t load this.", "Couldn’t move WEB-42". | Straight in the spec and code | **Design.** Update the spec copy and the tests together. |
+| C19 | An issue can have several assignees: an avatar stack on cards and rows, a multi-select Assignees field. (2026-10-25 export) | REQ-019 and others (one assignee) | **Design** (owner, 2026-10-25). Execution plan A01 changes the spec first. |
+| C20 | Lucide icons. (2026-10-25 export) | Tech design and `CLAUDE.md` name Phosphor | **Design**, through the `lucide-react` package (owner, 2026-10-25). Execution plan D03. |
+| C21 | Docket tokens (cream canvas, eraser `--primary`, `--danger`) and Geist / Geist Mono. (2026-10-25 export) | Track Lite tokens, Archivo, Source Serif 4, JetBrains Mono | **Design.** Execution plan D02; fonts load through `next/font`, never a CDN. |
 
 The new design repeats these. Keep the earlier decision (**Spec**): C1 (list keeps filters, search, sort and paging), C6 (My issues keeps the Project column), C7 ("(edited)"), C8 ("Post", "· just now"), C9 (delete-issue copy), C12 (no success toasts), C17 (My issues empty copy), C18 (curly apostrophes).
 
@@ -68,6 +94,6 @@ Build bottom up (CLAUDE.md, component-driven development):
 4. **T06 to T11** move each screen group onto the kit. They can run in parallel, since each owns its own route folder.
 5. **T12** deletes the old CSS and the Docket export.
 
-Until T12 the old and new styles coexist. T02 imports Tailwind's `theme` and `utilities` layers but not `preflight`, because preflight's reset would restyle every screen still on `tl-*` classes. T12 adds preflight once nothing uses `tl-*`.
+Until T12 the old and new styles coexisted. T02 imported Tailwind's `theme` and `utilities` layers but not `preflight`, because preflight's reset would have restyled every screen still on `tl-*` classes. T12 deleted the `tl-*` CSS, the Docket export and the kit pieces nothing used, and switched to the full `@import "tailwindcss"` with preflight. The whole batch is done.
 
 A screen task is done when it matches its artboards at 1440px and 390px wide, checked in the browser against the screens artifact, and every check passes.

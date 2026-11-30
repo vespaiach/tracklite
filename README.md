@@ -90,7 +90,7 @@ migrations/       drizzle-kit migrations
 |---|---|
 | Runtime | Node.js ≥ 24, TypeScript |
 | Web framework | Next.js 16 (App Router with React Server Components and server actions) |
-| UI | React 19, React Aria Components, Lucide icons (`lucide-react`), Tailwind CSS 4 with the Track Lite `tl-*` classes and tokens |
+| UI | React 19, React Aria Components, Lucide icons (`lucide-react`), Tailwind CSS 4 utilities on the Track Lite theme |
 | Validation | Valibot |
 | Database | PostgreSQL 18, Drizzle ORM over postgres.js, drizzle-kit migrations, `pg_trgm` for search |
 | Auth | Argon2id passwords (`@node-rs/argon2`), session cookies, tokens stored as sha256 hashes |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | v1.17 |
+| Version | v1.18 |
 | Date | 2026-11-30 |
 | Inputs | [`tracklite-spec.md`](tracklite-spec.md) (v0.41) · [`tech-design.md`](tech-design.md) · [`design-system.md`](design-system.md) · [`design/notion-linear-plan.md`](design/notion-linear-plan.md) · [Notion-Linear-Tailwind](https://claude.ai/artifact/GzAfweMKL6E8btKg9U594X) · [Tracklite R1 screens](https://claude.ai/artifact/QJBNZuugqUEh8evascWtGX) |
 | Checks | `npm run lint` → `npm run typecheck` → `npm test` → `npm run build` |
@@ -38,7 +38,7 @@ Batch: **T** = the Notion-Linear redesign. Every screen moves to the Notion-Line
 - T02 starts only after the owner approves T01's spec changes.
 - T06 to T11 start only after the owner has reviewed T05 in the browser, the first full screen on the new kit.
 
-**Coexistence until T12.** Old `tl-*` screens and new Tailwind screens ship side by side. To keep the old ones intact:
+**Coexistence until T12** (over: T12 deleted the old styles and turned on preflight). Old `tl-*` screens and new Tailwind screens shipped side by side. To keep the old ones intact:
 - T02 imports Tailwind's `theme` and `utilities` layers without `preflight`.
 - T02 renames every old kit variable whose name Tailwind's theme also uses (`--radius-*`, `--font-mono`) to a `--tl-` prefix.
 - Each kit task deletes the `tl-*` rules it replaces.
@@ -60,7 +60,7 @@ Batch: **T** = the Notion-Linear redesign. Every screen moves to the Notion-Line
 | T09 | ✅ ([#332](https://github.com/vespaiach/tracklite/pull/332)) | **Issue page**: Breadcrumb header with a ⋯ menu holding **Delete issue…** (C34), properties panel (moved above the title below `lg`), description, comment cards with pencil and trash icons, composer, mention menu, pickers, the delete-issue and delete-comment dialogs, and Not found (C42). | T05 | The issue artboards match. Existing `IssueView`, `CommentThread` and `DescriptionEditor` tests pass. Checks green. | C34, C42, REQ-019–REQ-023, REQ-030–REQ-034 |
 | T10 | ✅ ([#333](https://github.com/vespaiach/tracklite/pull/333)) | **Project details, labels, settings and archived projects**: Stat tiles on details (C35), label rows with a swatch radio group and icon buttons (C36), settings sections with archive and danger zone (C38), the delete-label and delete-project dialogs, and the archived-projects list (C37). | T05 | The artboards match, apart from the decided differences. Existing tests pass. Checks green. | C35–C38, REQ-010–REQ-014, REQ-021, REQ-046 |
 | T11 | ✅ ([#334](https://github.com/vespaiach/tracklite/pull/334)) | **Profile, members and notification status**: The profile card with password section, Members and Invitations as tabs with the invite dialog and a Joined column (C40), the deactivate dialog, no permission (C42), and `/settings/notifications` restyled around today's content (C41). | T05 | The artboards match, apart from the decided differences. Existing tests pass, and a new test proves REQ-051.4 (the Joined date). Checks green. | C39–C42, REQ-049, REQ-051–REQ-053 |
-| T12 | 🔄 | **Remove the old styles**: Delete what is left of `components.css`, `colors.css`, `spacing.css` and `typography.css`, the `--tl-*` variables, the Docket export (`docs/design/_ds/`, `tracklite-app.css`, the `Page - *.dc.html` files and `implementation-plan.md`, after moving C1–C21 into `notion-linear-plan.md`), and any kit export nothing imports. Switch to the full `@import "tailwindcss"` (with preflight). | T06, T07, T08, T09, T10, T11 | `grep -r "tl-" src` finds nothing. Every screen still matches its artboard (spot-check one per task). Checks green. | C22 |
+| T12 | ✅ ([#335](https://github.com/vespaiach/tracklite/pull/335)) | **Remove the old styles**: Delete what is left of `components.css`, `colors.css`, `spacing.css` and `typography.css`, the `--tl-*` variables, the Docket export (`docs/design/_ds/`, `tracklite-app.css`, the `Page - *.dc.html` files and `implementation-plan.md`, after moving C1–C21 into `notion-linear-plan.md`), and any kit export nothing imports. Switch to the full `@import "tailwindcss"` (with preflight). | T06, T07, T08, T09, T10, T11 | `grep -r "tl-" src` finds nothing. Every screen still matches its artboard (spot-check one per task). Checks green. | C22 |
 
 ## Dependency map
 
