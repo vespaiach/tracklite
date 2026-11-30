@@ -1,3 +1,4 @@
+import { LucideProvider } from "lucide-react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { connection } from "next/server";
@@ -20,9 +21,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       lang="en"
       className={`${text.variable} ${mono.variable}`}>
       <body>
-        <ErrorReporting>
-          <ToastProvider>{children}</ToastProvider>
-        </ErrorReporting>
+        <LucideProvider strokeWidth={2.25}>
+          <ErrorReporting>
+            <ToastProvider>{children}</ToastProvider>
+          </ErrorReporting>
+        </LucideProvider>
       </body>
     </html>
   );

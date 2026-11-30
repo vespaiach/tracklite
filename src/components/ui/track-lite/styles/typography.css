@@ -1,7 +1,7 @@
 :root {
   --font-display: var(--font-geist), -apple-system, "SF Pro Display", system-ui, "Segoe UI", sans-serif;
   --font-text: var(--font-geist), -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --tl-font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
   --display-xl-size: 80px;
   --display-xl-lh: 1.05;
   --display-xl-ls: -3px;
