@@ -8,6 +8,7 @@ import {
   Field,
   Input,
   Mono,
+  PasswordInput,
   SignedOutFields,
   SignedOutForm,
   SignedOutHeading,
@@ -109,10 +110,9 @@ export function AcceptInvitationForm({
             }
             error={error?.fields?.password}>
             {(props) => (
-              <Input
+              <PasswordInput
                 {...props}
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 value={profile.password}
                 onChange={edit("password")}
@@ -123,6 +123,7 @@ export function AcceptInvitationForm({
         <Button
           tone="primary"
           type="submit"
+          size="lg"
           block
           disabled={pending}
           aria-busy={pending || undefined}>

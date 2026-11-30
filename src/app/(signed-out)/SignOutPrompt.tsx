@@ -13,6 +13,8 @@ export function SignOutPrompt({ text, signOut }: { text: string; signOut: FormAc
         <form onSubmit={submit}>
           <Button
             type="submit"
+            size="lg"
+            block
             disabled={pending}>
             Sign out
           </Button>

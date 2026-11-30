@@ -1,5 +1,6 @@
+import { RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "../components/ui/track-lite";
+import { Button, Countdown, CrashNote, CrashState } from "../components/ui/track-lite";
 import type { ReportError } from "./error-reporter";
 
 const countdownSeconds = 60;
@@ -26,17 +27,26 @@ export function CrashScreen({ error, report, reload = reloadPage }: CrashScreenP
   }, [seconds, reload]);
 
   return (
-    <main className="tl-page-message">
-      <h1 className="tl-page-message__title">Something went wrong</h1>
-      <p>{autoReload ? `Reloading in ${seconds} s.` : "Reload to try again."}</p>
-      <p>
-        <Button
-          tone="primary"
-          onClick={reload}>
-          Reload
-        </Button>
-      </p>
-    </main>
+    <CrashState title="Something went wrong">
+      {autoReload ? (
+        <Countdown
+          label={`Reloading in ${seconds} s.`}
+          left={seconds}
+          total={countdownSeconds}
+        />
+      ) : (
+        <CrashNote>Reload to try again.</CrashNote>
+      )}
+      <Button
+        tone="primary"
+        onClick={reload}>
+        <RotateCw
+          aria-hidden="true"
+          className="size-4"
+        />
+        Reload
+      </Button>
+    </CrashState>
   );
 }
 

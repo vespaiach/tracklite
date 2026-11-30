@@ -123,21 +123,32 @@ export type FieldProps = {
   label: string;
   error?: string;
   help?: ReactNode;
+  aside?: ReactNode;
   children: (props: FieldControlProps) => ReactNode;
   className?: string;
 };
 
-export function Field({ label, error, help, children, className }: FieldProps) {
+export function Field({ label, error, help, aside, children, className }: FieldProps) {
   const id = useId();
   const errorId = `${id}-err`;
   const helpId = `${id}-help`;
+  const labelElement = (
+    <label
+      htmlFor={id}
+      className="text-caption font-medium text-ink-secondary">
+      {label}
+    </label>
+  );
   return (
     <div className={cx("grid gap-1.5", className)}>
-      <label
-        htmlFor={id}
-        className="text-caption font-medium text-ink-secondary">
-        {label}
-      </label>
+      {aside ? (
+        <div className="flex items-center justify-between">
+          {labelElement}
+          {aside}
+        </div>
+      ) : (
+        labelElement
+      )}
       {children(
         error
           ? { id, "aria-invalid": true, "aria-describedby": errorId }
