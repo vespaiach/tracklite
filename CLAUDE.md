@@ -74,7 +74,7 @@ Always run drizzle-kit through the npm scripts. They set `NODE_OPTIONS=--conditi
 - Board moves are optimistic (`useOptimistic`).
 - Toasts come from `ToastProvider` (`src/components/toast.tsx`); browser error reports from `ErrorReporting` (`src/components/ErrorReporting.tsx`), both in the root layout.
 - List filters, search and sort live in the URL. Form drafts live in component state.
-- In-app links use the leave-guard `Link` (`src/components/leave-guard.tsx`, also inside the kit's `RailItem`, `LinkTabs` and `CountRow`), so unsaved text asks before leaving (REQ-035).
+- In-app links use the leave-guard `Link` (`src/components/leave-guard.tsx`, also inside the kit's `RailItem`, `LinkTabs`, `StatTile` and `ListCardEntry`), so unsaved text asks before leaving (REQ-035).
 
 **Server actions and request flow (§1.2).** Pages change data through server actions: each route's `actions.ts` wraps its functions in `action()` (`src/app/_server/action.ts`, D-63), which reads the session, parses the input with Valibot, runs one use case, refreshes, and returns `{ ok: true, data }` or `{ ok: false, error: { kind, message, fields? } }`. Each action:
 1. relies on Next.js's own cross-site check (D-69);
