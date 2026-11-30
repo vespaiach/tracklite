@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -25,8 +25,6 @@ import {
   Editor,
   FieldError,
   FormStatus,
-  Menu,
-  MenuItem,
   SettingsActions,
 } from "./ui/track-lite";
 import { useMentions } from "./useMentions";
@@ -122,7 +120,7 @@ function CommentItem({
 }: CommentItemProps) {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const options = useReturnFocus<HTMLButtonElement>(editing);
+  const editButton = useReturnFocus<HTMLButtonElement>(editing);
   const own = me.username === comment.author.username;
   const canEdit = editable && own;
   const canDelete = editable && (own || me.admin);
@@ -154,18 +152,30 @@ function CommentItem({
       edited={comment.editedAt && <span title={`Edited ${formatExact(comment.editedAt)}`}>(edited)</span>}
       actions={
         canDelete && (
-          <Menu
-            ref={options}
-            label="Comment options"
-            icon={<Ellipsis size={15} />}
-            onAction={(key) => (key === "edit" ? setEditing(true) : setConfirming(true))}>
-            {canEdit && <MenuItem id="edit">Edit</MenuItem>}
-            <MenuItem
-              id="delete"
-              danger>
-              Delete
-            </MenuItem>
-          </Menu>
+          <>
+            {canEdit && (
+              <Button
+                ref={editButton}
+                tone="ghost"
+                size="sm"
+                icon
+                aria-label="Edit comment"
+                title="Edit comment"
+                onClick={() => setEditing(true)}>
+                <Pencil className="size-3.5" />
+              </Button>
+            )}
+            <Button
+              tone="ghost"
+              size="sm"
+              icon
+              aria-label="Delete comment"
+              title="Delete comment"
+              aria-haspopup="dialog"
+              onClick={() => setConfirming(true)}>
+              <Trash2 className="size-3.5" />
+            </Button>
+          </>
         )
       }>
       <Markdown
@@ -228,11 +238,14 @@ function DeleteComment({
             disabled={deleting}
             aria-busy={deleting || undefined}
             onClick={confirm}>
-            Delete
+            Delete comment
           </Button>
         </>
       }>
-      It’s removed for everyone and can’t be restored.
+      <p className="m-0">It’s removed for everyone. This can’t be undone.</p>
+      <blockquote className="m-0 line-clamp-3 border-l-2 border-line-strong pl-3 whitespace-pre-line">
+        {comment.body}
+      </blockquote>
     </Dialog>
   );
 }
@@ -348,13 +361,14 @@ function CommentBox({
   return (
     <CommentForm
       label="Comment (Markdown)"
-      placeholder="Leave a comment…"
+      placeholder="Leave a comment… Use @ to mention someone."
       text={text}
       members={members}
       onChange={setText}
       onSubmit={post}
       saving={posting}
       error={error}
+      notice={<span className="text-micro text-ink-tertiary">Markdown supported</span>}
       actions={
         <Button
           size="sm"
