@@ -133,7 +133,7 @@ it("STD-5, STD-9: a failed create shows the toast and keeps the title; the retry
   expect(title.value).toBe("Fix login button");
   expect(onCreated).not.toHaveBeenCalled();
 
-  create(dialog);
+  fireEvent.click(await within(dialog).findByRole("button", { name: "Create" }));
 
   const saving = await within(dialog).findByRole("button", { name: "Creating…" });
   expect((saving as HTMLButtonElement).disabled).toBe(true);
