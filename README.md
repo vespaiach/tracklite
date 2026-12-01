@@ -33,7 +33,7 @@ Tests are named after the spec example they prove, e.g. `it("REQ-016.4: concurre
  browser ──HTTPS──▶ reverse proxy ──▶ tracklite-web (next start) ──▶ PostgreSQL 18
                          ▲                     │
  scheduler ──POST /api/cron/outbox,            ▼
-             every minute                Resend (email API)
+             every minute                OpenMailRouter (email API)
 ```
 
 - **The reverse proxy** is part of the deployment, which lives outside this repository. It terminates TLS, sends HSTS and the security headers, sets `X-Forwarded-For`, and proxies to the web process.
@@ -94,7 +94,7 @@ migrations/       drizzle-kit migrations
 | Validation | Valibot |
 | Database | PostgreSQL 18, Drizzle ORM over postgres.js, drizzle-kit migrations, `pg_trgm` for search |
 | Auth | Argon2id passwords (`@node-rs/argon2`), session cookies, tokens stored as sha256 hashes |
-| Email | Resend in production, Mailpit in development, an in-memory outbox in tests |
+| Email | OpenMailRouter in production, Mailpit in development, an in-memory outbox in tests |
 | Markdown | react-markdown, remark-gfm, unified |
 | Testing | Vitest (node and jsdom projects), Testing Library |
 | Lint and format | Biome |

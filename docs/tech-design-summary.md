@@ -8,7 +8,7 @@ Tracklite is a small issue tracker for one invite-only team of about 15 people. 
 
 One process runs: **the web app** (`next start`, behind a reverse proxy). It renders the pages, runs their server actions, and has a few routes for outside callers. Once a minute the deployment's scheduler calls one of them, the **outbox run**, which sends notification emails and cleans up old data. There is no separate worker.
 
-The app talks only to PostgreSQL. Email goes out through Resend in production, Mailpit on a developer's machine, and an in-memory outbox in tests. Servers, the proxy, the scheduler, deploys and backups are managed outside this repository.
+The app talks only to PostgreSQL. Email goes out through OpenMailRouter in production, Mailpit on a developer's machine, and an in-memory outbox in tests. Servers, the proxy, the scheduler, deploys and backups are managed outside this repository.
 
 The code is moving to this design in batch H of the execution plan; until it's done, the older browser-rendered screens and their `/api` routes still run beside the new pages.
 
@@ -66,7 +66,7 @@ When something happens that someone should hear about (an assignment, a mention)
 - **Invitations and password-reset emails** are sent during the request. If the send fails, nothing is saved and the user is told to try again, so no working link exists that nobody received.
 - **Notifications** (you were assigned, you were mentioned) start as events in the outbox. Several notifications about the same issue within 2 minutes are combined into one email, sent 2 to 3 minutes after the first.
 - The **outbox run**, once a minute, turns waiting events into notifications, sends the ones that are due, and once an hour cleans up. Just before sending, it re-checks whether each notification is still wanted (you might have been unassigned meanwhile). Failed sends retry after 1, 4 and 10 minutes, then give up.
-- Emails can be sent twice if a run dies at the wrong moment, but Resend drops the duplicate.
+- Emails can be sent twice if a run dies at the wrong moment, but OpenMailRouter drops the duplicate.
 - Email is one **channel**. Adding another (such as phone push) means adding a sender and a setting, without touching the queue.
 - Bounced emails come back through a signed webhook and show up as Bounced.
 
@@ -93,7 +93,7 @@ Behaviour and wording come from the spec, and every screen's look comes from the
 
 - **PostgreSQL as the queue**, drained by a once-a-minute route, instead of a queue service or a worker process: one thing to run, nothing to pay for.
 - **Server-rendered pages** with server actions, instead of loading everything in the browser: less client code, current data on every page.
-- **Resend** for email: its free plan fits the budget and it signs webhooks.
+- **OpenMailRouter** for email: one HTTP API in front of several providers, with idempotency keys. It documents no bounce webhooks yet, so bounces aren't reported for now.
 - **Use cases own permissions**; pages and actions only check who you are.
 - **Classes for the domain model**, with value objects and recorded events, following the owner's DDD article.
 - **Repository interfaces** so the use cases don't depend on the database code, but no in-memory fakes: tests still run against a real database.

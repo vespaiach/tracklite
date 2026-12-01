@@ -13,7 +13,7 @@ const timeoutMs = 10_000;
 export async function sendEmail(email: SendRequest): Promise<Sent> {
   const config = readConfig();
   if (process.env.NODE_ENV === "test") return sendToOutbox(email);
-  if (process.env.NODE_ENV === "production") return sendWithResend(email, config);
+  if (process.env.NODE_ENV === "production") return sendWithOpenMailRouter(email, config);
   return sendWithMailpit(email, config);
 }
 
@@ -23,10 +23,10 @@ function sendToOutbox({ to, subject, text }: SendRequest): Sent {
   return ok({ providerMessageId: `outbox-${outbox.sent.length}` });
 }
 
-function sendWithResend(email: SendRequest, config: Config) {
-  return post("https://api.resend.com/emails", "id", {
+function sendWithOpenMailRouter(email: SendRequest, config: Config) {
+  return post("https://openmailrouter.app/api/v1/emails/send", "id", {
     headers: {
-      Authorization: `Bearer ${config.resendApiKey}`,
+      Authorization: `Bearer ${config.openMailRouterApiKey}`,
       ...(email.idempotencyKey ? { "Idempotency-Key": email.idempotencyKey } : {}),
     },
     body: { from: config.emailFrom, to: [email.to], subject: email.subject, text: email.text },
@@ -77,9 +77,9 @@ async function post(
   return ok({ providerMessageId });
 }
 
-function providerError(body: { name?: unknown } | null, status: number) {
+function providerError(body: { code?: unknown } | null, status: number) {
   const error = new Error(`Answered ${status}`);
-  if (typeof body?.name === "string") error.name = body.name;
+  if (typeof body?.code === "string") error.name = body.code;
   return error;
 }
 

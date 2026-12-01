@@ -5,7 +5,7 @@ import { readConfig } from "../config";
 const toleranceSeconds = 5 * 60;
 
 export function isSignedEmailEvent(headers: Headers, body: string) {
-  const secret = readConfig().resendWebhookSecret;
+  const secret = readConfig().emailWebhookSecret;
   const id = headers.get("svix-id");
   const timestamp = Number(headers.get("svix-timestamp"));
   const signatures = headers.get("svix-signature");

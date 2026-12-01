@@ -6,10 +6,10 @@ import { expect, it } from "vitest";
 const trackedFiles = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
   .split("\0")
   .filter(Boolean);
-const resendApiKey = /\bre_[A-Za-z0-9_]{16,}/;
+const emailApiKey = /\bomr_[A-Za-z0-9_]{16,}/;
 
 it("OPS-006.1: no email API key or env file with secrets is tracked", () => {
-  const filesWithKey = trackedFiles.filter((file) => resendApiKey.test(readFileSync(file, "utf8")));
+  const filesWithKey = trackedFiles.filter((file) => emailApiKey.test(readFileSync(file, "utf8")));
   const envFiles = trackedFiles.filter(
     (file) => /^\.env/.test(basename(file)) && basename(file) !== ".env.example",
   );
