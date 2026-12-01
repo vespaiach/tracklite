@@ -19,11 +19,13 @@ it("the app starts when every variable is set, and refuses to start with a varia
   expect(() => register()).toThrow("Missing environment variables: DATABASE_URL, EMAIL_FROM");
 });
 
-it("production refuses to start without the Resend settings", () => {
+it("production refuses to start without the email settings", () => {
   vi.stubEnv("NODE_ENV", "production");
-  vi.stubEnv("RESEND_API_KEY", "re_test");
-  vi.stubEnv("RESEND_WEBHOOK_SECRET", undefined);
-  expect(() => register()).toThrow("Missing environment variables: RESEND_WEBHOOK_SECRET");
+  vi.stubEnv("OPENMAILROUTER_API_KEY", undefined);
+  vi.stubEnv("EMAIL_WEBHOOK_SECRET", undefined);
+  expect(() => register()).toThrow(
+    "Missing environment variables: OPENMAILROUTER_API_KEY, EMAIL_WEBHOOK_SECRET",
+  );
 });
 
 it("OPS-001.6: a SETUP_SECRET under 32 characters stops the app from starting, naming SETUP_SECRET", () => {

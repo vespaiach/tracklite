@@ -83,7 +83,7 @@ How it meets DEC-004:
 
 - **Survives a restart.** Events and deliveries are table rows, so nothing is lost in a crash or deploy. A run cut off mid-way leaves its unpublished events for the next run, and its claimed deliveries are retaken once their lease runs out, at most 2 minutes later.
 - **No paid queue and no extra process.** PostgreSQL plus a route of the web app, called by the deployment's scheduler.
-- **Handled once, delivered at least once.** An event's notifications and its `published_at` commit in one transaction, and `notifications` is unique on `(event_id, recipient_id)`, so replaying an event adds nothing (2.6). A delivery is sent again if a run dies between the provider accepting it and the record, or if a send outlasts its lease; both sends carry the delivery's `id` as Resend's `Idempotency-Key`, so Resend drops the duplicate (section 5).
+- **Handled once, delivered at least once.** An event's notifications and its `published_at` commit in one transaction, and `notifications` is unique on `(event_id, recipient_id)`, so replaying an event adds nothing (2.6). A delivery is sent again if a run dies between the provider accepting it and the record, or if a send outlasts its lease; both sends carry the delivery's `id` as OpenMailRouter's `Idempotency-Key`, so OpenMailRouter drops the duplicate within 24 hours (section 5).
 - **Safe to run twice.** `skip locked`, the lease and the `cleanup` claim let two runs overlap (a slow run and the next call) without doing anything twice.
 
 ### 1.5 Emails sent during the request
@@ -98,9 +98,9 @@ All email goes through one `sendEmail()` (5.2).
 
 - Settings come from environment variables: `.env.local` in development, and the deployment's server config in production (OPS-006).
 - The app checks them at startup and refuses to start if any are missing.
-- Settings: `DATABASE_URL`, `APP_URL` (for links in emails), `CRON_SECRET` (1.4), `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `EMAIL_FROM` (section 5). `CRON_SECRET` must be at least 32 characters, like `SETUP_SECRET`, and the scheduler sends it; it is required only in production, and without it the outbox route answers `401` to every call. `MAILPIT_HOST` and `MAILPIT_PORT` are optional and default to `localhost` and `8025`. `SETUP_SECRET` is optional; when set it must be at least 32 characters (OPS-001.6), and without it the welcome screen can't create the first admin (4.6).
-- `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `CRON_SECRET` are required only when `NODE_ENV` is `production`; development sends through Mailpit and tests through the in-memory outbox (5.2).
-- A production build (`next build` with `NODE_ENV=production`) loads the route modules, which read the settings, so the build step needs the same settings as the running app, `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET` included, or it fails with "Missing environment variables" (found by L03).
+- Settings: `DATABASE_URL`, `APP_URL` (for links in emails), `CRON_SECRET` (1.4), `OPENMAILROUTER_API_KEY`, `EMAIL_WEBHOOK_SECRET` and `EMAIL_FROM` (section 5). `CRON_SECRET` must be at least 32 characters, like `SETUP_SECRET`, and the scheduler sends it; it is required only in production, and without it the outbox route answers `401` to every call. `MAILPIT_HOST` and `MAILPIT_PORT` are optional and default to `localhost` and `8025`. `SETUP_SECRET` is optional; when set it must be at least 32 characters (OPS-001.6), and without it the welcome screen can't create the first admin (4.6).
+- `OPENMAILROUTER_API_KEY`, `EMAIL_WEBHOOK_SECRET` and `CRON_SECRET` are required only when `NODE_ENV` is `production`; development sends through Mailpit and tests through the in-memory outbox (5.2).
+- A production build (`next build` with `NODE_ENV=production`) loads the route modules, which read the settings, so the build step needs the same settings as the running app, `OPENMAILROUTER_API_KEY` and `EMAIL_WEBHOOK_SECRET` included, or it fails with "Missing environment variables" (found by L03).
 - Tests run against `TEST_DATABASE_URL`, which must differ from `DATABASE_URL`. Before each run its schema is dropped and the migrations applied afresh.
 - In the `unit` test project, `src/test/next-mocks.ts` mocks `next/headers` (the request's cookies and headers, set with `setNextRequest` from `src/test/next-request.ts`), `next/cache` (`refresh` is a `vi.fn()`) and `next/navigation` (`redirect` throws an error carrying `url`; `notFound` throws), so tests call actions and layouts directly.
 
@@ -263,7 +263,7 @@ Postgres sorts an enum by its declared order, so the order is the sort order. `i
 
 **`invitations`**
 - The spec's state is derived, not stored: Accepted if `accepted_at` is set, Revoked if `revoked_at` is set, Bounced if `bounced_at` is set, Expired if `expires_at < now()`, else Pending.
-- `provider_message_id` is the latest email's Resend ID, for the bounce webhook (5.4). A resend replaces it and clears `bounced_at`.
+- `provider_message_id` is the latest email's provider ID, for the bounce webhook (5.4). A resend replaces it and clears `bounced_at`.
 - A partial unique index on `lower(email)` where `accepted_at is null and revoked_at is null` allows one open invitation per email. Inviting again replaces that row's `token_hash` and `expires_at`, which is how a resend works (REQ-001.3); the old link's hash no longer matches.
 
 **`password_reset_tokens`**: a successful reset sets `used_at` on that row **and** on all the member's other unused rows (REQ-050.6).
@@ -540,7 +540,7 @@ Built by the E batch (E02–E08); batch H moves the catch points to the action a
 | The outbox run's per-delivery `try` (1.4 step 3) | One delivery's unexpected error; counts as a failed attempt. A failed send (`err` from the sender) also counts as one but logs nothing here, since `sendEmail` logged it | `outbox/delivery-failed` |
 | The outbox run's outer, metrics and cleanup catches | Heartbeat, claims, drop-check loading; metrics; cleanup. The outer catch answers `500` | `outbox/run-failed`, `metrics-failed`, `cleanup-failed` |
 | The top-level `catch` of each script in `scripts/` | A script that can't start or finish; exits `1`. A script's own usage message (a missing `DATABASE_URL`) is CLI output, not an error line | `boot/start-failed` |
-| `sendEmail` (`shared/email/send.ts`), the one outbound wrapper | A failed call to Resend or Mailpit: a thrown `fetch` or the 10-second timeout, a non-2xx status (the error is named after Resend's error `name`), or a 2xx without the message id; returns `err("email-failed")`, never throws. Invitations and password resets turn it into `DomainError("unavailable")` (`503`), so the transaction rolls back (1.5); the outbox run records a failed attempt | `mail/fetch-failed`, `bad-status`, `bad-response` |
+| `sendEmail` (`shared/email/send.ts`), the one outbound wrapper | A failed call to OpenMailRouter or Mailpit: a thrown `fetch` or the 10-second timeout, a non-2xx status (the error is named after OpenMailRouter's error `code`), or a 2xx without the message id; returns `err("email-failed")`, never throws. Invitations and password resets turn it into `DomainError("unavailable")` (`503`), so the transaction rolls back (1.5); the outbox run records a failed attempt | `mail/fetch-failed`, `bad-status`, `bad-response` |
 | `POST /api/client-errors` | A report from the browser's catch points: `window` `error` and `unhandledrejection`, `error.tsx` and `global-error.tsx`, each region's error boundary (STD-11) | `client/uncaught`, `page-crashed`, `zone-crashed` |
 
 There's no database pool listener: postgres.js reconnects on its own and emits no pool `error` event, and a failed query reaches one of the catch points above (D-52).
@@ -574,7 +574,7 @@ There's no database pool listener: postgres.js reconnects on its own and emits n
 | `mail` | `bad-response` | error | `host`, `fields` (the failing field paths only, never their values) |
 | `client` | `uncaught`, `page-crashed`, `zone-crashed` | error | `actor?`, `ip`, `browser`, `device`, `userAgent`, `page`, `build?`, `component?`, `digest?`, `timeZone?`, `occurredAt` |
 
-**Never logged** (SEC-007): passwords, tokens and links that carry them; request and response bodies, headers and cookies; query strings; email addresses and recipients; description, comment and email text; SQL and query parameters; full IP addresses; an error's own properties beyond the whitelisted fields; the email API key or Resend's URLs. `actor` is a username, never an email.
+**Never logged** (SEC-007): passwords, tokens and links that carry them; request and response bodies, headers and cookies; query strings; email addresses and recipients; description, comment and email text; SQL and query parameters; full IP addresses; an error's own properties beyond the whitelisted fields; the email API key or the provider's URLs. `actor` is a username, never an email.
 
 **Client reports (OPS-008).**
 
@@ -629,28 +629,28 @@ The adapter or page says who you are; the use case or query says what you may do
 
 ## 5. Notifications and email
 
-### 5.1 Provider: Resend (DEC-003)
+### 5.1 Provider: OpenMailRouter (DEC-003)
 
-| DEC-003 requirement | Resend |
+| DEC-003 requirement | OpenMailRouter |
 |---|---|
-| HTTP API | `POST https://api.resend.com/emails`, called with plain `fetch`, with no SDK. |
-| Bounce webhooks, signed (API-003) | `email.bounced` events, signed with Svix-style HMAC headers (5.4). |
-| Fits NFR-009 (< $20/month in total) | The free plan, 3,000 emails/month and 100/day at the time of writing; check on sign-up. That leaves plenty of headroom for hosting. |
-| Team domain with SPF and DKIM | Verified sending domain (5.5). |
-| API key only in server config | `RESEND_API_KEY` in server config (1.6, OPS-006). |
+| HTTP API | `POST https://openmailrouter.app/api/v1/emails/send`, called with plain `fetch`, with no SDK. It answers `200` (`status: "sent"`) or `202` (`status: "queued"`) with the email's `id`; errors carry `code` and `message`. |
+| Bounce webhooks, signed (API-003) | **Not documented** (2026-11-30). The webhook (5.4) stays in place with its Svix-style check, reading `EMAIL_WEBHOOK_SECRET`, but nothing calls it until OpenMailRouter offers bounce events. Until then, bounces aren't reported (REQ-045.6, REQ-051's Bounced state). |
+| Fits NFR-009 (< $20/month in total) | Check the plan and its monthly limit on sign-up; a send over the limit gets `402 monthly_limit_reached`. |
+| Team domain with SPF and DKIM | The sending domain must be verified on every provider connected to OpenMailRouter (5.5). |
+| API key only in server config | `OPENMAILROUTER_API_KEY` (`omr_…`) in server config (1.6, OPS-006). |
 
-Also useful: Resend accepts an `Idempotency-Key` header, which closes the duplicate-on-crash gap in 1.4.
+Also useful: OpenMailRouter accepts an `Idempotency-Key` header (24 hours), which closes the duplicate-on-crash gap in 1.4.
 
-**Risk: the 100/day cap.** A team of under 15 with 2-minute combining should stay well below it, but a very busy day could hit it. Sends over the cap fail and are retried like any other failure, so a notification can end up `failed`, and an invitation or reset shows STD-6's "We couldn’t send the email". If that ever happens, the fix is a paid plan or Amazon SES. The `sendEmail()` module (5.2) is the only code that would change.
+**Risk: rate and monthly limits.** OpenMailRouter allows 60 requests a minute and a monthly limit per plan. Sends over either fail and are retried like any other failure, so a notification can end up `failed`, and an invitation or reset shows STD-6's "We couldn’t send the email". The `sendEmail()` module (5.2) is the only code that would change.
 
 ### 5.2 Sending
 
 `sendEmail({ to, subject, text, idempotencyKey? })` picks its backend by `NODE_ENV`:
-- **production:** Resend's HTTP API (5.1);
-- **development** (any other `NODE_ENV`): Mailpit's send API (`/api/v1/send` on `MAILPIT_HOST`:`MAILPIT_PORT`, 1.6), so every email shows in Mailpit's inbox with no Resend key;
+- **production:** OpenMailRouter's HTTP API (5.1);
+- **development** (any other `NODE_ENV`): Mailpit's send API (`/api/v1/send` on `MAILPIT_HOST`:`MAILPIT_PORT`, 1.6), so every email shows in Mailpit's inbox with no OpenMailRouter key;
 - **tests:** an in-memory outbox that tests can inspect, and make fail on demand (REQ-001.7, REQ-050 with the service down, the STD-6 retries).
 
-It returns `Result<{ providerMessageId }, "email-failed">` and never throws; a failed Resend or Mailpit call logs its own `mail/*` line first (4.8). A failing outbox returns `err` without a line.
+It returns `Result<{ providerMessageId }, "email-failed">` and never throws; a failed OpenMailRouter or Mailpit call logs its own `mail/*` line first (4.8). A failing outbox returns `err` without a line.
 
 - **Plain text only.** No HTML templates. REQ-044 already asks for the excerpt "as plain text", text emails deliver well, and it's one template per email instead of two.
 - **From:** `EMAIL_FROM`, a bare address such as `notify@mail.example.com`.
@@ -659,7 +659,7 @@ It returns `Result<{ providerMessageId }, "email-failed">` and never throws; a f
   - any `2xx` is a success, and the response's `id` is stored as `provider_message_id`;
   - anything else, a network error or a timeout is a failure;
   - for notifications, a failure is retried as in 2.6; for invitations and resets, a failure is `503` (1.5).
-- **Logging:** a non-`2xx` answer from Resend logs its HTTP status and error *name* only, never the recipient or text (SEC-007).
+- **Logging:** a non-`2xx` answer from OpenMailRouter logs its HTTP status and error `code` only, never the recipient or text (SEC-007).
 
 ### 5.3 Email content
 
@@ -674,7 +674,7 @@ The wording of every email the app sends is in the spec (§9, "Email content"). 
 `POST /webhooks/email`:
 1. Read the **raw** body with `request.text()`, since the signature covers the exact bytes.
 2. **Verify the signature** using `svix-id`, `svix-timestamp` and `svix-signature`:
-   - compute HMAC-SHA256 of `{id}.{timestamp}.{body}` with the base64 secret from `RESEND_WEBHOOK_SECRET` (the part after `whsec_`);
+   - compute HMAC-SHA256 of `{id}.{timestamp}.{body}` with the base64 secret from `EMAIL_WEBHOOK_SECRET` (the part after `whsec_`);
    - accept if it matches any `v1,` signature in the header (constant-time compare) and the timestamp is within 5 minutes; otherwise `401`.
 
    About 20 lines of `node:crypto`, with no `svix` dependency; tests sign with a known secret.
@@ -685,7 +685,7 @@ The wording of every email the app sends is in the spec (§9, "Email content"). 
      - in neither (a reset email): log `mail/bounced` with `kind: "untracked"`.
    - any other event type → ignore.
    - a body that isn't JSON or an object, or an `email.bounced` without `data.email_id` → ignore and log `mail/ignored`, without the body.
-4. Answer `200` whenever the signature is valid, even for ignored events, or Resend keeps retrying.
+4. Answer `200` whenever the signature is valid, even for ignored events, or the provider keeps retrying.
 
 ### 5.5 Domain setup (one-time, before launch)
 
@@ -793,8 +793,8 @@ Only decisions with an alternative worth recording. Where the reason is already 
 | D-10 | **Reversed (2026-11-05, owner decision).** Pages are React Server Components that read their data on the server through `src/queries`, and changes go through server actions (1.7). Was: one HTML shell for every address, with all page data loaded in the browser through the API | One HTML shell with browser-side routing and a client data store | Following the owner's DDD part 8 article: less client code and state, one render per request with current data, and permissions still in one layer, since pages, actions and routes all call the same use cases and queries (SEC-006). |
 | D-26 | Nonce-based CSP set in `src/proxy.ts` (SEC-010) | A CSP without script rules | SEC-010 requires that only the app's own scripts run, and Next.js's inline scripts need a nonce for that. |
 | D-27 | **Reversed (2026-11-05).** The App Router's file-system routes, `next/link` and `useRouter` handle navigation. Was: a client router library inside the shell, chosen for its navigation blocker | Keeping a client router beside the App Router | Server-rendered pages make the App Router the only router; REQ-035's prompt moves to a link guard (D-67). |
-| D-32 | Resend (DEC-003) | Postmark, Amazon SES | Free plan fits NFR-009, signed webhooks, idempotency keys, simple domain setup. Postmark's paid plan (~$15) plus hosting goes over the $20 budget, and its webhooks aren't signed. SES is cheapest at volume, but its bounces come through SNS, which needs an AWS account and much more setup for 15 people. |
-| D-34 | `fetch` + hand-written signature check | Resend SDK, `svix` package | Two small functions instead of two dependencies. |
+| D-32 | **Replaced (2026-11-30, owner decision).** OpenMailRouter (DEC-003, 5.1), which documents no bounce webhooks yet. Was: Resend | Postmark, Amazon SES | Owner's choice. Resend's reasons were: free plan fits NFR-009, signed webhooks, idempotency keys, simple domain setup. Postmark's paid plan (~$15) plus hosting goes over the $20 budget, and its webhooks aren't signed. SES is cheapest at volume, but its bounces come through SNS, which needs an AWS account and much more setup for 15 people. |
+| D-34 | `fetch` + hand-written signature check | Resend SDK (OpenMailRouter accepts it with a changed base URL), `svix` package | Two small functions instead of two dependencies. |
 | D-36 | React Aria `GridList` drag and drop | dnd-kit | Already in the stack, and accessible by keyboard and screen reader out of the box. Edge auto-scroll confirmed by the M5.1 spike (D-40). |
 | D-37 | New issue: a title and assignees, then go to the issue | A full create form | Matches REQ-016's flow ("enters a title", with assignees chosen in New issue); everything else is edited on the issue page. |
 | D-39 | Track Lite design system in `src/components/ui/track-lite/`, styled with Tailwind v4 utilities from the Notion-Linear-Tailwind design system (C22), preflight included | Hairline; a component library from npm; hand-written `tl-*` CSS (the Docket port before T) | Made for this product. The design system is written as Tailwind recipes, so porting them as utilities keeps one description of the look. Fonts load through `next/font` and icons through `lucide-react` (C20, C24, C25) instead of the design's CDN links, which the CSP (D-26) would block. |

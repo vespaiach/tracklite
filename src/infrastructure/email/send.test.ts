@@ -24,23 +24,23 @@ function stubFetch(status: number, body: unknown) {
 
 function stubProduction() {
   vi.stubEnv("NODE_ENV", "production");
-  vi.stubEnv("RESEND_API_KEY", "re_test_key");
-  vi.stubEnv("RESEND_WEBHOOK_SECRET", "whsec_test");
+  vi.stubEnv("OPENMAILROUTER_API_KEY", "omr_test_key");
+  vi.stubEnv("EMAIL_WEBHOOK_SECRET", "whsec_test");
   vi.stubEnv("EMAIL_FROM", "Tracklite <notify@mail.example.com>");
 }
 
-it("§5.2: production sends through Resend's HTTP API", async () => {
+it("§5.2: production sends through OpenMailRouter's HTTP API", async () => {
   stubProduction();
-  const fetch = stubFetch(200, { id: "resend-id-1" });
+  const fetch = stubFetch(200, { id: "em_7Hq2kT9x", status: "sent", provider: "mailtrap", attempts: 1 });
 
   const result = await sendEmail({ ...email, idempotencyKey: "42" });
 
-  expect(result).toEqual({ ok: true, value: { providerMessageId: "resend-id-1" } });
+  expect(result).toEqual({ ok: true, value: { providerMessageId: "em_7Hq2kT9x" } });
   const [url, init] = fetch.mock.calls[0];
-  expect(url).toBe("https://api.resend.com/emails");
+  expect(url).toBe("https://openmailrouter.app/api/v1/emails/send");
   expect(init.method).toBe("POST");
   const headers = new Headers(init.headers);
-  expect(headers.get("Authorization")).toBe("Bearer re_test_key");
+  expect(headers.get("Authorization")).toBe("Bearer omr_test_key");
   expect(headers.get("Idempotency-Key")).toBe("42");
   expect(JSON.parse(init.body as string)).toEqual({
     from: "Tracklite <notify@mail.example.com>",
@@ -51,11 +51,11 @@ it("§5.2: production sends through Resend's HTTP API", async () => {
   expect(init.signal).toBeInstanceOf(AbortSignal);
 });
 
-it("OPS-007.7, SEC-007: Resend answering 503 logs one bad-status line with host and status, and no URL, key, recipient or text", async () => {
+it("OPS-007.7, SEC-007: OpenMailRouter answering 502 logs one bad-status line with host, status and error code, and no URL, key, recipient or text", async () => {
   stubProduction();
-  stubFetch(503, {
-    statusCode: 503,
-    name: "internal_server_error",
+  stubFetch(502, {
+    id: "em_7Hq1uA1f",
+    code: "all_providers_failed",
     message: `Could not send to ${email.to}`,
   });
   const loggedErrors = spyOnLoggedErrors();
@@ -64,15 +64,21 @@ it("OPS-007.7, SEC-007: Resend answering 503 logs one bad-status line with host 
 
   expect(result).toEqual({ ok: false, error: "email-failed" });
   expect(loggedErrors()).toEqual([
-    expect.objectContaining({ source: "mail", event: "bad-status", host: "api.resend.com", status: 503 }),
+    expect.objectContaining({
+      source: "mail",
+      event: "bad-status",
+      host: "openmailrouter.app",
+      status: 502,
+      error: expect.objectContaining({ name: "all_providers_failed" }),
+    }),
   ]);
   const written = JSON.stringify(loggedErrors());
-  for (const secret of ["https://", "re_test_key", email.to, email.subject, email.text]) {
+  for (const secret of ["https://", "omr_test_key", email.to, email.subject, email.text]) {
     expect(written).not.toContain(secret);
   }
 });
 
-it("OPS-007.8: Resend not answering in time logs one fetch-failed line", async () => {
+it("OPS-007.8: OpenMailRouter not answering in time logs one fetch-failed line", async () => {
   stubProduction();
   vi.stubGlobal(
     "fetch",
@@ -89,13 +95,13 @@ it("OPS-007.8: Resend not answering in time logs one fetch-failed line", async (
     expect.objectContaining({
       source: "mail",
       event: "fetch-failed",
-      host: "api.resend.com",
+      host: "openmailrouter.app",
       error: expect.objectContaining({ name: "TimeoutError" }),
     }),
   ]);
 });
 
-it("§4.8: a 200 from Resend without a message id logs one bad-response line naming only the field", async () => {
+it("§4.8: a 200 from OpenMailRouter without a message id logs one bad-response line naming only the field", async () => {
   stubProduction();
   stubFetch(200, { message: `queued for ${email.to}` });
   const loggedErrors = spyOnLoggedErrors();
@@ -107,7 +113,7 @@ it("§4.8: a 200 from Resend without a message id logs one bad-response line nam
     expect.objectContaining({
       source: "mail",
       event: "bad-response",
-      host: "api.resend.com",
+      host: "openmailrouter.app",
       fields: ["id"],
     }),
   ]);

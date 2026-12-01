@@ -115,8 +115,8 @@ Response types live in `src/contract/` (§3.5) and request schemas in `src/app/_
 
 **Email (§1.5, §1.4).**
 - Invitations and password resets are sent synchronously inside the request transaction. If the send fails, the transaction rolls back and the action returns `unavailable` (STD-6).
-- Notifications are grouped in `notification_batches`, with one `notification_deliveries` row per channel the recipient chose (only `email` in R1). Each outbox run (`src/app/api/cron/outbox/route.ts`, `infrastructure/notifications/run-outbox.ts`, at most 50 s) records the heartbeat in `job_runs`, turns due `outbox_events` into notifications (`record-notifications`, idempotent through `notifications (event_id, recipient_id)`), claims deliveries with `for update skip locked`, hands them to the channel's sender in `src/infrastructure/notifications/channels/`, and uses the delivery id as Resend's `Idempotency-Key`.
-- All mail goes through one `sendEmail()` with three backends: Resend in production, Mailpit (`:8025`) in development, and an in-memory outbox in tests.
+- Notifications are grouped in `notification_batches`, with one `notification_deliveries` row per channel the recipient chose (only `email` in R1). Each outbox run (`src/app/api/cron/outbox/route.ts`, `infrastructure/notifications/run-outbox.ts`, at most 50 s) records the heartbeat in `job_runs`, turns due `outbox_events` into notifications (`record-notifications`, idempotent through `notifications (event_id, recipient_id)`), claims deliveries with `for update skip locked`, hands them to the channel's sender in `src/infrastructure/notifications/channels/`, and uses the delivery id as OpenMailRouter's `Idempotency-Key`.
+- All mail goes through one `sendEmail()` with three backends: OpenMailRouter in production, Mailpit (`:8025`) in development, and an in-memory outbox in tests.
 
 **Schema (§2, `src/infrastructure/schema.ts` and each context's `src/infrastructure/<context>/tables.ts`).**
 - Drizzle ORM over postgres.js.
